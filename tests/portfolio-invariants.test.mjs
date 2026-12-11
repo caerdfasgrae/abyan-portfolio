@@ -12,6 +12,13 @@ const FORBIDDEN_PATTERNS = [
   { name: "nda_softem_internal", re: /(JISO_YKH|Jisoh-ykh|SVN_Backup|\bK131\b)/i },
 ];
 
+const FORBIDDEN_SELF_ASSESSMENT = [
+  /85\s*\/\s*85/,
+  /0-Defect/i,
+  /P0\s*=\s*0/,
+  /Evidence Verified/i,
+];
+
 function collectFiles(dir, exts) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
@@ -26,19 +33,20 @@ function collectFiles(dir, exts) {
   return out;
 }
 
-test("evidence.snapshot.json exists and conforms to verified schema", () => {
-  const snapshotPath = path.join(ROOT, "src", "data", "evidence.snapshot.json");
-  assert.ok(fs.existsSync(snapshotPath), "evidence.snapshot.json must exist");
-  const data = JSON.parse(fs.readFileSync(snapshotPath, "utf8"));
+test("curated systems list contains strictly CelenganKita and Arisu AI (with honest Smartwatch WIP notice)", () => {
+  const projectsText = fs.readFileSync(path.join(ROOT, "src", "data", "projects.ts"), "utf8");
+  const slugs = Array.from(projectsText.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)).map((m) => m[1]);
+  assert.deepEqual(slugs, ["celengankita", "arisu-ai"]);
+  assert.ok(projectsText.includes("hasWipNotice: true"), "Arisu AI must carry honest smartwatch WIP notice");
+  assert.ok(projectsText.includes("Amazfit"), "Arisu AI must mention smartwatch Amazfit");
 
-  assert.equal(data.schema_version, "1.0.0");
-  assert.match(data.synced_at, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(data.summary.total_verified_commits > 100);
-  assert.equal(data.summary.celengankita_passing_tests, 85);
-  assert.ok(data.repositories.celengankita.verified_commit_count > 100);
-  assert.ok(data.repositories["tifis-id"].verified_commit_count > 10);
-  assert.ok(data.repositories["arisu-ai-kit"].verified_commit_count > 5);
-  assert.ok(Array.isArray(data.verified_certificates) && data.verified_certificates.length >= 4);
+  const nodeIds = new Set(
+    Array.from(projectsText.matchAll(/\bid:\s*"([a-z0-9-]+)"/g)).map((m) => m[1]),
+  );
+  for (const match of projectsText.matchAll(/from:\s*"([a-z0-9-]+)",\s*to:\s*"([a-z0-9-]+)"/g)) {
+    assert.ok(nodeIds.has(match[1]), `edge references unknown 'from' node: ${match[1]}`);
+    assert.ok(nodeIds.has(match[2]), `edge references unknown 'to' node: ${match[2]}`);
+  }
 });
 
 test("zero PII, local paths, secrets, or NDA identifiers in src/ and public/", () => {
@@ -46,7 +54,7 @@ test("zero PII, local paths, secrets, or NDA identifiers in src/ and public/", (
     ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx", ".json", ".css"]),
     ...collectFiles(path.join(ROOT, "public"), [".txt", ".json"]),
   ];
-  assert.ok(files.length > 10, "expected source files to inspect");
+  assert.ok(files.length > 10);
 
   for (const file of files) {
     const content = fs.readFileSync(file, "utf8");
@@ -60,16 +68,33 @@ test("zero PII, local paths, secrets, or NDA identifiers in src/ and public/", (
   }
 });
 
-test("trilingual dictionaries (en, ja, id) exist and include all required sections", () => {
+test("zero self-assessed vanity metrics in UI copy and data", () => {
+  const files = [
+    ...collectFiles(path.join(ROOT, "src", "i18n"), [".ts"]),
+    ...collectFiles(path.join(ROOT, "src", "components"), [".tsx"]),
+    path.join(ROOT, "src", "data", "projects.ts"),
+  ];
+  for (const file of files) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const re of FORBIDDEN_SELF_ASSESSMENT) {
+      assert.equal(
+        re.test(content),
+        false,
+        `Self-assessed vanity pattern ${re} found in ${path.relative(ROOT, file)}`,
+      );
+    }
+  }
+});
+
+test("trilingual dictionaries (en, ja, id) include PeDaS 2026 national honor and all required sections", () => {
   const requiredSections = [
     "meta:",
     "nav:",
     "hero:",
     "work:",
-    "explorer:",
+    "honors:",
     "caseStudy:",
     "experience:",
-    "credentials:",
     "footer:",
     "resume:",
   ];
@@ -78,39 +103,29 @@ test("trilingual dictionaries (en, ja, id) exist and include all required sectio
     const file = path.join(ROOT, "src", "i18n", `${code}.ts`);
     assert.ok(fs.existsSync(file), `${code}.ts must exist`);
     const text = fs.readFileSync(file, "utf8");
+    assert.ok(text.includes("PeDaS"), `${code}.ts must feature PeDaS 2026 honor`);
     for (const section of requiredSections) {
       assert.ok(text.includes(section), `${code}.ts missing section ${section}`);
     }
   }
 });
 
-test("architecture graphs in projects.ts have valid node references and trilingual labels", () => {
-  const projectsText = fs.readFileSync(
-    path.join(ROOT, "src", "data", "projects.ts"),
+test("Three.js scene enforces disposal, reduced-motion fallback, and brand assets exist", () => {
+  const threeFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "matcha-rain-scene.tsx"),
     "utf8",
   );
-  const slugs = ["celengankita", "tifis-id", "arisu-ai-kit", "enterprise-chohyou"];
-  for (const slug of slugs) {
-    assert.ok(projectsText.includes(`slug: "${slug}"`), `missing case study ${slug}`);
-  }
+  assert.ok(threeFile.includes(".dispose()"), "Three.js scene must dispose resources on unmount");
+  assert.ok(threeFile.includes("prefers-reduced-motion"), "Three.js scene must check prefers-reduced-motion");
+  assert.ok(threeFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
 
-  const nodeIds = new Set(
-    Array.from(projectsText.matchAll(/\bid:\s*"([a-z0-9-]+)"/g)).map((m) => m[1]),
-  );
-  for (const match of projectsText.matchAll(/from:\s*"([a-z0-9-]+)",\s*to:\s*"([a-z0-9-]+)"/g)) {
-    assert.ok(nodeIds.has(match[1]), `edge references unknown 'from' node: ${match[1]}`);
-    assert.ok(nodeIds.has(match[2]), `edge references unknown 'to' node: ${match[2]}`);
-  }
-});
-
-test("generated brand assets exist (zero placeholders)", () => {
   for (const rel of [
     path.join("public", "brand", "logo-mark.png"),
     path.join("public", "brand", "og-cover.png"),
     path.join("src", "app", "icon.png"),
   ]) {
     const full = path.join(ROOT, rel);
-    assert.ok(fs.existsSync(full), `missing generated brand asset: ${rel}`);
+    assert.ok(fs.existsSync(full), `missing brand asset: ${rel}`);
     assert.ok(fs.statSync(full).size > 500, `brand asset appears empty: ${rel}`);
   }
 });

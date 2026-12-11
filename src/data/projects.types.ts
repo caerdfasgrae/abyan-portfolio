@@ -1,7 +1,5 @@
 import type { Locale } from "@/i18n/types";
 
-export type ProjectCategory = "fullstack" | "ai" | "tooling";
-
 export type LocalizedText = Record<Locale, string>;
 
 export interface ArchitectureNode {
@@ -21,33 +19,22 @@ export interface ArchitectureEdge {
   label?: string;
 }
 
-export interface BenchmarkRow {
-  metric: LocalizedText;
-  value: string;
-  note: LocalizedText;
-  barPercent?: number;
-}
-
 export interface CaseStudy {
-  slug: string;
+  slug: "celengankita" | "arisu-ai";
   indexNumber: string;
-  category: ProjectCategory;
   year: string;
-  repoEvidenceKey?: string;
-  repoUrl?: string;
+  repoUrl: string;
+  deviceKind: "phone" | "watch-and-desktop";
+  hasWipNotice?: boolean;
+  wipNotice?: LocalizedText;
   title: LocalizedText;
   tagline: LocalizedText;
   summary: LocalizedText;
-  highlightMetric: {
-    value: string;
-    label: LocalizedText;
-  };
   stack: string[];
-  context: LocalizedText;
-  constraints: Record<Locale, string[]>;
+  story: LocalizedText;
+  capabilities: Record<Locale, string[]>;
   architecture: {
     nodes: ArchitectureNode[];
     edges: ArchitectureEdge[];
   };
-  benchmarks: BenchmarkRow[];
 }

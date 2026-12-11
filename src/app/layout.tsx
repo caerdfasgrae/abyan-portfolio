@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
-import { Archivo, JetBrains_Mono, Noto_Sans_JP, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Noto_Sans_JP,
+  Plus_Jakarta_Sans,
+  Shippori_Mincho,
+} from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-archivo",
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const shipporiMincho = Shippori_Mincho({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-shippori",
   display: "swap",
 });
 
@@ -35,11 +49,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://abyan-portfolio.ve
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Abyan Nandana Zachary — Software Engineer & Applied ML",
+    default: "Abyan Nandana Zachary — Software Engineer",
     template: "%s | Abyan Nandana Zachary",
   },
   description:
-    "Evidence-backed engineering portfolio covering Java/Spring Boot enterprise systems, Next.js/TypeScript full-stack apps, and national-winning applied machine learning.",
+    "Personal engineering portfolio of Abyan Nandana Zachary — CelenganKita, Arisu AI, 1st Place National PeDaS 2026, and cross-cultural engineering experience across Indonesia and Japan.",
   openGraph: {
     type: "website",
     siteName: "Abyan Nandana Zachary",
@@ -48,7 +62,7 @@ export const metadata: Metadata = {
         url: "/brand/og-cover.png",
         width: 1200,
         height: 630,
-        alt: "Abyan Nandana Zachary — Software Engineering & Applied ML",
+        alt: "Abyan Nandana Zachary — Software Engineer",
       },
     ],
   },
@@ -62,8 +76,7 @@ const THEME_INIT_SCRIPT = `
 (function(){
   try {
     var stored = localStorage.getItem('abyan-theme');
-    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark)) {
+    if (stored === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
@@ -81,12 +94,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${archivo.variable} ${jakarta.variable} ${notoJp.variable} ${jetbrains.variable}`}
+      className={`${instrumentSerif.variable} ${shipporiMincho.variable} ${jakarta.variable} ${notoJp.variable} ${jetbrains.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-accent-surface selection:text-accent">
+      <body className="min-h-dvh bg-canvas text-ink antialiased selection:bg-rail selection:text-matcha">
         {children}
       </body>
     </html>

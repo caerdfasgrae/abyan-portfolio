@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EditorialFooter } from "@/components/layout/editorial-footer";
 import { LocaleHtmlSync } from "@/components/layout/locale-html-sync";
-import { SiteHeader } from "@/components/layout/site-header";
+import { MonographRail } from "@/components/layout/monograph-rail";
 import { getDictionary, isLocale, LOCALES, type Locale } from "@/i18n";
 
 export function generateStaticParams() {
@@ -49,7 +49,7 @@ const PERSON_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Abyan Nandana Zachary",
-  jobTitle: "Software Engineer & Applied ML Engineer",
+  jobTitle: "Software Engineer",
   email: "mailto:abyannz2003@gmail.com",
   address: {
     "@type": "PostalAddress",
@@ -90,15 +90,17 @@ export default async function LocaleLayout({
       />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-matcha focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-matcha"
       >
         {dict.nav.skipToContent}
       </a>
-      <SiteHeader locale={locale} dict={dict} />
-      <main id="main-content" className="min-h-[75vh]">
-        {children}
-      </main>
-      <EditorialFooter locale={locale} dict={dict} />
+      <div className="lg:flex lg:min-h-dvh">
+        <MonographRail locale={locale} dict={dict} />
+        <div className="min-w-0 flex-1">
+          <main id="main-content">{children}</main>
+          <EditorialFooter locale={locale} dict={dict} />
+        </div>
+      </div>
     </>
   );
 }

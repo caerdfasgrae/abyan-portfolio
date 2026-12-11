@@ -1,0 +1,76 @@
+import type { Dictionary } from "@/i18n";
+
+export function HonorsSection({ dict }: { dict: Dictionary }) {
+  const certifications = dict.honors.items.filter((i) => i.kind === "certification");
+
+  return (
+    <section id="honors" className="scroll-mt-20 border-b border-hairline">
+      <div className="mx-auto max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14">
+        <h2 className="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+          {dict.honors.sectionTitle}
+        </h2>
+
+        {/* Featured National Honor — Unboxed Editorial Tribute */}
+        <div className="mt-10 grid gap-6 border-l-2 border-camellia pl-6 sm:grid-cols-12 sm:items-baseline">
+          <div className="sm:col-span-9">
+            <h3 className="font-display text-2xl leading-snug text-ink sm:text-3xl">
+              {dict.honors.pedasHeadline}
+            </h3>
+            <p className="mt-1.5 text-sm font-medium text-camellia">
+              {dict.honors.pedasSubtitle}
+            </p>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+              {dict.honors.pedasDetail}
+            </p>
+          </div>
+          <div className="sm:col-span-3 sm:text-right">
+            <span className="font-display text-6xl leading-none text-matcha font-tabular">
+              #1
+            </span>
+          </div>
+        </div>
+
+        {/* Unboxed Certifications & Tools */}
+        <div className="mt-14 grid gap-12 border-t border-hairline pt-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h3 className="font-mono text-xs font-semibold text-matcha">
+              {dict.honors.certificationsTitle}
+            </h3>
+            <ul className="mt-4 divide-y divide-hairline">
+              {certifications.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{item.title}</p>
+                    <p className="text-xs text-muted">{item.issuer}</p>
+                  </div>
+                  <span className="font-mono text-xs text-muted font-tabular">
+                    {item.year}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-5">
+            <h3 className="font-mono text-xs font-semibold text-matcha">
+              {dict.honors.skillsTitle}
+            </h3>
+            <div className="mt-4 space-y-6">
+              {dict.honors.skillGroups.map((group) => (
+                <div key={group.category}>
+                  <p className="text-sm font-semibold text-ink">{group.category}</p>
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-muted">
+                    {group.items.join(" · ")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -38,89 +38,72 @@ export interface Dictionary {
   };
   nav: {
     skipToContent: string;
-    work: string;
-    architecture: string;
+    intro: string;
+    systems: string;
+    honors: string;
     experience: string;
-    credentials: string;
     resume: string;
     switchThemeToDark: string;
     switchThemeToLight: string;
     openMenu: string;
     closeMenu: string;
+    railTagline: string;
+    railMeta: string;
   };
   hero: {
-    eyebrow: string;
+    locationLine: string;
     headline: string;
     subheadline: string;
     primaryCta: string;
     secondaryCta: string;
-    availabilityLabel: string;
-    availabilityValue: string;
-    proofItems: Array<{ label: string; value: string; detail: string }>;
+    sceneCaption: string;
+    sceneHint: string;
+    sceneReducedLabel: string;
   };
   work: {
-    sectionLabel: string;
     sectionTitle: string;
     sectionSubtitle: string;
-    filters: {
-      all: string;
-      fullstack: string;
-      ai: string;
-      tooling: string;
-    };
-    inspectCaseStudy: string;
-    commitsLabel: string;
-    verifiedLabel: string;
-    emptyFilter: string;
+    readStory: string;
+    inDevelopmentBadge: string;
+    viewRepo: string;
   };
-  explorer: {
-    sectionLabel: string;
+  honors: {
     sectionTitle: string;
-    sectionSubtitle: string;
-    selectNodeHint: string;
-    activeNodeLabel: string;
-    mechanismLabel: string;
-    tradeoffLabel: string;
-    openFullCaseStudy: string;
+    pedasHeadline: string;
+    pedasSubtitle: string;
+    pedasDetail: string;
+    certificationsTitle: string;
+    skillsTitle: string;
+    items: CredentialItem[];
+    skillGroups: SkillGroup[];
   };
   caseStudy: {
     backToWork: string;
-    contextHeading: string;
-    constraintsHeading: string;
+    storyHeading: string;
+    capabilitiesHeading: string;
     architectureHeading: string;
-    benchmarksHeading: string;
-    verifiedProofHeading: string;
+    activeNodeLabel: string;
+    mechanismLabel: string;
+    tradeoffLabel: string;
+    selectNodeHint: string;
     sourceCodeLabel: string;
-    internalNoteLabel: string;
+    wipCalloutTitle: string;
     nextProjectLabel: string;
   };
   experience: {
-    sectionLabel: string;
     sectionTitle: string;
-    educationLabel: string;
+    educationTitle: string;
     educationSchool: string;
     educationDegree: string;
     educationMeta: string;
     educationCoursework: string;
     items: ExperienceItem[];
   };
-  credentials: {
-    sectionLabel: string;
-    sectionTitle: string;
-    awardsHeading: string;
-    certificationsHeading: string;
-    skillsHeading: string;
-    verifiedBadge: string;
-    items: CredentialItem[];
-    skillGroups: SkillGroup[];
-  };
   footer: {
-    eyebrow: string;
     headline: string;
     subtext: string;
     emailCta: string;
     resumeCta: string;
-    syncedPrefix: string;
     privacyNote: string;
   };
   resume: {

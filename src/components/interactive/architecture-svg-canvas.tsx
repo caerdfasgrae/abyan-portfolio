@@ -36,7 +36,7 @@ export function ArchitectureSvgCanvas({
   return (
     <div className="hidden overflow-x-auto p-6 md:block">
       <svg
-        viewBox="0 0 940 272"
+        viewBox="0 0 960 272"
         role="img"
         aria-label={`${projectTitle} system architecture diagram`}
         className="mx-auto w-full max-w-5xl"
@@ -53,7 +53,7 @@ export function ArchitectureSvgCanvas({
               fill="none"
               stroke="var(--border-hairline)"
               strokeWidth="0.6"
-              opacity="0.65"
+              opacity="0.6"
             />
           </pattern>
         </defs>
@@ -61,9 +61,9 @@ export function ArchitectureSvgCanvas({
         <rect
           x="0"
           y="0"
-          width="940"
+          width="960"
           height="272"
-          rx="4"
+          rx="8"
           fill={`url(#grid-${projectSlug})`}
         />
 
@@ -84,15 +84,15 @@ export function ArchitectureSvgCanvas({
               <path
                 d={`M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`}
                 fill="none"
-                stroke={isConnected ? "var(--accent-primary)" : "var(--border-hairline)"}
+                stroke={isConnected ? "var(--accent-matcha)" : "var(--border-hairline)"}
                 strokeWidth={isConnected ? 2.2 : 1.5}
-                strokeDasharray={edge.label === "Fallback" ? "5 4" : undefined}
+                strokeDasharray={edge.label ? "5 4" : undefined}
               />
               <circle
                 cx={x2}
                 cy={y2}
                 r="3.2"
-                fill={isConnected ? "var(--accent-primary)" : "var(--text-secondary)"}
+                fill={isConnected ? "var(--accent-matcha)" : "var(--text-secondary)"}
               />
             </g>
           );
@@ -100,6 +100,7 @@ export function ArchitectureSvgCanvas({
 
         {nodes.map((node) => {
           const isSelected = activeNodeId === node.id;
+          const isWip = node.id === "watch-wip";
           const nx = scaleX(node.x);
           const ny = scaleY(node.y);
           return (
@@ -123,21 +124,27 @@ export function ArchitectureSvgCanvas({
                 y={ny}
                 width={NODE_W}
                 height={NODE_H}
-                rx="4"
-                fill={isSelected ? "var(--accent-surface)" : "var(--bg-canvas)"}
-                stroke={isSelected ? "var(--accent-primary)" : "var(--border-hairline)"}
+                rx="8"
+                fill={isSelected ? "var(--bg-rail)" : "var(--bg-surface)"}
+                stroke={
+                  isSelected
+                    ? isWip
+                      ? "var(--accent-camellia)"
+                      : "var(--accent-matcha)"
+                    : "var(--border-hairline)"
+                }
                 strokeWidth={isSelected ? 2 : 1.25}
               />
               <foreignObject x={nx + 10} y={ny + 8} width={NODE_W - 20} height={NODE_H - 16}>
                 <div className="flex h-full flex-col justify-between overflow-hidden">
                   <p
-                    className={`truncate font-mono text-[9px] font-semibold uppercase tracking-wider ${
-                      isSelected ? "text-accent" : "text-muted"
+                    className={`truncate font-mono text-[9px] font-semibold ${
+                      isWip ? "text-camellia" : isSelected ? "text-matcha" : "text-muted"
                     }`}
                   >
                     {node.layer}
                   </p>
-                  <p className="line-clamp-2 font-display text-[11px] font-bold leading-snug text-ink">
+                  <p className="line-clamp-2 font-display text-[13px] leading-snug text-ink">
                     {node.title[locale]}
                   </p>
                   <p className="truncate font-mono text-[9px] text-muted">
@@ -159,7 +166,7 @@ export function ArchitectureSvgCanvas({
           const y2 = scaleY(toNode.y) + NODE_H / 2;
           const labelX = Math.round((x1 + x2) / 2);
           const labelY = y2 - 14;
-          const pillW = Math.max(46, edge.label.length * 6.2 + 10);
+          const pillW = Math.max(48, edge.label.length * 6.2 + 12);
 
           return (
             <g key={`label-${edge.from}-${edge.to}`} pointerEvents="none">
@@ -168,7 +175,7 @@ export function ArchitectureSvgCanvas({
                 y={labelY - 10}
                 width={pillW}
                 height={15}
-                rx="2"
+                rx="4"
                 fill="var(--bg-surface)"
                 stroke="var(--border-hairline)"
                 strokeWidth="0.75"

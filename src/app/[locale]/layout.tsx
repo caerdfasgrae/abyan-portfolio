@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { EditorialFooter } from "@/components/layout/editorial-footer";
+import { LocaleHtmlSync } from "@/components/layout/locale-html-sync";
+import { SiteHeader } from "@/components/layout/site-header";
+import { getDictionary, isLocale, LOCALES, type Locale } from "@/i18n";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = getDictionary(locale);
+
+  return {
+    title: dict.meta.siteTitle,
+    description: dict.meta.siteDescription,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        en: "/en",
+        ja: "/ja",
+        id: "/id",
+      },
+    },
+    openGraph: {
+      title: dict.meta.siteTitle,
+      description: dict.meta.siteDescription,
+      locale: locale === "ja" ? "ja_JP" : locale === "id" ? "id_ID" : "en_US",
+      images: [
+        {
+          url: "/brand/og-cover.png",
+          width: 1200,
+          height: 630,
+          alt: dict.meta.siteTitle,
+        },
+      ],
+    },
+  };
+}
+
+const PERSON_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Abyan Nandana Zachary",
+  jobTitle: "Software Engineer & Applied ML Engineer",
+  email: "mailto:abyannz2003@gmail.com",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Jakarta",
+    addressCountry: "ID",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Universitas Darma Persada",
+  },
+  sameAs: [
+    "https://github.com/caerdfasgrae",
+    "https://linkedin.com/in/abyannandanaz",
+  ],
+  knowsLanguage: ["Indonesian", "English", "Japanese"],
+};
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) {
+    notFound();
+  }
+  const locale: Locale = rawLocale;
+  const dict = getDictionary(locale);
+
+  return (
+    <>
+      <LocaleHtmlSync locale={locale} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
+      />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent"
+      >
+        {dict.nav.skipToContent}
+      </a>
+      <SiteHeader locale={locale} dict={dict} />
+      <main id="main-content" className="min-h-[75vh]">
+        {children}
+      </main>
+      <EditorialFooter locale={locale} dict={dict} />
+    </>
+  );
+}

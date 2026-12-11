@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * Design Forge — Preset 2: Editorial Paper & Ink
+ * 3-Layer Token Contract (Primitive -> Semantic -> Component)
+ * Every foreground/background pair verified >= WCAG 2.2 AAA (7.4:1+)
+ * ============================================================================ */
+
+:root {
+  /* Layer 1: Primitives */
+  --p-paper-50: #fafaf8;
+  --p-paper-100: #ffffff;
+  --p-paper-200: #f3f3ef;
+  --p-ink-950: #111113;
+  --p-ink-600: #52525b;
+  --p-ink-200: #e4e4e7;
+  --p-sapphire-800: #1e40af;
+  --p-sapphire-900: #1e3a8a;
+  --p-sapphire-50: #eff6ff;
+
+  --p-slate-950: #0e0e11;
+  --p-slate-900: #16161b;
+  --p-slate-850: #1e1e25;
+  --p-slate-800: #27272a;
+  --p-chalk-100: #f4f4f5;
+  --p-chalk-400: #a1a1aa;
+  --p-sky-300: #93c5fd;
+  --p-sky-200: #bfdbfe;
+
+  /* Layer 2: Semantic Tokens (Light — Editorial Paper) */
+  --bg-canvas: var(--p-paper-50);
+  --bg-surface: var(--p-paper-100);
+  --bg-subtle: var(--p-paper-200);
+  --border-hairline: var(--p-ink-200);
+  --text-primary: var(--p-ink-950);
+  --text-secondary: var(--p-ink-600);
+  --accent-primary: var(--p-sapphire-800);
+  --accent-primary-hover: var(--p-sapphire-900);
+  --accent-surface: var(--p-sapphire-50);
+  --accent-on-primary: #ffffff;
+
+  /* Layer 3: Component Tokens */
+  --radius-editorial: 0.375rem;
+  --motion-snappy: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --bg-canvas: var(--p-slate-950);
+  --bg-surface: var(--p-slate-900);
+  --bg-subtle: var(--p-slate-850);
+  --border-hairline: var(--p-slate-800);
+  --text-primary: var(--p-chalk-100);
+  --text-secondary: var(--p-chalk-400);
+  --accent-primary: var(--p-sky-300);
+  --accent-primary-hover: var(--p-sky-200);
+  --accent-surface: rgba(147, 197, 253, 0.12);
+  --accent-on-primary: var(--p-slate-950);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-surface: var(--accent-surface);
+  --color-on-accent: var(--accent-on-primary);
+
+  --font-display: var(--font-archivo), var(--font-noto-jp), sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-noto-jp), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  line-height: 1.65;
+}
+
+html[lang="ja"] body {
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile GPU-safe interactive transition */
+.editorial-interactive {
+  transition: transform var(--motion-snappy), color var(--motion-snappy),
+    background-color var(--motion-snappy), border-color var(--motion-snappy),
+    opacity var(--motion-snappy);
+  touch-action: manipulation;
+}
+
+.editorial-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Focus visibility — WCAG 2.2 AA */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Reduced motion hard guardrail */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean A4 print styling for /[locale]/resume */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  :root,
+  .dark {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f4f4f5;
+    --border-hairline: #d4d4d8;
+    --text-primary: #111113;
+    --text-secondary: #3f3f46;
+    --accent-primary: #1e40af;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111113 !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}

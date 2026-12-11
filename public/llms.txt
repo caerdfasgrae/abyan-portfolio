@@ -1,0 +1,27 @@
+# Abyan Nandana Zachary — Software Engineer & Applied ML Engineer
+
+> Evidence-backed engineering portfolio (EN / JA / ID). All metrics are derived from verified repositories, competition benchmarks, and official credentials.
+
+## Profile
+- Name: Abyan Nandana Zachary
+- Location: Jakarta, Indonesia (with 6-month on-site internship experience in Saitama, Japan)
+- Education: B.Sc. Information Technology, Universitas Darma Persada (UNSADA), GPA 3.83 / 4.00 (Expected 2027)
+- Languages: Indonesian (Native), English (Professional Working), Japanese (Business Hou-Ren-So / JLPT N5 pursuing N4/N3)
+- Contact: abyannz2003@gmail.com | https://github.com/caerdfasgrae | https://linkedin.com/in/abyannandanaz
+
+## Experience
+- Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 - Present): Java 21, Spring Boot, Apache POI enterprise reporting (Chohyou), SVN, Hou-Ren-So QA workflows.
+- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 - Mar 2026): 6-month Japanese workplace operations, bottleneck log analysis, SOP standardization.
+- UI/UX Design Intern — Shollu Phillein Technology (May 2022 - Mar 2023): Figma design systems, Unity & Oculus Quest 2 VR prototyping.
+
+## Flagship Verified Projects
+- CelenganKita (/en/work/celengankita): Dual-platform Shared Finance PWA & Android Capacitor APK (Next.js, TypeScript, Supabase RLS, Gemini Vision Lite + Tesseract fallback OCR, 119 verified commits, 85/85 passing tests).
+- TIFIS-ID — PeDaS 2026 (/en/work/tifis-id): 1st Place National & 1st Place DKI Jakarta (APTIKOM Fest 2026 x PANDI). 9-class .id domain threat classification on 8,400 PANDI dataset; 4-model ensemble (LightGBM 45% + CatBoost 20% + LinearSVC 20% + LogisticRegression 15%); Macro-F1 0.984004 preliminary leaderboard; reproducible 132.5s notebook.
+- Arisu AI Engineering Kit (/en/work/arisu-ai-kit): Local-first AI automation & developer quality suite including design-forge WCAG/anti-slop static gate, Windows CUA MCP server, VRM 3D viewer, Edlink watcher, and automated portfolio evidence sync.
+- Enterprise Chohyou & Mobile Language Apps (/en/work/enterprise-chohyou): Java 21 / Spring Boot / Apache POI zero-defect enterprise reporting practices paired with NihongoStep (Flutter/SQLite) & Rhema-Hanzi-Learn.
+
+## Key Routes
+- /en — English Portfolio Index
+- /ja — Japanese Portfolio Index (日本語)
+- /id — Indonesian Portfolio Index
+- /en/resume — Print-ready Executive Summary (also /ja/resume, /id/resume)

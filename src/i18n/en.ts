@@ -31,9 +31,9 @@ export const en: Dictionary = {
       "Information Technology undergraduate at Universitas Darma Persada and Software Engineer Intern at PT Softem Mitra Indonesia. Winner of 1st Place National at Pesta Data Nasional (PeDaS) 2026, pairing Japanese enterprise discipline with warm, human-focused products.",
     primaryCta: "Explore CelenganKita & Arisu AI",
     secondaryCta: "Open A4 Resume",
-    sceneCaption: "Matcha & Rain — Interactive Three.js Pond",
-    sceneHint: "Move cursor to ripple",
-    sceneReducedLabel: "Quiet Rain — Static Monograph View",
+    sceneCaption: "Matcha Leaves — Interactive Three.js",
+    sceneHint: "Move cursor to stir the breeze",
+    sceneReducedLabel: "Matcha Leaves — Static Botanical View",
   },
   work: {
     sectionTitle: "Two Systems Built for Real Daily Use",

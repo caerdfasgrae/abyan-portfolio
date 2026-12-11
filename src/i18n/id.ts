@@ -31,9 +31,9 @@ export const id: Dictionary = {
       "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada dan Software Engineer Intern di PT Softem Mitra Indonesia. Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026, memadukan ketelitian standar kerja Jepang dengan produk yang hangat dan manusiawi.",
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV Siap Cetak",
-    sceneCaption: "Matcha & Rain — Kolam Riak Three.js Interaktif",
-    sceneHint: "Gerakkan kursor untuk memicu riak",
-    sceneReducedLabel: "Hujan Tenang — Tampilan Statis",
+    sceneCaption: "Dedaunan Matcha — Three.js 3D Interaktif",
+    sceneHint: "Gerakkan kursor untuk mengembuskan angin",
+    sceneReducedLabel: "Dedaunan Matcha — Tampilan Statis",
   },
   work: {
     sectionTitle: "Dua Sistem yang Benar-Benar Aku Bangun & Pakai",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {
-  Instrument_Serif,
+  Fraunces,
   JetBrains_Mono,
   Noto_Sans_JP,
   Plus_Jakarta_Sans,
@@ -8,11 +8,11 @@ import {
 } from "next/font/google";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -94,7 +94,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${instrumentSerif.variable} ${shipporiMincho.variable} ${jakarta.variable} ${notoJp.variable} ${jetbrains.variable}`}
+      className={`${fraunces.variable} ${shipporiMincho.variable} ${jakarta.variable} ${notoJp.variable} ${jetbrains.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

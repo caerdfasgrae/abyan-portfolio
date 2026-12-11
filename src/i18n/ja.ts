@@ -31,9 +31,9 @@ export const ja: Dictionary = {
       "ダルマ・プルサダ大学情報工学科在籍、PT Softem Mitra Indonesiaにてソフトウェアエンジニア・インターンとして勤務。全国データサイエンス大会 PeDaS 2026 全国第1位。日本企業基準の品質意識と、温かみのあるプロダクト設計を大切にしています。",
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
-    sceneCaption: "抹茶と雨 — Three.js インタラクティブ水紋",
-    sceneHint: "カーソルで水面に波紋が広がります",
-    sceneReducedLabel: "静かな雨 — 静止モノグラフ表示",
+    sceneCaption: "抹茶の葉 — Three.js 3D インタラクティブ",
+    sceneHint: "カーソルでそよ風が流れます",
+    sceneReducedLabel: "抹茶の葉 — 静止表示",
   },
   work: {
     sectionTitle: "日常で使い続けている2つのシステム",

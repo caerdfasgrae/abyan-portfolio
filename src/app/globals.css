@@ -88,7 +88,7 @@
   --color-camellia: var(--accent-camellia);
   --color-stage-camellia: var(--accent-stage-camellia);
 
-  --font-display: var(--font-instrument-serif), var(--font-shippori), Georgia, serif;
+  --font-display: var(--font-fraunces), var(--font-shippori), Georgia, serif;
   --font-sans: var(--font-jakarta), var(--font-noto-jp), sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }

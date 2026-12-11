@@ -11,7 +11,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
           {dict.hero.locationLine}
         </p>
 
-        <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.6rem]">
+        <h1 className="mt-5 max-w-3xl font-display text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.15rem]">
           {dict.hero.headline}
         </h1>
 

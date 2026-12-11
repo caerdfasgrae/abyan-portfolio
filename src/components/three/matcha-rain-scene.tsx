@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { createCurvedTeaLeafGeometry, createMidribGeometry } from "./tea-leaf-geometry";
 
 interface MatchaRainSceneProps {
   caption: string;
@@ -42,11 +43,13 @@ export function MatchaRainScene({
       return;
     }
 
-    const width = container.clientWidth || 540;
+    const width = container.clientWidth || 560;
     const height = container.clientHeight || 310;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x132322, 1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
@@ -54,80 +57,149 @@ export function MatchaRainScene({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x132322, 0.085);
+    scene.fog = new THREE.FogExp2(0x132322, 0.075);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 40);
-    camera.position.set(0, 3.1, 6.2);
-    camera.lookAt(0, -0.25, 0);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 35);
+    camera.position.set(0, 0.2, 6.4);
 
-    // 1. Sculptural 3D undulating rain-pond wireframe mesh
-    const pondGeometry = new THREE.PlaneGeometry(11.5, 8.5, 42, 30);
-    pondGeometry.rotateX(-Math.PI / 2);
-    const pondMaterial = new THREE.MeshBasicMaterial({
-      color: 0x3a6f52,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.42,
-    });
-    const pondMesh = new THREE.Mesh(pondGeometry, pondMaterial);
-    pondMesh.position.y = -0.55;
-    scene.add(pondMesh);
+    // Warm botanical studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xd9f2e1, 0x0d1b1a, 1.05);
+    scene.add(hemiLight);
 
-    const basePositions = new Float32Array(
-      (pondGeometry.attributes.position as THREE.BufferAttribute).array.length,
-    );
-    basePositions.set(
-      (pondGeometry.attributes.position as THREE.BufferAttribute).array as Float32Array,
-    );
+    const keyLight = new THREE.DirectionalLight(0xfff7e6, 1.85);
+    keyLight.position.set(4.5, 5.5, 4.0);
+    scene.add(keyLight);
 
-    // 2. Concentric raindrop ripple rings (2 matcha + 1 Tsubaki camellia rose)
-    const ringConfigs = [
-      { x: -1.5, z: 0.4, phase: 0.0, color: 0x8ad1a2 },
-      { x: 1.4, z: -0.6, phase: 0.34, color: 0x8ad1a2 },
-      { x: 0.1, z: 1.1, phase: 0.67, color: 0xf2a3b3 },
-    ];
-    const ringGeometries: THREE.RingGeometry[] = [];
-    const ringMaterials: THREE.MeshBasicMaterial[] = [];
-    const ringMeshes: THREE.Mesh[] = [];
+    const rimLight = new THREE.DirectionalLight(0x8ad1a2, 1.15);
+    rimLight.position.set(-4.0, -2.5, -3.0);
+    scene.add(rimLight);
 
-    for (const cfg of ringConfigs) {
-      const rg = new THREE.RingGeometry(0.18, 0.215, 48);
-      rg.rotateX(-Math.PI / 2);
-      const rm = new THREE.MeshBasicMaterial({
-        color: cfg.color,
+    // Shared geometries (disposed cleanly on unmount)
+    const leafGeom = createCurvedTeaLeafGeometry(1.18, 0.46);
+    const petalGeom = createCurvedTeaLeafGeometry(0.58, 0.42);
+    const midribGeom = createMidribGeometry(1.12);
+
+    const matchaMaterials = [
+      new THREE.MeshStandardMaterial({
+        color: 0x3f8459,
+        roughness: 0.48,
+        metalness: 0.04,
         side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.85,
-      });
-      const mesh = new THREE.Mesh(rg, rm);
-      mesh.position.set(cfg.x, -0.35, cfg.z);
-      scene.add(mesh);
-      ringGeometries.push(rg);
-      ringMaterials.push(rm);
-      ringMeshes.push(mesh);
+      }),
+      new THREE.MeshStandardMaterial({
+        color: 0x62aa7a,
+        roughness: 0.42,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      }),
+      new THREE.MeshStandardMaterial({
+        color: 0x8ad1a2,
+        roughness: 0.38,
+        metalness: 0.04,
+        side: THREE.DoubleSide,
+      }),
+      new THREE.MeshStandardMaterial({
+        color: 0x2a6142,
+        roughness: 0.55,
+        metalness: 0.03,
+        side: THREE.DoubleSide,
+      }),
+    ];
+
+    const camelliaMaterial = new THREE.MeshStandardMaterial({
+      color: 0xe697a8,
+      roughness: 0.45,
+      metalness: 0.02,
+      side: THREE.DoubleSide,
+    });
+
+    const veinMaterial = new THREE.LineBasicMaterial({
+      color: 0xcbe9d4,
+      transparent: true,
+      opacity: 0.45,
+    });
+
+    interface FloatingLeaf {
+      group: THREE.Group;
+      baseX: number;
+      baseY: number;
+      baseZ: number;
+      speed: number;
+      phase: number;
+      spinX: number;
+      spinY: number;
+      spinZ: number;
+      driftAmp: number;
     }
 
-    // 3. Soft drifting mist particles above the moss pond
-    const moteCount = 68;
+    const leaves: FloatingLeaf[] = [];
+    const totalItems = 18;
+
+    for (let i = 0; i < totalItems; i++) {
+      const isPetal = i === 4 || i === 13;
+      const group = new THREE.Group();
+      const mesh = new THREE.Mesh(
+        isPetal ? petalGeom : leafGeom,
+        isPetal
+          ? camelliaMaterial
+          : (matchaMaterials[i % matchaMaterials.length] ?? matchaMaterials[0]),
+      );
+      group.add(mesh);
+
+      if (!isPetal) {
+        const vein = new THREE.Line(midribGeom, veinMaterial);
+        group.add(vein);
+      }
+
+      // Deterministic golden-angle spread across the frame so layout always looks composed
+      const col = (i / (totalItems - 1)) * 2 - 1;
+      const baseX = col * 3.8 + Math.sin(i * 2.3) * 0.65;
+      const baseY = Math.cos(i * 1.9) * 1.35 + (i % 3 - 1) * 0.25;
+      const baseZ = Math.sin(i * 1.37) * 2.1 - 0.5;
+      const scale = isPetal ? 0.85 : 0.72 + ((i * 37) % 10) * 0.065;
+
+      group.position.set(baseX, baseY, baseZ);
+      group.scale.setScalar(scale);
+      group.rotation.set(i * 0.7, i * 1.1, i * 0.5);
+      scene.add(group);
+
+      leaves.push({
+        group,
+        baseX,
+        baseY,
+        baseZ,
+        speed: 0.45 + (i % 5) * 0.11,
+        phase: i * 0.92,
+        spinX: 0.22 + (i % 3) * 0.09,
+        spinY: 0.35 + (i % 4) * 0.08,
+        spinZ: 0.16 + (i % 3) * 0.07,
+        driftAmp: 0.22 + (i % 4) * 0.08,
+      });
+    }
+
+    // Fine ceremonial matcha dust motes catching light
+    const moteCount = 72;
     const motePos = new Float32Array(moteCount * 3);
     for (let i = 0; i < moteCount; i++) {
-      motePos[i * 3] = ((i * 1.73) % 10) - 5;
-      motePos[i * 3 + 1] = ((i * 0.61) % 2.4) - 0.1;
-      motePos[i * 3 + 2] = ((i * 2.19) % 7) - 3.5;
+      motePos[i * 3] = ((i * 1.97) % 9.6) - 4.8;
+      motePos[i * 3 + 1] = ((i * 1.13) % 4.2) - 2.1;
+      motePos[i * 3 + 2] = ((i * 1.61) % 5.4) - 2.7;
     }
-    const moteGeometry = new THREE.BufferGeometry();
-    moteGeometry.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-    const moteMaterial = new THREE.PointsMaterial({
-      color: 0xd9eee0,
-      size: 0.06,
+    const moteGeom = new THREE.BufferGeometry();
+    moteGeom.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({
+      color: 0xb7e4c7,
+      size: 0.055,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.55,
     });
-    const motes = new THREE.Points(moteGeometry, moteMaterial);
+    const motes = new THREE.Points(moteGeom, moteMat);
     scene.add(motes);
 
     let pointerX = 0;
     let pointerY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
     let isVisible = true;
     let rafId = 0;
     let elapsed = 0;
@@ -139,7 +211,7 @@ export function MatchaRainScene({
     };
 
     const handleResize = () => {
-      const nextW = container.clientWidth || 540;
+      const nextW = container.clientWidth || 560;
       const nextH = container.clientHeight || 310;
       camera.aspect = nextW / nextH;
       camera.updateProjectionMatrix();
@@ -174,42 +246,29 @@ export function MatchaRainScene({
 
     const animate = () => {
       if (!isVisible || document.hidden) return;
-      elapsed += 0.014;
+      elapsed += 0.012;
 
-      // Gentle camera parallax obeying cursor without disorientation
-      camera.position.x += (pointerX * 0.75 - camera.position.x) * 0.04;
-      camera.position.y += (3.1 - pointerY * 0.35 - camera.position.y) * 0.04;
-      camera.lookAt(0, -0.35, 0);
+      smoothX += (pointerX - smoothX) * 0.045;
+      smoothY += (pointerY - smoothY) * 0.045;
 
-      // Update rain-pond wave elevation
-      const posAttr = pondGeometry.attributes.position as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const bx = basePositions[i] ?? 0;
-        const bz = basePositions[i + 2] ?? 0;
-        const dist = Math.hypot(bx - pointerX * 2.1, bz - pointerY * 1.4);
-        arr[i + 1] =
-          Math.sin(bx * 0.75 + elapsed * 1.2) * 0.14 +
-          Math.cos(bz * 0.85 - elapsed * 0.9) * 0.12 +
-          Math.sin(dist * 1.8 - elapsed * 2.6) * 0.07;
+      camera.position.x = smoothX * 0.65;
+      camera.position.y = 0.2 - smoothY * 0.4;
+      camera.lookAt(0, 0, 0);
+
+      for (const item of leaves) {
+        const t = elapsed * item.speed + item.phase;
+        item.group.position.x = item.baseX + Math.sin(t * 0.85) * item.driftAmp + smoothX * 0.35;
+        item.group.position.y = item.baseY + Math.cos(t) * item.driftAmp - smoothY * 0.22;
+        item.group.position.z = item.baseZ + Math.sin(t * 0.6) * 0.2;
+
+        item.group.rotation.x = Math.sin(t * item.spinX) * 0.75 + smoothY * 0.35;
+        item.group.rotation.y = t * item.spinY + smoothX * 0.5;
+        item.group.rotation.z = Math.cos(t * item.spinZ) * 0.55;
       }
-      posAttr.needsUpdate = true;
 
-      // Expand & fade concentric raindrop ripples
-      ringConfigs.forEach((cfg, idx) => {
-        const prog = (elapsed * 0.28 + cfg.phase) % 1;
-        const mesh = ringMeshes[idx];
-        const mat = ringMaterials[idx];
-        if (mesh && mat) {
-          const s = 0.7 + prog * 6.2;
-          mesh.scale.set(s, s, 1);
-          mesh.position.x = cfg.x + pointerX * 0.35;
-          mesh.position.z = cfg.z + pointerY * 0.25;
-          mat.opacity = (1 - prog) * 0.85;
-        }
-      });
+      motes.rotation.y = elapsed * 0.05 + smoothX * 0.15;
+      motes.position.y = Math.sin(elapsed * 0.4) * 0.12;
 
-      motes.rotation.y = elapsed * 0.06;
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
     };
@@ -223,12 +282,14 @@ export function MatchaRainScene({
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibility);
 
-      pondGeometry.dispose();
-      pondMaterial.dispose();
-      moteGeometry.dispose();
-      moteMaterial.dispose();
-      ringGeometries.forEach((g) => g.dispose());
-      ringMaterials.forEach((m) => m.dispose());
+      leafGeom.dispose();
+      petalGeom.dispose();
+      midribGeom.dispose();
+      moteGeom.dispose();
+      matchaMaterials.forEach((m) => m.dispose());
+      camelliaMaterial.dispose();
+      veinMaterial.dispose();
+      moteMat.dispose();
       renderer.dispose();
     };
   }, []);
@@ -237,14 +298,11 @@ export function MatchaRainScene({
     <div className="overflow-hidden rounded-2xl bg-stage text-stage-ink">
       {fallbackMode ? (
         <div className="flex h-[260px] flex-col items-center justify-center p-6 text-center sm:h-[300px]">
-          <svg
-            viewBox="0 0 260 120"
-            className="h-28 w-64"
-            aria-hidden="true"
-          >
-            <ellipse cx="130" cy="64" rx="104" ry="34" fill="none" stroke="#8AD1A2" strokeOpacity="0.45" strokeWidth="1.2" />
-            <ellipse cx="130" cy="64" rx="68" ry="22" fill="none" stroke="#8AD1A2" strokeOpacity="0.7" strokeWidth="1.4" />
-            <ellipse cx="130" cy="64" rx="34" ry="11" fill="none" stroke="#F2A3B3" strokeOpacity="0.85" strokeWidth="1.5" />
+          <svg viewBox="0 0 260 120" className="h-28 w-64" aria-hidden="true">
+            <path d="M55 82 C75 38, 128 28, 175 44 C150 86, 98 96, 55 82 Z" fill="#62AA7A" fillOpacity="0.82" />
+            <path d="M58 81 C100 66, 140 55, 172 45" stroke="#CBE9D4" strokeWidth="1.2" fill="none" />
+            <path d="M126 92 C142 62, 180 56, 212 66 C194 94, 156 102, 126 92 Z" fill="#8AD1A2" fillOpacity="0.7" />
+            <circle cx="195" cy="36" r="6" fill="#F2A3B3" fillOpacity="0.85" />
           </svg>
           <p className="mt-2 font-mono text-xs text-stage-muted">{reducedLabel}</p>
         </div>
@@ -252,7 +310,7 @@ export function MatchaRainScene({
         <div
           ref={containerRef}
           aria-label={caption}
-          className="h-[260px] w-full cursor-crosshair sm:h-[310px]"
+          className="h-[260px] w-full cursor-grab sm:h-[320px]"
         />
       )}
 

@@ -81,8 +81,14 @@ export default async function LocaleLayout({
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
 
+  const jpFontsStylesheet =
+    locale === "ja"
+      ? "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap"
+      : null;
+
   return (
     <>
+      {jpFontsStylesheet ? <link rel="stylesheet" href={jpFontsStylesheet} /> : null}
       <LocaleHtmlSync locale={locale} />
       <script
         type="application/ld+json"

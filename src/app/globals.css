@@ -47,6 +47,11 @@
 
   /* Layer 3: Component Tokens */
   --motion-snappy: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --font-fraunces: "Fraunces";
+  --font-shippori: "Shippori Mincho";
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-noto-jp: "Noto Sans JP";
+  --font-jetbrains: "JetBrains Mono";
 }
 
 .dark {

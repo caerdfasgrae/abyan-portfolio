@@ -57,7 +57,7 @@ export default async function CaseStudyDetailPage({
   const nextProject = CASE_STUDIES[(currentIdx + 1) % CASE_STUDIES.length];
 
   return (
-    <article>
+    <article className="bg-canvas">
       <div className="bg-stage text-stage-ink">
         <div className="mx-auto max-w-5xl px-6 pt-10 pb-14 sm:px-10 lg:px-14">
           <Link

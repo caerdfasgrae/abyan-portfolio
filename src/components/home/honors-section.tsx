@@ -4,8 +4,11 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
   const certifications = dict.honors.items.filter((i) => i.kind === "certification");
 
   return (
-    <section id="honors" className="scroll-mt-20 border-b border-hairline">
-      <div className="mx-auto max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14">
+    <section
+      id="honors"
+      className="flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] flex-col justify-center border-b border-hairline bg-canvas lg:min-h-dvh lg:scroll-mt-0"
+    >
+      <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-16">
         <h2 className="font-display text-3xl tracking-tight text-ink sm:text-4xl">
           {dict.honors.sectionTitle}
         </h2>

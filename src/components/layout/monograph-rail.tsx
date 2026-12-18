@@ -53,7 +53,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
   return (
     <>
       {/* Mobile / Tablet Single-Row Sticky Bar (< lg) */}
-      <header className="no-print sticky top-0 z-40 border-b border-hairline bg-rail/95 backdrop-blur-sm lg:hidden">
+      <header className="no-print sticky top-0 z-40 border-b border-hairline bg-rail lg:hidden">
         <div className="flex items-center justify-between gap-2 px-4 py-2.5">
           <Link
             href={`/${locale}`}
@@ -137,7 +137,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
       </header>
 
       {/* Desktop Sticky Left Monograph Rail (>= lg) */}
-      <aside className="no-print hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[276px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-hairline lg:bg-rail lg:px-7 lg:py-9">
+      <aside className="no-print relative z-30 hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[276px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-hairline lg:bg-rail lg:px-7 lg:py-9">
         <div>
           <Link href={`/${locale}`} className="craft-interactive inline-flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}

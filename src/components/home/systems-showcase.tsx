@@ -14,9 +14,9 @@ export function SystemsShowcase({
   return (
     <section
       id="systems"
-      className="scroll-mt-20 bg-stage text-stage-ink"
+      className="flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] flex-col justify-center bg-stage text-stage-ink lg:min-h-dvh lg:scroll-mt-0"
     >
-      <div className="mx-auto max-w-5xl px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
+      <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-16">
         <div className="max-w-2xl border-b border-stage-hairline pb-8">
           <h2 className="font-display text-3xl leading-tight sm:text-5xl">
             {dict.work.sectionTitle}

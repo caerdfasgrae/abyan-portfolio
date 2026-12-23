@@ -13,6 +13,10 @@
 - CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, receipt OCR with on-device Tesseract fallback, monthly budgets, shared savings goals, Supabase RLS). Private repository.
 - Arisu AI (/en/work/arisu-ai): Personal local-first AI suite with two public open-source releases — arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Native Chrome CDP, zero-credit Arisu Lens v3) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: local-first YAML+MCP workflow engine & Web Studio UI) — plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in active development.
 
+## Selected Earlier Builds
+- Changhong AR Virtual Showcase: Mobile Augmented Reality product showcase (Unity, AR Foundation, Blender, Vuforia) built for retail promoter 3D product training.
+- Spring Boot Student Management API: Java Spring Boot full-stack backend featuring Spring Security, RBAC, JWT & Google OAuth2 authentication, JPA Auditing, soft delete, CSV/Excel import-export, and 20+ unit & WebMvc tests.
+
 ## Public Open-Source & Research Repositories
 - https://github.com/caerdfasgrae/arisu-computer-use (Windows Computer Use MCP & Arisu Lens v3)
 - https://github.com/caerdfasgrae/arisu-flow (Local-first YAML+MCP Workflow Engine & Web Studio)
@@ -24,6 +28,6 @@
 
 ## Experience
 - Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 – Present): Java 21, Spring Boot, Apache POI enterprise reporting (Chohyou), SVN, Hou-Ren-So.
-- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Initiated Augmented Reality (AR) Virtual Showcase prototype and translated technical specs into retail training materials.
-- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month Japanese-speaking workplace operations, bottleneck log analysis, SOP standardization.
+- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Built an Augmented Reality (AR) Virtual Showcase prototype with Unity, AR Foundation, Blender, and Vuforia, and translated technical specs into retail training materials.
+- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month Japanese-speaking workplace operations, iPad bottleneck log analysis, internal workflow tools (including an internal Obentou ordering system), and picking division SOP standardization.
 - UI/UX Design Intern — Shollu Phillein Technology (May 2022 – Mar 2023): Figma design systems, Unity VR prototyping.

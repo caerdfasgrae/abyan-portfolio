@@ -14,7 +14,7 @@ interface MagneticCtaProps {
  */
 export function MagneticCta({
   children,
-  strength = 6.5,
+  strength = 3.5,
   className = "",
 }: MagneticCtaProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);

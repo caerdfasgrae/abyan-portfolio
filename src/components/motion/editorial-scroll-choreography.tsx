@@ -7,9 +7,9 @@ import { useEffect, useRef } from "react";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Editorial GSAP + ScrollTrigger choreography wrapper.
- * - Keeps above-the-fold Hero crisp at opacity: 1 (zero LCP flash).
- * - Drives unmistakable scroll parallax, staggered section reveals, and reading progress.
+ * Calm Tactile GSAP + ScrollTrigger editorial choreography wrapper.
+ * - Keeps above-the-fold Hero completely still at opacity: 1 (zero LCP flash, zero parallax conflict).
+ * - Uses gentle one-shot reveals (<= 14px travel) plus a smooth reading progress & timeline spine.
  * - Strictly honors prefers-reduced-motion and reverts cleanly via gsap.context().
  */
 export function EditorialScrollChoreography({
@@ -52,34 +52,17 @@ export function EditorialScrollChoreography({
     }
 
     const ctx = gsap.context(() => {
-      // Gentle scroll-exit parallax on Hero copy without hiding initial paint
-      const heroCopy = root.querySelector<HTMLElement>("[data-hero-parallax]");
-      const introSection = root.querySelector<HTMLElement>("#intro");
-      if (heroCopy && introSection) {
-        gsap.to(heroCopy, {
-          y: -36,
-          opacity: 0.72,
-          ease: "none",
-          scrollTrigger: {
-            trigger: introSection,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        });
-      }
-
       const revealBlocks = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
       revealBlocks.forEach((block) => {
         gsap.from(block, {
-          y: 28,
+          y: 14,
           opacity: 0,
-          duration: 0.72,
-          ease: "power3.out",
+          duration: 0.52,
+          ease: "power2.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: block,
-            start: "top 85%",
+            start: "top 88%",
             once: true,
           },
         });
@@ -90,15 +73,15 @@ export function EditorialScrollChoreography({
         const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
         if (items.length === 0) return;
         gsap.from(items, {
-          y: 24,
+          y: 12,
           opacity: 0,
-          duration: 0.62,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.46,
+          stagger: 0.06,
+          ease: "power2.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: group,
-            start: "top 84%",
+            start: "top 86%",
             once: true,
           },
         });
@@ -107,15 +90,14 @@ export function EditorialScrollChoreography({
       const honorRank = root.querySelector<HTMLElement>("[data-honor-rank]");
       if (honorRank) {
         gsap.from(honorRank, {
-          y: 26,
-          scale: 0.9,
+          y: 12,
           opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
+          duration: 0.55,
+          ease: "power2.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: honorRank,
-            start: "top 85%",
+            start: "top 88%",
             once: true,
           },
         });
@@ -128,11 +110,11 @@ export function EditorialScrollChoreography({
           { scaleY: 0 },
           {
             scaleY: 1,
-            duration: 0.85,
-            ease: "power3.out",
+            duration: 0.65,
+            ease: "power2.out",
             scrollTrigger: {
               trigger: camelliaRule,
-              start: "top 85%",
+              start: "top 88%",
               once: true,
             },
           },
@@ -150,32 +132,13 @@ export function EditorialScrollChoreography({
             ease: "none",
             scrollTrigger: {
               trigger: timelineContainer,
-              start: "top 75%",
-              end: "bottom 75%",
-              scrub: 0.45,
+              start: "top 78%",
+              end: "bottom 78%",
+              scrub: 0.35,
             },
           },
         );
       }
-
-      const stageVisuals = root.querySelectorAll<HTMLElement>("[data-stage-parallax]");
-      stageVisuals.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 26, scale: 0.965 },
-          {
-            y: -26,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          },
-        );
-      });
     }, root);
 
     return () => {

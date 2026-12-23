@@ -10,6 +10,7 @@ const FORBIDDEN_PATTERNS = [
   { name: "windows_local_path", re: /([A-Za-z]:\\Users|[A-Za-z]:\/Users|SMI-CPU\d+)/i },
   { name: "secret_token", re: /(eyJhbGci|AIza[0-9A-Za-z_\-]{10,}|ghp_[0-9A-Za-z]{10,}|service_role)/ },
   { name: "nda_softem_internal", re: /(JISO_YKH|Jisoh-ykh|SVN_Backup|\bK131\b)/i },
+  { name: "unstable_railway_link", re: /railway\.app/i },
 ];
 
 const FORBIDDEN_SELF_ASSESSMENT = [
@@ -73,7 +74,7 @@ test("zero broken private GitHub repo links leaked into public src/ or public/",
   }
 });
 
-test("zero PII, local paths, secrets, or NDA identifiers in src/ and public/", () => {
+test("zero PII, local paths, secrets, NDA identifiers, or unstable Railway links in src/ and public/", () => {
   const files = [
     ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx", ".json", ".css"]),
     ...collectFiles(path.join(ROOT, "public"), [".txt", ".json"]),
@@ -110,12 +111,13 @@ test("zero self-assessed vanity metrics in UI copy and data", () => {
   }
 });
 
-test("trilingual dictionaries (en, ja, id) include PeDaS 2026, open-source strip, and all required sections", () => {
+test("trilingual dictionaries (en, ja, id) include PeDaS 2026, open-source strip, earlier builds archive, and Ninomiya details", () => {
   const requiredSections = [
     "meta:",
     "nav:",
     "hero:",
     "work:",
+    "archiveItems:",
     "honors:",
     "openSourceItems:",
     "caseStudy:",
@@ -131,29 +133,45 @@ test("trilingual dictionaries (en, ja, id) include PeDaS 2026, open-source strip
     assert.ok(text.includes("PeDaS"), `${code}.ts must feature PeDaS 2026 honor`);
     assert.ok(text.includes("arisu-computer-use"), `${code}.ts must include public arisu-computer-use repo`);
     assert.ok(text.includes("arisu-flow"), `${code}.ts must include public arisu-flow repo`);
+    assert.ok(text.includes("Changhong AR"), `${code}.ts must include Changhong AR earlier build`);
+    assert.ok(text.includes("Obentou"), `${code}.ts must include Ninomiya Obentou internal workflow tool`);
     for (const section of requiredSections) {
       assert.ok(text.includes(section), `${code}.ts missing section ${section}`);
     }
   }
 });
 
-test("Three.js shaders, GSAP choreography, disposal, reduced-motion fallback, and brand assets exist", () => {
-  const threeFile = fs.readFileSync(
-    path.join(ROOT, "src", "components", "three", "matcha-rain-scene.tsx"),
+test("Three.js calm terrace scene, tree-shaking, disposal, reduced-motion fallback, and self-hosted assets exist", () => {
+  const threeSceneFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "matcha-terrace-scene.tsx"),
     "utf8",
   );
-  assert.ok(threeFile.includes(".dispose()"), "Three.js scene must dispose resources on unmount");
-  assert.ok(threeFile.includes("prefers-reduced-motion"), "Three.js scene must check prefers-reduced-motion");
-  assert.ok(threeFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
-  assert.ok(threeFile.includes("webglcontextlost"), "Three.js scene must handle webglcontextlost");
+  assert.equal(
+    /import\s+\*\s+as\s+THREE/.test(threeSceneFile),
+    false,
+    "Three.js scene must use named imports instead of namespace import * as THREE",
+  );
+  assert.ok(threeSceneFile.includes(".dispose()"), "Three.js scene must dispose resources on unmount");
+  assert.ok(threeSceneFile.includes("prefers-reduced-motion"), "Three.js scene must check prefers-reduced-motion");
+  assert.ok(threeSceneFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
+  assert.ok(threeSceneFile.includes("visibilitychange"), "Three.js scene must pause on hidden tab");
+  assert.ok(threeSceneFile.includes("webglcontextlost"), "Three.js scene must handle webglcontextlost");
+  assert.ok(
+    threeSceneFile.includes('powerPreference: "low-power"'),
+    "Three.js scene must request low-power GPU profile for deployed laptops/mobile",
+  );
 
-  const livingCanvasFile = fs.readFileSync(
-    path.join(ROOT, "src", "components", "three", "hero-living-canvas.ts"),
+  const terraceShaderFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "matcha-terrace-shader.ts"),
     "utf8",
   );
-  assert.ok(livingCanvasFile.includes("geometry.dispose()"), "Living canvas must dispose geometry");
-  assert.ok(livingCanvasFile.includes("material.dispose()"), "Living canvas must dispose material");
-  assert.ok(livingCanvasFile.includes("loadedTexture.dispose()"), "Living canvas must dispose loaded GPU texture");
+  assert.equal(
+    /import\s+\*\s+as\s+THREE/.test(terraceShaderFile),
+    false,
+    "Terrace shader must use named imports instead of namespace import * as THREE",
+  );
+  assert.ok(terraceShaderFile.includes("geometry.dispose()"), "Terrace shader must dispose geometry");
+  assert.ok(terraceShaderFile.includes("material.dispose()"), "Terrace shader must dispose material");
 
   const spotlightFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "home", "gallery-spotlight-band.tsx"),
@@ -172,6 +190,11 @@ test("Three.js shaders, GSAP choreography, disposal, reduced-motion fallback, an
   assert.ok(gsapFile.includes("gsap.context("), "GSAP choreography must wrap animations in gsap.context()");
   assert.ok(gsapFile.includes("ctx.revert()"), "GSAP choreography must revert cleanly on unmount");
   assert.ok(gsapFile.includes("prefers-reduced-motion"), "GSAP choreography must honor prefers-reduced-motion");
+  assert.equal(
+    gsapFile.includes("data-hero-parallax"),
+    false,
+    "Hero opposing scrub parallax must remain disabled for vestibular comfort",
+  );
 
   const dewGlassFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "home", "dew-glass-stage.tsx"),
@@ -180,16 +203,25 @@ test("Three.js shaders, GSAP choreography, disposal, reduced-motion fallback, an
   assert.equal(
     dewGlassFile.includes("useState"),
     false,
-    "DewGlassStage must drive tilt via CSS vars + rAF without React useState rerenders",
+    "DewGlassStage must drive specular sheen via CSS vars + rAF without React useState rerenders",
+  );
+  assert.equal(
+    dewGlassFile.includes("--rx"),
+    false,
+    "DewGlassStage must not tilt interactive controls",
   );
 
   for (const rel of [
     path.join("public", "brand", "logo-mark.png"),
     path.join("public", "brand", "og-cover.png"),
+    path.join("public", "brand", "profile-resume.webp"),
+    path.join("public", "archive", "changhong-ar-showcase.webp"),
     path.join("src", "app", "icon.png"),
   ]) {
     const full = path.join(ROOT, rel);
-    assert.ok(fs.existsSync(full), `missing brand asset: ${rel}`);
-    assert.ok(fs.statSync(full).size > 500, `brand asset appears empty: ${rel}`);
+    assert.ok(fs.existsSync(full), `missing self-hosted asset: ${rel}`);
+    const size = fs.statSync(full).size;
+    assert.ok(size > 500, `asset appears empty: ${rel}`);
+    assert.ok(size < 120 * 1024, `asset exceeds 120 KB deployment budget (${size} bytes): ${rel}`);
   }
 });

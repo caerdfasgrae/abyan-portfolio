@@ -30,7 +30,8 @@ export const id: Dictionary = {
       "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan sedang magang sebagai Software Engineer di PT Softem Mitra Indonesia. Juara 1 Nasional PeDaS 2026, dengan pengalaman magang lapangan 6 bulan di Saitama, Jepang.",
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
-    sceneCaption: "Latar perkebunan teh pagi dengan kabut dan animasi dedaunan teh 3D",
+    sceneCaption:
+      "Permukaan topografi 3D terasering kebun teh matcha dengan garis kontur elevasi dan riak tenang saat disentuh",
   },
   work: {
     sectionTitle: "Proyek yang Dipakai Sehari-hari",
@@ -39,6 +40,41 @@ export const id: Dictionary = {
     readStory: "Lihat detail & arsitektur",
     viewRepo: "Lihat GitHub",
     privateDemoCta: "Aplikasi privat · Minta demo",
+    archiveTitle: "Arsip Pilihan Sebelumnya",
+    archiveSubtitle:
+      "Rekam jejak pengembangan aplikasi AR pelatihan produk dan backend Java Spring Boot.",
+    archiveItems: [
+      {
+        id: "changhong-ar",
+        indexNumber: "03",
+        year: "2026",
+        category: "AR · Pelatihan Produk",
+        title: "Changhong AR Virtual Showcase",
+        summary:
+          "Aplikasi Augmented Reality mobile untuk pelatihan promotor ritel agar bisa menampilkan dan menginspeksi model 3D TV, AC, dan kulkas secara interaktif di permukaan nyata.",
+        stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
+        badge: "Tangkapan Asli",
+        imageSrc: "/archive/changhong-ar-showcase.webp",
+        imageAlt:
+          "Tangkapan layar aplikasi Changhong AR Virtual Showcase menampilkan model 3D televisi di atas meja dengan pilihan TV, AC, dan Kulkas",
+      },
+      {
+        id: "springboot-rbac",
+        indexNumber: "04",
+        year: "2026",
+        category: "Java · Arsitektur Backend",
+        title: "Spring Boot Student Management API",
+        summary:
+          "Backend full-stack Java dengan Spring Security, RBAC, autentikasi JWT + Google OAuth2, JPA Auditing, soft delete, impor/ekspor CSV & Excel, serta 20+ unit & WebMvc test.",
+        stack: ["Java", "Spring Boot", "Spring Security", "JWT & OAuth2", "JPA / MySQL"],
+        badge: "Ringkasan Arsitektur",
+        architectureFlow: [
+          "REST & MVC API",
+          "Spring Security · RBAC · JWT",
+          "JPA Auditing · Soft Delete · 20+ Tests",
+        ],
+      },
+    ],
   },
   honors: {
     sectionTitle: "Prestasi, Open Source & Perkakas",
@@ -172,10 +208,10 @@ export const id: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "Jakarta, Indonesia",
         highlights: [
-          "Menginisiasi prototipe Augmented Reality (AR) Virtual Showcase untuk menjajaki visualisasi produk elektronik interaktif.",
+          "Membangun prototipe Augmented Reality (AR) Virtual Showcase dengan Unity, AR Foundation, Blender, dan Vuforia untuk pelatihan visualisasi produk 3D interaktif.",
           "Menerjemahkan spesifikasi teknis dan perbandingan produk kompetitor menjadi materi pelatihan praktis bagi tim pemasaran dan promotor ritel.",
         ],
-        tags: ["Prototipe AR", "Riset Produk", "Komunikasi Teknis"],
+        tags: ["Unity", "AR Foundation", "Blender", "Vuforia", "Riset Produk"],
       },
       {
         id: "ninomiya",
@@ -185,10 +221,10 @@ export const id: Dictionary = {
         location: "Chichibu, Saitama, Jepang",
         highlights: [
           "Menjalani magang lapangan selama 6 bulan di Saitama dengan komunikasi kerja harian berbahasa Jepang penuh.",
-          "Membaca ulang catatan log operasional dari iPad pabrik untuk mencari tahu bagian alur kerja yang sering macet.",
+          "Menganalisis catatan log operasional iPad pabrik untuk memetakan bottleneck produksi sekaligus ikut mengembangkan internal workflow tool termasuk sistem pemesanan Obentou.",
           "Merapikan dokumen instruksi kerja (SOP) dan panduan visual untuk divisi picking.",
         ],
-        tags: ["Magang Jepang", "Analisis Log", "SOP", "Bahasa Jepang"],
+        tags: ["Magang Jepang", "Analisis Log", "Internal Tools", "SOP", "Bahasa Jepang"],
       },
       {
         id: "shollu",
@@ -217,6 +253,7 @@ export const id: Dictionary = {
     printButton: "Cetak / Simpan PDF (A4)",
     privacyBanner:
       "Versi publik A4: nomor HP pribadi tidak ditampilkan. Silakan hubungi lewat email atau LinkedIn.",
+    photoAlt: "Foto profil Abyan Nandana Zachary",
     summaryHeading: "Ringkasan Profil",
     summaryBody:
       "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita serta perkakas AI lokal open-source (arisu-computer-use & arisu-flow). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",

@@ -38,14 +38,27 @@ export function PrintableResume({
       </p>
 
       <article className="bg-surface p-7 sm:p-10 print:p-0">
-        <header className="border-b-2 border-ink pb-5">
-          <h1 className="font-display text-3xl text-ink sm:text-4xl">
-            Abyan Nandana Zachary
-          </h1>
-          <p className="mt-2 font-mono text-xs text-muted">
-            Jakarta, Indonesia · abyannz2003@gmail.com · github.com/caerdfasgrae ·
-            linkedin.com/in/abyannandanaz
-          </p>
+        <header className="flex items-start justify-between gap-5 border-b-2 border-ink pb-5">
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">
+              Abyan Nandana Zachary
+            </h1>
+            <p className="mt-2 font-mono text-xs text-muted">
+              Jakarta, Indonesia · abyannz2003@gmail.com · github.com/caerdfasgrae ·
+              linkedin.com/in/abyannandanaz
+            </p>
+          </div>
+
+          <div className="shrink-0 overflow-hidden rounded-[4px] border border-hairline bg-canvas p-0.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/profile-resume.webp"
+              alt={dict.resume.photoAlt}
+              width={400}
+              height={500}
+              className="h-[92px] w-[74px] rounded-[2px] object-cover object-top print:h-[28mm] print:w-[22.4mm]"
+            />
+          </div>
         </header>
 
         <section className="mt-6 print:mt-4 print-break-inside-avoid">
@@ -99,6 +112,19 @@ export function PrintableResume({
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{project.summary[locale]}</p>
+              </div>
+            ))}
+            {dict.work.archiveItems.map((item) => (
+              <div key={item.id} className="print-break-inside-avoid">
+                <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                  <h3 className="text-sm font-semibold text-ink">
+                    {item.title} — {item.category}
+                  </h3>
+                  <span className="font-mono text-[11px] text-muted">
+                    {item.stack.slice(0, 4).join(" · ")}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-muted">{item.summary}</p>
               </div>
             ))}
           </div>

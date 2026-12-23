@@ -30,7 +30,8 @@ export const ja: Dictionary = {
       "ダルマ・プルサダ大学情報工学科に在籍しながら、PT Softem Mitra Indonesiaでエンジニア・インターンをしています。全国大会 PeDaS 2026 第1位。以前は埼玉県秩父市で6か月間の現地インターンを経験しました。",
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
-    sceneCaption: "朝の茶畑の背景と霧、舞う3D茶葉のアニメーション",
+    sceneCaption:
+      "等高線が浮かび上がる穏やかな3D抹茶茶畑トポグラフィ地形と波紋のインタラクション",
   },
   work: {
     sectionTitle: "普段から自分で使っている2つの開発",
@@ -39,6 +40,41 @@ export const ja: Dictionary = {
     readStory: "詳細と構成を見る",
     viewRepo: "GitHubを見る",
     privateDemoCta: "非公開アプリ · デモを相談",
+    archiveTitle: "これまでの主な開発アーカイブ",
+    archiveSubtitle:
+      "AR製品研修プロトタイプとSpring Bootバックエンド設計の抜粋（外部ホスティング非依存）。",
+    archiveItems: [
+      {
+        id: "changhong-ar",
+        indexNumber: "03",
+        year: "2026",
+        category: "AR · 製品トレーニング",
+        title: "Changhong AR Virtual Showcase",
+        summary:
+          "店頭スタッフ研修向けに制作したモバイルAR製品ショーケース。実空間のテーブル上にテレビ・エアコン・冷蔵庫の3Dモデルを配置して確認できます。",
+        stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
+        badge: "実機スクリーンショット",
+        imageSrc: "/archive/changhong-ar-showcase.webp",
+        imageAlt:
+          "テーブル上に3Dテレビを配置し、TV・AC・冷蔵庫を切り替えられるChanghong AR Virtual Showcaseの画面",
+      },
+      {
+        id: "springboot-rbac",
+        indexNumber: "04",
+        year: "2026",
+        category: "Java · バックエンド設計",
+        title: "Spring Boot Student Management API",
+        summary:
+          "Spring Security・RBAC・JWT/Google OAuth2認証・JPA監査ログ・論理削除・CSV/Excel入出力および20件以上の単体・WebMvcテストを備えた学生管理システム。",
+        stack: ["Java", "Spring Boot", "Spring Security", "JWT & OAuth2", "JPA / MySQL"],
+        badge: "アーキテクチャ概要",
+        architectureFlow: [
+          "REST & MVC API",
+          "Spring Security · RBAC · JWT",
+          "JPA監査 · 論理削除 · 20+ テスト",
+        ],
+      },
+    ],
   },
   honors: {
     sectionTitle: "受賞歴・OSS・技術スタック",
@@ -172,10 +208,10 @@ export const ja: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "ジャカルタ、インドネシア",
         highlights: [
-          "家電製品のインタラクティブな3D表示を検証するため、AR（拡張現実）バーチャルショーケースの試作を企画・推進。",
+          "Unity・AR Foundation・Blender・Vuforiaを用いて家電製品の3D表示を検証するARバーチャルショーケース試作を構築。",
           "技術仕様や競合製品の比較情報を整理し、店頭スタッフやマーケティングチーム向けの分かりやすい解説資料を作成。",
         ],
-        tags: ["AR試作", "製品調査", "技術説明"],
+        tags: ["Unity", "AR Foundation", "Blender", "Vuforia", "製品調査"],
       },
       {
         id: "ninomiya",
@@ -185,10 +221,10 @@ export const ja: Dictionary = {
         location: "日本・埼玉県秩父市",
         highlights: [
           "埼玉県秩父市で6か月間の現地インターンを完遂し、日本語環境の製造現場で日々の業務に参加。",
-          "現場iPadの作業ログを振り返り、工程が詰まりやすい箇所を整理して改善につなげた。",
+          "現場iPadの作業ログ分析によるボトルネック特定に加え、お弁当（Obentou）注文システムなどの社内業務ツール改善にも携わった。",
           "ピッキング部門向けに作業手順書（SOP）と分かりやすい図解資料を整備。",
         ],
-        tags: ["日本現地勤務", "ログ分析", "SOP", "日本語業務"],
+        tags: ["日本現地勤務", "ログ分析", "社内ツール", "SOP", "日本語業務"],
       },
       {
         id: "shollu",
@@ -217,6 +253,7 @@ export const ja: Dictionary = {
     printButton: "印刷 / PDF保存（A4）",
     privacyBanner:
       "公開用A4版：個人電話番号は非掲載です。ご連絡はメールまたはLinkedInからお願いします。",
+    photoAlt: "アビヤン・ナンダナ・ザカリーの顔写真",
     summaryHeading: "プロフィール",
     summaryBody:
       "ダルマ・プルサダ大学情報工学科に在籍（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootによる業務帳票開発に携わる傍ら、CelenganKitaやOSSローカルAIツール（arisu-computer-use・arisu-flow）を制作。埼玉県秩父市での6か月間の現地インターン経験があります。",

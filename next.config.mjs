@@ -28,7 +28,7 @@ const nextConfig = {
         ],
       },
       {
-        source: "/scenes/:path*",
+        source: "/archive/:path*",
         headers: [
           {
             key: "Cache-Control",

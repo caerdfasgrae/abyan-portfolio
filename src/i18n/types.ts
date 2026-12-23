@@ -36,6 +36,20 @@ export interface SkillGroup {
   items: string[];
 }
 
+export interface ArchiveItem {
+  id: "changhong-ar" | "springboot-rbac";
+  indexNumber: string;
+  year: string;
+  category: string;
+  title: string;
+  summary: string;
+  stack: string[];
+  badge: string;
+  architectureFlow?: string[];
+  imageSrc?: string;
+  imageAlt?: string;
+}
+
 export interface Dictionary {
   meta: {
     siteTitle: string;
@@ -70,6 +84,9 @@ export interface Dictionary {
     readStory: string;
     viewRepo: string;
     privateDemoCta: string;
+    archiveTitle: string;
+    archiveSubtitle: string;
+    archiveItems: ArchiveItem[];
   };
   honors: {
     sectionTitle: string;
@@ -117,6 +134,7 @@ export interface Dictionary {
     backHome: string;
     printButton: string;
     privacyBanner: string;
+    photoAlt: string;
     summaryHeading: string;
     summaryBody: string;
     experienceHeading: string;

@@ -30,7 +30,8 @@ export const en: Dictionary = {
       "I am an IT undergraduate at Universitas Darma Persada and a Software Engineer Intern at PT Softem Mitra Indonesia. Winner of 1st Place National at PeDaS 2026, with six months of on-site internship experience in Saitama, Japan.",
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
-    sceneCaption: "Morning tea hills backdrop with drifting 3D tea leaves and mist",
+    sceneCaption:
+      "Interactive 3D matcha tea-terrace topographic surface with contour elevation lines and calm water-tea ripples",
   },
   work: {
     sectionTitle: "Projects I Use Every Day",
@@ -39,6 +40,41 @@ export const en: Dictionary = {
     readStory: "Read details & architecture",
     viewRepo: "View on GitHub",
     privateDemoCta: "Private app · Request demo",
+    archiveTitle: "Selected Earlier Builds",
+    archiveSubtitle:
+      "Self-hosted highlights from prior AR product training and Spring Boot backend engineering.",
+    archiveItems: [
+      {
+        id: "changhong-ar",
+        indexNumber: "03",
+        year: "2026",
+        category: "AR · Product Training",
+        title: "Changhong AR Virtual Showcase",
+        summary:
+          "Mobile Augmented Reality product showcase built for retail promoter training, allowing teams to place and inspect 3D TV, AC, and refrigerator units on real tables.",
+        stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
+        badge: "Self-Hosted Capture",
+        imageSrc: "/archive/changhong-ar-showcase.webp",
+        imageAlt:
+          "Changhong AR Virtual Showcase app placing a 3D television model onto a table with TV, AC, and refrigerator selectors",
+      },
+      {
+        id: "springboot-rbac",
+        indexNumber: "04",
+        year: "2026",
+        category: "Java · Backend Architecture",
+        title: "Spring Boot Student Management API",
+        summary:
+          "Full-stack Java backend built around Spring Security, role-based access control, JWT + Google OAuth2 auth, JPA auditing, soft delete, CSV/Excel import-export, and 20+ unit & WebMvc tests.",
+        stack: ["Java", "Spring Boot", "Spring Security", "JWT & OAuth2", "JPA / MySQL"],
+        badge: "Architecture Summary",
+        architectureFlow: [
+          "REST & MVC API",
+          "Spring Security · RBAC · JWT",
+          "JPA Auditing · Soft Delete · 20+ Tests",
+        ],
+      },
+    ],
   },
   honors: {
     sectionTitle: "Awards, Open Source & Stack",
@@ -172,10 +208,10 @@ export const en: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "Jakarta, Indonesia",
         highlights: [
-          "Initiated an Augmented Reality (AR) Virtual Showcase prototype to explore interactive 3D product visualization for consumer electronics.",
+          "Built an Augmented Reality (AR) Virtual Showcase prototype using Unity, AR Foundation, Blender, and Vuforia for interactive 3D product training.",
           "Translated technical product specifications and competitor benchmarks into clear training materials for retail promoters and marketing teams.",
         ],
-        tags: ["AR Prototype", "Product Research", "Technical Communication"],
+        tags: ["Unity", "AR Foundation", "Blender", "Vuforia", "Product Research"],
       },
       {
         id: "ninomiya",
@@ -185,10 +221,10 @@ export const en: Dictionary = {
         location: "Chichibu, Saitama, Japan",
         highlights: [
           "Completed a six-month on-site operational internship in Saitama inside a Japanese-speaking factory floor.",
-          "Reviewed historical iPad operational logs to spot recurring production bottlenecks.",
+          "Reviewed historical iPad operational logs to spot recurring production bottlenecks and contributed to internal workflow tools, including an internal Obentou ordering system.",
           "Rewrote standard work instructions (SOP) and visual guides for the picking division.",
         ],
-        tags: ["On-Site Japan", "Operations Logs", "SOP", "Japanese"],
+        tags: ["On-Site Japan", "Operations Logs", "Internal Tools", "SOP", "Japanese"],
       },
       {
         id: "shollu",
@@ -217,6 +253,7 @@ export const en: Dictionary = {
     printButton: "Print / Save as PDF (A4)",
     privacyBanner:
       "Public A4 edition: personal phone number is hidden. Reach me by email or LinkedIn.",
+    photoAlt: "Portrait photo of Abyan Nandana Zachary",
     summaryHeading: "Profile",
     summaryBody:
       "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently a Java 21 / Spring Boot backend intern at PT Softem Mitra Indonesia, while building CelenganKita and open-source local AI tools (arisu-computer-use & arisu-flow). Previously completed a 6-month on-site internship in Saitama, Japan.",

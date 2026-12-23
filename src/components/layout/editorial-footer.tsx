@@ -1,5 +1,6 @@
 import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
+import { MagneticCta } from "@/components/motion/magnetic-cta";
 import type { Dictionary, Locale } from "@/i18n";
 
 export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -17,13 +18,15 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
           </div>
 
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-            <a
-              href="mailto:abyannz2003@gmail.com"
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-matcha px-5 py-2.5 text-sm font-semibold text-on-matcha hover:bg-matcha-hover"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              <span>{dict.footer.emailCta}</span>
-            </a>
+            <MagneticCta>
+              <a
+                href="mailto:abyannz2003@gmail.com"
+                className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-matcha px-5 py-2.5 text-sm font-semibold text-on-matcha hover:bg-matcha-hover"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>{dict.footer.emailCta}</span>
+              </a>
+            </MagneticCta>
             <Link
               href={`/${locale}/resume`}
               className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface"

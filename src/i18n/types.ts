@@ -55,7 +55,6 @@ export interface Dictionary {
     openMenu: string;
     closeMenu: string;
     railTagline: string;
-    railMeta: string;
   };
   hero: {
     locationLine: string;
@@ -64,17 +63,13 @@ export interface Dictionary {
     primaryCta: string;
     secondaryCta: string;
     sceneCaption: string;
-    sceneHint: string;
-    sceneReducedLabel: string;
   };
   work: {
     sectionTitle: string;
     sectionSubtitle: string;
     readStory: string;
-    inDevelopmentBadge: string;
     viewRepo: string;
-    privateRepoNote: string;
-    requestDemo: string;
+    privateDemoCta: string;
   };
   honors: {
     sectionTitle: string;

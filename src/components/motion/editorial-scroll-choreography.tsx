@@ -8,8 +8,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Editorial GSAP + ScrollTrigger choreography wrapper.
- * Strictly honors prefers-reduced-motion, animates GPU-only transform/opacity,
- * never scales from 0, and reverts cleanly via gsap.context() on unmount.
+ * - Keeps above-the-fold Hero crisp at opacity: 1 (zero LCP flash).
+ * - Drives unmistakable scroll parallax, staggered section reveals, and reading progress.
+ * - Strictly honors prefers-reduced-motion and reverts cleanly via gsap.context().
  */
 export function EditorialScrollChoreography({
   children,
@@ -51,41 +52,83 @@ export function EditorialScrollChoreography({
     }
 
     const ctx = gsap.context(() => {
-      const heroItems = root.querySelectorAll<HTMLElement>("[data-hero-reveal]");
-      if (heroItems.length > 0) {
-        gsap.from(heroItems, {
-          y: 16,
-          opacity: 0,
-          duration: 0.56,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
+      // Gentle scroll-exit parallax on Hero copy without hiding initial paint
+      const heroCopy = root.querySelector<HTMLElement>("[data-hero-parallax]");
+      const introSection = root.querySelector<HTMLElement>("#intro");
+      if (heroCopy && introSection) {
+        gsap.to(heroCopy, {
+          y: -36,
+          opacity: 0.72,
+          ease: "none",
+          scrollTrigger: {
+            trigger: introSection,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.5,
+          },
         });
       }
 
       const revealBlocks = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
       revealBlocks.forEach((block) => {
         gsap.from(block, {
-          y: 20,
+          y: 28,
           opacity: 0,
-          duration: 0.62,
+          duration: 0.72,
           ease: "power3.out",
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: block,
-            start: "top 86%",
+            start: "top 85%",
             once: true,
           },
         });
       });
 
+      const staggerGroups = root.querySelectorAll<HTMLElement>("[data-stagger-group]");
+      staggerGroups.forEach((group) => {
+        const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
+        if (items.length === 0) return;
+        gsap.from(items, {
+          y: 24,
+          opacity: 0,
+          duration: 0.62,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: group,
+            start: "top 84%",
+            once: true,
+          },
+        });
+      });
+
+      const honorRank = root.querySelector<HTMLElement>("[data-honor-rank]");
+      if (honorRank) {
+        gsap.from(honorRank, {
+          y: 26,
+          scale: 0.9,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: honorRank,
+            start: "top 85%",
+            once: true,
+          },
+        });
+      }
+
       const stageVisuals = root.querySelectorAll<HTMLElement>("[data-stage-parallax]");
       stageVisuals.forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 14 },
+          { y: 26, scale: 0.965 },
           {
-            y: -14,
+            y: -26,
+            scale: 1,
             ease: "none",
             scrollTrigger: {
               trigger: el,

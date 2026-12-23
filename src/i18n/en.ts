@@ -21,10 +21,9 @@ export const en: Dictionary = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     railTagline: "Software Engineer · Jakarta & Saitama",
-    railMeta: "UNSADA · Softem · Japan",
   },
   hero: {
-    locationLine: "Jakarta, Indonesia · Six months on-site in Chichibu, Saitama",
+    locationLine: "Jakarta, Indonesia · Software Engineer",
     headline:
       "I build practical everyday apps and open-source local AI tools across web, mobile, and desktop.",
     subheadline:
@@ -32,18 +31,14 @@ export const en: Dictionary = {
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
     sceneCaption: "Morning tea hills backdrop with drifting 3D tea leaves and mist",
-    sceneHint: "Move cursor to part the mist & stir the breeze",
-    sceneReducedLabel: "Static tea valley view",
   },
   work: {
     sectionTitle: "Projects I Use Every Day",
     sectionSubtitle:
       "Two ecosystems I actively build, maintain, and rely on in my own daily workflow.",
     readStory: "Read details & architecture",
-    inDevelopmentBadge: "Smartwatch: Still in Development",
     viewRepo: "View on GitHub",
-    privateRepoNote: "Private repo (personal app)",
-    requestDemo: "Request demo via email",
+    privateDemoCta: "Private app · Request demo",
   },
   honors: {
     sectionTitle: "Awards, Open Source & Stack",
@@ -52,7 +47,7 @@ export const en: Dictionary = {
     pedasDetail:
       "Finished first nationally in the data science competition held with Indonesia's .id domain registry (PANDI). I built a domain threat classification pipeline with leak-free cross-validation and clear feature explanations.",
     pedasRepoLabel: "Inspect PEDAS-2026 on GitHub",
-    openSourceTitle: "Public Open-Source & Research Repositories",
+    openSourceTitle: "Public Open-Source Tools",
     openSourceItems: [
       {
         name: "arisu-computer-use",
@@ -65,12 +60,6 @@ export const en: Dictionary = {
         url: "https://github.com/caerdfasgrae/arisu-flow",
         summary: "Local-first YAML + MCP workflow engine with universal mcp.call bridging and Web Studio UI.",
         tag: "Python · YAML",
-      },
-      {
-        name: "PEDAS-2026",
-        url: "https://github.com/caerdfasgrae/PEDAS-2026",
-        summary: "1st Place National domain-threat ML pipeline built with leak-free group CV and explainable features.",
-        tag: "ML · CatBoost",
       },
       {
         name: "gdrive-onedrive-switch",

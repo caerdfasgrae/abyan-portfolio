@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -105,19 +105,14 @@ export default async function CaseStudyDetailPage({
                     </a>
                   ))
                 ) : (
-                  <>
-                    <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-stage-hairline px-4 py-2 font-mono text-xs text-stage-muted">
-                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{dict.work.privateRepoNote}</span>
-                    </span>
-                    <a
-                      href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
-                      className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
-                    >
-                      <Mail className="h-4 w-4" aria-hidden="true" />
-                      <span>{dict.work.requestDemo}</span>
-                    </a>
-                  </>
+                  <a
+                    href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
+                    className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
+                  >
+                    <Lock className="h-4 w-4" aria-hidden="true" />
+                    <span>{dict.work.privateDemoCta}</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
                 )}
               </div>
             </div>
@@ -126,7 +121,7 @@ export default async function CaseStudyDetailPage({
               {project.deviceKind === "phone" ? (
                 <CelenganDevicePreview locale={locale} />
               ) : (
-                <ArisuDevicePreview wipLabel={dict.work.inDevelopmentBadge} />
+                <ArisuDevicePreview />
               )}
             </div>
           </div>

@@ -6,7 +6,7 @@ import type { Dictionary, Locale } from "@/i18n";
 
 const LOCALE_LABELS: Array<{ code: Locale; desktop: string; mobile: string; aria: string }> = [
   { code: "en", desktop: "EN", mobile: "EN", aria: "English" },
-  { code: "ja", desktop: "日本語", mobile: "JP", aria: "Japanese" },
+  { code: "ja", desktop: "日本語", mobile: "JA", aria: "Japanese" },
   { code: "id", desktop: "ID", mobile: "ID", aria: "Bahasa Indonesia" },
 ];
 

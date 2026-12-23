@@ -21,10 +21,9 @@ export const id: Dictionary = {
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
     railTagline: "Software Engineer · Jakarta & Saitama",
-    railMeta: "UNSADA · Softem · Jepang",
   },
   hero: {
-    locationLine: "Jakarta, Indonesia · Pernah magang 6 bulan di Chichibu, Saitama",
+    locationLine: "Jakarta, Indonesia · Software Engineer",
     headline:
       "Membangun aplikasi harian yang simpel dan perkakas AI lokal open-source lintas perangkat.",
     subheadline:
@@ -32,18 +31,14 @@ export const id: Dictionary = {
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
     sceneCaption: "Latar perkebunan teh pagi dengan kabut dan animasi dedaunan teh 3D",
-    sceneHint: "Gerakkan kursor untuk menyibak kabut & menggeser angin",
-    sceneReducedLabel: "Tampilan statis perkebunan teh",
   },
   work: {
     sectionTitle: "Proyek yang Dipakai Sehari-hari",
     sectionSubtitle:
       "Dua ekosistem pribadi yang aktif dibangun, dirawat, dan dipakai sendiri di keseharian.",
     readStory: "Lihat detail & arsitektur",
-    inDevelopmentBadge: "Smartwatch: Masih Dikembangkan",
     viewRepo: "Lihat GitHub",
-    privateRepoNote: "Repo privat (aplikasi pribadi)",
-    requestDemo: "Minta demo lewat email",
+    privateDemoCta: "Aplikasi privat · Minta demo",
   },
   honors: {
     sectionTitle: "Prestasi, Open Source & Perkakas",
@@ -52,7 +47,7 @@ export const id: Dictionary = {
     pedasDetail:
       "Menang peringkat pertama nasional di lomba data science bersama pengelola domain .id (PANDI), merancang pipeline deteksi ancaman domain dengan validasi silang tanpa kebocoran data serta alasan prediksi fitur yang mudah dibaca.",
     pedasRepoLabel: "Lihat kode PEDAS-2026 di GitHub",
-    openSourceTitle: "Repositori Open-Source & Riset Publik",
+    openSourceTitle: "Perkakas Open-Source Publik",
     openSourceItems: [
       {
         name: "arisu-computer-use",
@@ -65,12 +60,6 @@ export const id: Dictionary = {
         url: "https://github.com/caerdfasgrae/arisu-flow",
         summary: "Mesin alur kerja YAML + MCP lokal dengan jembatan mcp.call universal dan antarmuka Web Studio.",
         tag: "Python · YAML",
-      },
-      {
-        name: "PEDAS-2026",
-        url: "https://github.com/caerdfasgrae/PEDAS-2026",
-        summary: "Pipeline ML deteksi ancaman domain Juara 1 Nasional dengan group CV anti-leakage dan fitur terjelaskan.",
-        tag: "ML · CatBoost",
       },
       {
         name: "gdrive-onedrive-switch",

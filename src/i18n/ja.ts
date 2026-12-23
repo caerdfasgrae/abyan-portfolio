@@ -21,10 +21,9 @@ export const ja: Dictionary = {
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",
     railTagline: "ソフトウェアエンジニア · ジャカルタ＆埼玉",
-    railMeta: "UNSADA · Softem · 日本経験",
   },
   hero: {
-    locationLine: "ジャカルタ拠点 · 埼玉県秩父市で6か月間の現地インターン経験",
+    locationLine: "ジャカルタ拠点 · ソフトウェアエンジニア",
     headline:
       "毎日使うアプリと、オープンソースのローカルAIツールを作っています。",
     subheadline:
@@ -32,18 +31,14 @@ export const ja: Dictionary = {
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
     sceneCaption: "朝の茶畑の背景と霧、舞う3D茶葉のアニメーション",
-    sceneHint: "カーソルを動かすと霧が晴れ、風が舞います",
-    sceneReducedLabel: "茶畑の静止背景",
   },
   work: {
     sectionTitle: "普段から自分で使っている2つの開発",
     sectionSubtitle:
       "自分の生活の中で実際に動かしながら、少しずつ改良を続けている2つのプロジェクトです。",
     readStory: "詳細と構成を見る",
-    inDevelopmentBadge: "スマートウォッチ版：開発中",
     viewRepo: "GitHubを見る",
-    privateRepoNote: "非公開リポジトリ（個人運用アプリ）",
-    requestDemo: "メールでデモを相談",
+    privateDemoCta: "非公開アプリ · デモを相談",
   },
   honors: {
     sectionTitle: "受賞歴・OSS・技術スタック",
@@ -52,7 +47,7 @@ export const ja: Dictionary = {
     pedasDetail:
       "インドネシアの.idドメイン管理団体PANDIと連携したデータサイエンス大会で全国第1位を獲得しました。データリークのない交差検証と、判定理由を説明できる特徴設計を組み合わせて不正ドメインを検知する仕組みを作りました。",
     pedasRepoLabel: "GitHubでPEDAS-2026を見る",
-    openSourceTitle: "公開オープンソース・研究リポジトリ",
+    openSourceTitle: "公開オープンソースツール",
     openSourceItems: [
       {
         name: "arisu-computer-use",
@@ -65,12 +60,6 @@ export const ja: Dictionary = {
         url: "https://github.com/caerdfasgrae/arisu-flow",
         summary: "汎用mcp.callブリッジとWeb Studio UIを備えたローカル中心のYAML+MCP自動化エンジン。",
         tag: "Python · YAML",
-      },
-      {
-        name: "PEDAS-2026",
-        url: "https://github.com/caerdfasgrae/PEDAS-2026",
-        summary: "全国第1位を獲得した不正ドメイン検知MLパイプライン（リーク防止Group CV・説明可能特徴量）。",
-        tag: "ML · CatBoost",
       },
       {
         name: "gdrive-onedrive-switch",

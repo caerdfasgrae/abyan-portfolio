@@ -7,9 +7,9 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
   return (
     <section
       id="honors"
-      className="flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] flex-col justify-center border-b border-hairline bg-canvas lg:min-h-dvh lg:scroll-mt-0"
+      className="scroll-mt-[65px] border-b border-hairline bg-canvas lg:scroll-mt-0"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-16">
+      <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <h2
           data-scroll-reveal
           className="font-display text-3xl tracking-tight text-ink sm:text-4xl"
@@ -36,22 +36,22 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
               href="https://github.com/caerdfasgrae/PEDAS-2026"
               target="_blank"
               rel="noreferrer"
-              className="craft-interactive mt-3 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold text-matcha hover:text-ink"
+              className="craft-interactive group mt-3 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold text-matcha hover:text-ink"
             >
               <span>{dict.honors.pedasRepoLabel}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </a>
           </div>
-          <div className="sm:col-span-3 sm:text-right">
+          <div data-honor-rank className="sm:col-span-3 sm:text-right">
             <span className="font-display text-6xl leading-none text-matcha font-tabular">
               #1
             </span>
           </div>
         </div>
 
-        {/* Public Open-Source & Research Editorial Strip */}
+        {/* Public Open-Source Tools Strip (3 dedicated public repos; zero duplication with PeDaS) */}
         <div
-          data-scroll-reveal
+          data-stagger-group
           className="mt-12 border-t border-hairline pt-10"
         >
           <h3 className="font-mono text-xs font-semibold text-matcha">
@@ -59,17 +59,17 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
           </h3>
           <ul className="mt-4 divide-y divide-hairline">
             {dict.honors.openSourceItems.map((repo) => (
-              <li key={repo.name} className="py-3.5">
+              <li key={repo.name} data-stagger-item className="py-3.5">
                 <a
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="craft-interactive group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                  className="editorial-row-link group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                 >
                   <div className="min-w-0">
                     <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-ink group-hover:text-matcha">
                       <span>{repo.name}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-muted group-hover:text-matcha" aria-hidden="true" />
+                      <ArrowUpRight className="editorial-row-arrow h-3.5 w-3.5 text-muted group-hover:text-matcha" aria-hidden="true" />
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-sm">
                       {repo.summary}

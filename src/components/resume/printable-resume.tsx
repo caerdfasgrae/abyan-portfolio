@@ -48,7 +48,7 @@ export function PrintableResume({
           </p>
         </header>
 
-        <section className="mt-6 print-break-inside-avoid">
+        <section className="mt-6 print:mt-4 print-break-inside-avoid">
           <h2 className="font-mono text-xs font-semibold text-matcha">
             {dict.resume.summaryHeading}
           </h2>
@@ -57,11 +57,11 @@ export function PrintableResume({
           </p>
         </section>
 
-        <section className="mt-7">
+        <section className="mt-7 print:mt-4">
           <h2 className="border-b border-hairline pb-1.5 font-mono text-xs font-semibold text-matcha">
             {dict.resume.experienceHeading}
           </h2>
-          <div className="mt-4 space-y-5">
+          <div className="mt-4 space-y-5 print:mt-2.5 print:space-y-3">
             {dict.experience.items.map((item) => (
               <div key={item.id} className="print-break-inside-avoid">
                 <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
@@ -83,11 +83,11 @@ export function PrintableResume({
           </div>
         </section>
 
-        <section className="mt-7">
+        <section className="mt-7 print:mt-4">
           <h2 className="border-b border-hairline pb-1.5 font-mono text-xs font-semibold text-matcha">
             {dict.resume.projectsHeading}
           </h2>
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-4 print:mt-2.5 print:space-y-2.5">
             {CASE_STUDIES.map((project) => (
               <div key={project.slug} className="print-break-inside-avoid">
                 <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">

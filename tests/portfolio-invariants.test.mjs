@@ -162,6 +162,16 @@ test("Three.js shaders, GSAP choreography, disposal, reduced-motion fallback, an
   assert.ok(gsapFile.includes("ctx.revert()"), "GSAP choreography must revert cleanly on unmount");
   assert.ok(gsapFile.includes("prefers-reduced-motion"), "GSAP choreography must honor prefers-reduced-motion");
 
+  const dewGlassFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "dew-glass-stage.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    dewGlassFile.includes("useState"),
+    false,
+    "DewGlassStage must drive tilt via CSS vars + rAF without React useState rerenders",
+  );
+
   for (const rel of [
     path.join("public", "brand", "logo-mark.png"),
     path.join("public", "brand", "og-cover.png"),

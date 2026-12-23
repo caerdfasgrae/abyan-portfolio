@@ -28,7 +28,7 @@ const CELENGAN_COPY: Record<
 export function CelenganDevicePreview({ locale = "en" }: { locale?: Locale }) {
   const copy = CELENGAN_COPY[locale];
   return (
-    <DewGlassStage className="mx-auto max-w-[290px]">
+    <DewGlassStage className="mx-auto max-w-[300px]">
       <div className="mx-auto w-[216px] rounded-[30px] border-[5px] border-[#0a1413] bg-[#FFFDF8] p-4 text-[#1C1917] shadow-2xl">
         <div className="mx-auto mb-3 h-1 w-11 rounded-full bg-[#D6D3CD]" />
         <div className="flex items-center justify-between text-xs font-semibold">
@@ -59,7 +59,7 @@ export function CelenganDevicePreview({ locale = "en" }: { locale?: Locale }) {
   );
 }
 
-export function ArisuDevicePreview({ wipLabel }: { wipLabel: string }) {
+export function ArisuDevicePreview() {
   return (
     <DewGlassStage>
       <div className="flex flex-wrap items-center justify-center gap-5">
@@ -84,7 +84,6 @@ export function ArisuDevicePreview({ wipLabel }: { wipLabel: string }) {
             </p>
           </div>
           <div className="h-4 w-14 rounded-b-md bg-[#0a1413]" />
-          <span className="mt-2 font-mono text-[11px] text-stage-camellia">{wipLabel}</span>
         </div>
 
         {/* Open-Source Desktop MCP & Flow Frame */}

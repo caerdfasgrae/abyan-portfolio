@@ -54,8 +54,19 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
       { rootMargin: "-18% 0px -38% 0px", threshold: [0.05, 0.2, 0.45, 0.7] },
     );
 
+    const handleBottomScroll = () => {
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      if (nearBottom) setActiveSection("experience");
+    };
+
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    window.addEventListener("scroll", handleBottomScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleBottomScroll);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHomePage, isResumePage, pathname]);
 
@@ -245,7 +256,6 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
           </div>
-          <p className="font-mono text-[11px] text-muted">{dict.nav.railMeta}</p>
         </div>
       </aside>
     </>

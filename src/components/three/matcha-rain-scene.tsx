@@ -83,8 +83,10 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
 
     let pointerX = 0;
     let pointerY = 0;
-    let prevPointerX = 0;
-    let prevPointerY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
+    let prevSmoothX = 0;
+    let prevSmoothY = 0;
     let pointerVelX = 0;
     let pointerVelY = 0;
     let pointerInside = false;
@@ -111,8 +113,10 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       const nextX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
       const nextY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
       if (!pointerInside) {
-        prevPointerX = nextX;
-        prevPointerY = nextY;
+        smoothX = nextX;
+        smoothY = nextY;
+        prevSmoothX = nextX;
+        prevSmoothY = nextY;
         pointerInside = true;
       }
       pointerX = nextX;
@@ -121,7 +125,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
 
     const handleScroll = () => {
       const y = window.scrollY;
-      scrollVel = THREE.MathUtils.clamp(scrollVel + (y - lastScrollY) * 1.8, -1400, 1400);
+      scrollVel = THREE.MathUtils.clamp(scrollVel + (y - lastScrollY) * 2.1, -1600, 1600);
       lastScrollY = y;
       scrollProgress = THREE.MathUtils.clamp(y / Math.max(320, root.clientHeight || window.innerHeight), 0, 1);
     };
@@ -185,26 +189,37 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       lastTs = now;
       elapsed += dt;
 
-      const rawVx = pointerInside ? (pointerX - prevPointerX) / Math.max(dt, 0.008) : 0;
-      const rawVy = pointerInside ? (pointerY - prevPointerY) / Math.max(dt, 0.008) : 0;
-      prevPointerX = pointerX;
-      prevPointerY = pointerY;
+      // Exponential cursor smoothing for fluid mist & particle response
+      const ptrLerp = 1 - Math.exp(-dt * 15);
+      smoothX += (pointerX - smoothX) * ptrLerp;
+      smoothY += (pointerY - smoothY) * ptrLerp;
 
-      const velDamp = 1 - Math.exp(-dt * 12);
-      pointerVelX += (THREE.MathUtils.clamp(rawVx, -6, 6) - pointerVelX) * velDamp;
-      pointerVelY += (THREE.MathUtils.clamp(rawVy, -6, 6) - pointerVelY) * velDamp;
-      scrollVel *= Math.exp(-dt * 6.5);
+      const rawVx = pointerInside ? (smoothX - prevSmoothX) / Math.max(dt, 0.008) : 0;
+      const rawVy = pointerInside ? (smoothY - prevSmoothY) / Math.max(dt, 0.008) : 0;
+      prevSmoothX = smoothX;
+      prevSmoothY = smoothY;
 
-      const camLerp = 1 - Math.exp(-dt * 6);
-      camera.position.y += (-scrollProgress * 0.42 - camera.position.y) * camLerp;
-      camera.position.z += (8.6 - scrollProgress * 0.55 - camera.position.z) * camLerp;
+      const velDamp = 1 - Math.exp(-dt * 10);
+      pointerVelX += (THREE.MathUtils.clamp(rawVx, -7, 7) - pointerVelX) * velDamp;
+      pointerVelY += (THREE.MathUtils.clamp(rawVy, -7, 7) - pointerVelY) * velDamp;
+      scrollVel *= Math.exp(-dt * 6.0);
 
-      const px = pointerInside ? pointerX : 99;
-      const py = pointerInside ? pointerY : 99;
+      // Expressive camera parallax from pointer + scroll depth
+      const camLerp = 1 - Math.exp(-dt * 5.5);
+      const targetCamX = pointerInside ? smoothX * 0.28 : 0;
+      const targetCamY = (pointerInside ? -smoothY * 0.16 : 0) - scrollProgress * 0.55;
+      const targetCamZ = 8.6 - scrollProgress * 0.72;
+      camera.position.x += (targetCamX - camera.position.x) * camLerp;
+      camera.position.y += (targetCamY - camera.position.y) * camLerp;
+      camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+      camera.lookAt(0, -scrollProgress * 0.25, 0);
+
+      const px = pointerInside ? smoothX : 99;
+      const py = pointerInside ? smoothY : 99;
       const pvx = pointerInside ? pointerVelX : 0;
       const pvy = pointerInside ? pointerVelY : 0;
 
-      mistLayer.update(dt, elapsed, pointerX * 0.5 + 0.5, 0.5 - pointerY * 0.5, pointerInside, Math.hypot(pointerVelX, pointerVelY), scrollProgress);
+      mistLayer.update(dt, elapsed, smoothX * 0.5 + 0.5, 0.5 - smoothY * 0.5, pointerInside, Math.hypot(pointerVelX, pointerVelY), scrollProgress);
       dewField.update(dt, elapsed, px, py, pvx, pvy, scrollVel, camera.aspect);
       leafSystem.update(dt, elapsed, px, py, pvx, pvy, scrollVel, camera.aspect);
       renderer.render(scene, camera);
@@ -238,9 +253,10 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
         sizes="(min-width: 1024px) calc(100vw - 276px), 100vw"
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-canvas/38 dark:bg-canvas/64" />
-      <div className="absolute inset-0 bg-gradient-to-r from-canvas/82 via-canvas/50 to-canvas/10" />
-      <div className="absolute inset-0 bg-gradient-to-b from-canvas/60 via-transparent to-canvas/25" />
+      {/* Left-focused readability veil so GLSL mist clearing on the hills pops clearly */}
+      <div className="absolute inset-0 bg-canvas/20 dark:bg-canvas/48" />
+      <div className="absolute inset-0 bg-gradient-to-r from-canvas/84 via-canvas/42 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-canvas/48 via-transparent to-canvas/20" />
       {!motionDisabled ? <div ref={fgHostRef} className="absolute inset-0 z-10" /> : null}
     </div>
   );

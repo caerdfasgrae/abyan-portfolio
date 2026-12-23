@@ -1,4 +1,4 @@
-import { ArrowUpRight, Lock, Mail } from "lucide-react";
+import { ArrowUpRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
@@ -14,9 +14,9 @@ export function SystemsShowcase({
   return (
     <section
       id="systems"
-      className="flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] flex-col justify-center bg-stage text-stage-ink lg:min-h-dvh lg:scroll-mt-0"
+      className="scroll-mt-[65px] bg-stage text-stage-ink lg:scroll-mt-0"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-16">
+      <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div
           data-scroll-reveal
           className="max-w-2xl border-b border-stage-hairline pb-8"
@@ -45,17 +45,9 @@ export function SystemsShowcase({
                       : "space-y-4 lg:col-span-6"
                   }
                 >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs text-stage-matcha font-tabular">
-                      {project.indexNumber} · {project.year}
-                    </span>
-                    {project.hasWipNotice ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-stage-camellia/50 bg-stage-camellia/10 px-2.5 py-0.5 font-mono text-[11px] text-stage-camellia">
-                        <span className="h-1.5 w-1.5 rounded-full bg-stage-camellia" aria-hidden="true" />
-                        <span>{dict.work.inDevelopmentBadge}</span>
-                      </span>
-                    ) : null}
-                  </div>
+                  <p className="font-mono text-xs text-stage-matcha font-tabular">
+                    {project.indexNumber} · {project.year}
+                  </p>
 
                   <h3 className="font-display text-3xl sm:text-4xl">
                     <Link
@@ -100,26 +92,21 @@ export function SystemsShowcase({
                           href={repo.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="craft-interactive inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-stage-muted hover:text-stage-ink"
+                          className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-stage-muted hover:text-stage-ink"
                         >
                           <span>{repo.label}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                         </a>
                       ))
                     ) : (
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-stage-muted">
-                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{dict.work.privateRepoNote}</span>
-                        </span>
-                        <a
-                          href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
-                          className="craft-interactive inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-stage-matcha hover:text-stage-ink"
-                        >
-                          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{dict.work.requestDemo}</span>
-                        </a>
-                      </div>
+                      <a
+                        href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
+                        className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-stage-muted hover:text-stage-matcha"
+                      >
+                        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{dict.work.privateDemoCta}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      </a>
                     )}
                   </div>
                 </div>
@@ -133,7 +120,7 @@ export function SystemsShowcase({
                   {project.deviceKind === "phone" ? (
                     <CelenganDevicePreview locale={locale} />
                   ) : (
-                    <ArisuDevicePreview wipLabel={dict.work.inDevelopmentBadge} />
+                    <ArisuDevicePreview />
                   )}
                 </div>
               </article>

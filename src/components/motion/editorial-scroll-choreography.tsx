@@ -52,6 +52,18 @@ export function EditorialScrollChoreography({
     }
 
     const ctx = gsap.context(() => {
+      // Calm DOM-to-Canvas Hero entrance synced with morning Komorebi bloom (zero opacity:0 LCP flash)
+      const heroItems = root.querySelectorAll<HTMLElement>("[data-hero-enter]");
+      if (heroItems.length > 0) {
+        gsap.from(heroItems, {
+          y: 10,
+          duration: 0.56,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform",
+        });
+      }
+
       const revealBlocks = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
       revealBlocks.forEach((block) => {
         gsap.from(block, {

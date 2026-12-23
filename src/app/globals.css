@@ -144,25 +144,6 @@ html[lang="ja"] body {
   animation: archSignalDash 1.4s linear infinite;
 }
 
-/* Static subtle Komorebi morning corner glow for Washi Hero */
-.washi-hero-glow {
-  background: radial-gradient(
-    720px circle at 82% 28%,
-    rgba(39, 84, 58, 0.08),
-    rgba(138, 209, 162, 0.03) 42%,
-    transparent 72%
-  );
-}
-
-.dark .washi-hero-glow {
-  background: radial-gradient(
-    720px circle at 82% 28%,
-    rgba(138, 209, 162, 0.11),
-    rgba(39, 84, 58, 0.04) 44%,
-    transparent 74%
-  );
-}
-
 /* Zero-rerender flat Specular Dew-Glass Stage bindings (zero tilt wobble) */
 .dew-glass-stage {
   --gx: 50%;
@@ -228,18 +209,26 @@ html[lang="ja"] body {
   );
 }
 
-/* Editorial Focus Dimming on Experience Timeline (desktop hover) */
+/* Positive Hover Craft on Experience Timeline (zero sibling dimming — all text stays 100% crisp) */
+.experience-row-card {
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.experience-row-rail {
+  opacity: 0;
+  transform: scaleY(0.25);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (hover: hover) {
-  .experience-focus-item {
-    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  .experience-row-card:hover {
+    background-color: color-mix(in srgb, var(--bg-rail) 55%, transparent);
   }
 
-  .experience-focus-list:hover .experience-focus-item {
-    opacity: 0.58;
-  }
-
-  .experience-focus-list .experience-focus-item:hover {
+  .experience-row-card:hover .experience-row-rail {
     opacity: 1;
+    transform: scaleY(1);
   }
 }
 

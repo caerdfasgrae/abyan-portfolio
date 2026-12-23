@@ -14,7 +14,7 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
           {dict.experience.sectionTitle}
         </h2>
 
-        {/* Scroll-Driven Vertical Timeline Spine + Focus Dimming */}
+        {/* Scroll-Driven Vertical Timeline Spine + Positive Hover Craft (Zero Sibling Dimming) */}
         <div data-timeline-container className="relative mt-10 md:pl-8">
           <div
             aria-hidden="true"
@@ -28,47 +28,56 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
 
           <ol
             data-stagger-group
-            className="experience-focus-list divide-y divide-hairline border-t border-hairline"
+            className="divide-y divide-hairline border-t border-hairline"
           >
             {dict.experience.items.map((item) => (
               <li
                 key={item.id}
                 data-stagger-item
-                className="experience-focus-item group relative grid gap-4 py-8 lg:grid-cols-12 lg:gap-8"
+                className="experience-row-card group relative -mx-3 rounded-xl px-3 py-8 sm:-mx-4 sm:px-4"
               >
+                {/* Positive left matcha accent bar sliding smoothly on hover */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-9 -left-[29px] hidden h-2.5 w-2.5 rounded-full border-2 border-matcha bg-canvas transition-transform duration-150 group-hover:scale-125 group-hover:bg-matcha md:block"
+                  className="experience-row-rail pointer-events-none absolute top-6 bottom-6 left-0 w-[2px] origin-top rounded-full bg-matcha"
                 />
 
-                <div className="lg:col-span-4">
-                  <p className="font-mono text-xs font-medium text-matcha font-tabular">
-                    {item.period}
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl leading-snug text-ink transition-colors duration-150 group-hover:text-matcha">
-                    {item.role}
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-ink">
-                    {item.organization}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">{item.location}</p>
-                </div>
+                {/* Timeline dot with calm matcha bloom halo */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-9 -left-[17px] hidden h-2.5 w-2.5 rounded-full border-2 border-matcha bg-canvas transition-transform duration-150 group-hover:scale-125 group-hover:bg-matcha group-hover:ring-4 group-hover:ring-matcha/20 sm:-left-[13px] md:block"
+                />
 
-                <div className="lg:col-span-8">
-                  <ul className="space-y-2.5 text-sm leading-relaxed text-muted">
-                    {item.highlights.map((point) => (
-                      <li key={point} className="flex gap-3">
-                        <span
-                          className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-matcha"
-                          aria-hidden="true"
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-4 font-mono text-xs text-muted">
-                    {item.tags.join(" · ")}
-                  </p>
+                <div className="grid gap-4 lg:grid-cols-12 lg:gap-8">
+                  <div className="lg:col-span-4">
+                    <p className="font-mono text-xs font-medium text-matcha font-tabular">
+                      {item.period}
+                    </p>
+                    <h3 className="mt-2 font-display text-2xl leading-snug text-ink transition-colors duration-150 group-hover:text-matcha">
+                      {item.role}
+                    </h3>
+                    <p className="mt-1 text-sm font-semibold text-ink">
+                      {item.organization}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">{item.location}</p>
+                  </div>
+
+                  <div className="lg:col-span-8">
+                    <ul className="space-y-2.5 text-sm leading-relaxed text-muted">
+                      {item.highlights.map((point) => (
+                        <li key={point} className="flex gap-3">
+                          <span
+                            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-matcha"
+                            aria-hidden="true"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-4 font-mono text-xs text-muted transition-colors duration-150 group-hover:text-ink">
+                      {item.tags.join(" · ")}
+                    </p>
+                  </div>
                 </div>
               </li>
             ))}

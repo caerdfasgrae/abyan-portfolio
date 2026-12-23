@@ -141,9 +141,9 @@ test("trilingual dictionaries (en, ja, id) include PeDaS 2026, open-source strip
   }
 });
 
-test("Three.js calm terrace scene, tree-shaking, disposal, reduced-motion fallback, and self-hosted assets exist", () => {
+test("Three.js calm Komorebi atmosphere, tree-shaking, anti-sibling-dimming, disposal, and self-hosted assets exist", () => {
   const threeSceneFile = fs.readFileSync(
-    path.join(ROOT, "src", "components", "three", "matcha-terrace-scene.tsx"),
+    path.join(ROOT, "src", "components", "three", "matcha-komorebi-scene.tsx"),
     "utf8",
   );
   assert.equal(
@@ -151,6 +151,7 @@ test("Three.js calm terrace scene, tree-shaking, disposal, reduced-motion fallba
     false,
     "Three.js scene must use named imports instead of namespace import * as THREE",
   );
+  assert.ok(threeSceneFile.includes("OrthographicCamera"), "Hero scene must use static OrthographicCamera");
   assert.ok(threeSceneFile.includes(".dispose()"), "Three.js scene must dispose resources on unmount");
   assert.ok(threeSceneFile.includes("prefers-reduced-motion"), "Three.js scene must check prefers-reduced-motion");
   assert.ok(threeSceneFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
@@ -161,17 +162,24 @@ test("Three.js calm terrace scene, tree-shaking, disposal, reduced-motion fallba
     "Three.js scene must request low-power GPU profile for deployed laptops/mobile",
   );
 
-  const terraceShaderFile = fs.readFileSync(
-    path.join(ROOT, "src", "components", "three", "matcha-terrace-shader.ts"),
+  const komorebiShaderFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "matcha-komorebi-shader.ts"),
     "utf8",
   );
   assert.equal(
-    /import\s+\*\s+as\s+THREE/.test(terraceShaderFile),
+    /import\s+\*\s+as\s+THREE/.test(komorebiShaderFile),
     false,
-    "Terrace shader must use named imports instead of namespace import * as THREE",
+    "Komorebi shader must use named imports instead of namespace import * as THREE",
   );
-  assert.ok(terraceShaderFile.includes("geometry.dispose()"), "Terrace shader must dispose geometry");
-  assert.ok(terraceShaderFile.includes("material.dispose()"), "Terrace shader must dispose material");
+  assert.ok(komorebiShaderFile.includes("geometry.dispose()"), "Komorebi shader must dispose geometry");
+  assert.ok(komorebiShaderFile.includes("material.dispose()"), "Komorebi shader must dispose material");
+
+  const cssFile = fs.readFileSync(path.join(ROOT, "src", "app", "globals.css"), "utf8");
+  assert.equal(
+    cssFile.includes("experience-focus-list"),
+    false,
+    "Experience timeline must not dim non-hovered sibling items",
+  );
 
   const spotlightFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "home", "gallery-spotlight-band.tsx"),
@@ -224,4 +232,8 @@ test("Three.js calm terrace scene, tree-shaking, disposal, reduced-motion fallba
     assert.ok(size > 500, `asset appears empty: ${rel}`);
     assert.ok(size < 120 * 1024, `asset exceeds 120 KB deployment budget (${size} bytes): ${rel}`);
   }
+
+  const valleyHero = path.join(ROOT, "public", "scenes", "matcha-valley.webp");
+  assert.ok(fs.existsSync(valleyHero), "missing full-bleed Hero backdrop public/scenes/matcha-valley.webp");
+  assert.ok(fs.statSync(valleyHero).size < 250 * 1024, "matcha-valley.webp exceeds 250 KB budget");
 });

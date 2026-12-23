@@ -31,7 +31,7 @@ export const en: Dictionary = {
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
     sceneCaption:
-      "Interactive 3D matcha tea-terrace topographic surface with contour elevation lines and calm water-tea ripples",
+      "Still morning Ciwidey matcha tea hills with calm volumetric Komorebi sunbeams and gentle valley mist",
   },
   work: {
     sectionTitle: "Projects I Use Every Day",

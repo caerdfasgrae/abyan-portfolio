@@ -31,7 +31,7 @@ export const id: Dictionary = {
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
     sceneCaption:
-      "Permukaan topografi 3D terasering kebun teh matcha dengan garis kontur elevasi dan riak tenang saat disentuh",
+      "Lanskap lembah kebun teh matcha pagi yang tenang dengan berkas cahaya Komorebi dan kabut lembah lembut",
   },
   work: {
     sectionTitle: "Proyek yang Dipakai Sehari-hari",

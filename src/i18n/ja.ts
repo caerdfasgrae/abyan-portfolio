@@ -31,7 +31,7 @@ export const ja: Dictionary = {
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
     sceneCaption:
-      "等高線が浮かび上がる穏やかな3D抹茶茶畑トポグラフィ地形と波紋のインタラクション",
+      "静かな朝の抹茶茶畑と穏やかな木漏れ日（Komorebi）・谷霧のライティング演出",
   },
   work: {
     sectionTitle: "普段から自分で使っている2つの開発",

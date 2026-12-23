@@ -4,7 +4,7 @@ export const en: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | Software Engineer",
     siteDescription:
-      "Portfolio of Abyan Nandana Zachary: CelenganKita, Arisu AI, 1st Place National at PeDaS 2026, on-site internship in Saitama, Japan and PT Softem Mitra Indonesia.",
+      "Portfolio of Abyan Nandana Zachary: CelenganKita, Arisu AI (open-source MCP & YAML workflow tools), 1st Place National at PeDaS 2026, on-site internship in Saitama, Japan and PT Softem Mitra Indonesia.",
     resumeTitle: "Resume (A4) | Abyan Nandana Zachary",
     resumeDescription:
       "Printable A4 software engineering resume covering PT Softem Mitra Indonesia, Ninomiya Manufacturing in Saitama, PeDaS 2026 National 1st Place, CelenganKita, and Arisu AI.",
@@ -13,7 +13,7 @@ export const en: Dictionary = {
     skipToContent: "Skip to main content",
     intro: "About",
     systems: "Projects",
-    honors: "Honors & Stack",
+    honors: "Honors & Open Source",
     experience: "Experience",
     resume: "Resume (A4)",
     switchThemeToDark: "Switch to dark mode",
@@ -26,29 +26,59 @@ export const en: Dictionary = {
   hero: {
     locationLine: "Jakarta, Indonesia · Six months on-site in Chichibu, Saitama",
     headline:
-      "I build practical everyday apps and personal AI tools across web, mobile, and desktop.",
+      "I build practical everyday apps and open-source local AI tools across web, mobile, and desktop.",
     subheadline:
       "I am an IT undergraduate at Universitas Darma Persada and a Software Engineer Intern at PT Softem Mitra Indonesia. Winner of 1st Place National at PeDaS 2026, with six months of on-site internship experience in Saitama, Japan.",
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
-    sceneCaption: "Morning tea hills backdrop with drifting 3D tea leaves",
-    sceneHint: "Move your cursor to stir the breeze",
+    sceneCaption: "Morning tea hills backdrop with drifting 3D tea leaves and mist",
+    sceneHint: "Move cursor to part the mist & stir the breeze",
     sceneReducedLabel: "Static tea valley view",
   },
   work: {
     sectionTitle: "Projects I Use Every Day",
     sectionSubtitle:
-      "Two personal projects I actively build, maintain, and use in my own daily routine.",
+      "Two ecosystems I actively build, maintain, and rely on in my own daily workflow.",
     readStory: "Read details & architecture",
     inDevelopmentBadge: "Smartwatch: Still in Development",
     viewRepo: "View on GitHub",
+    privateRepoNote: "Private repo (personal app)",
+    requestDemo: "Request demo via email",
   },
   honors: {
-    sectionTitle: "Awards & Tools",
+    sectionTitle: "Awards, Open Source & Stack",
     pedasHeadline: "1st Place National, Pesta Data Nasional (PeDaS) 2026",
     pedasSubtitle: "Also 1st Place DKI Jakarta · APTIKOM Fest 2026 x PANDI",
     pedasDetail:
       "Finished first nationally in the data science competition held with Indonesia's .id domain registry (PANDI). I built a domain threat classification pipeline with leak-free cross-validation and clear feature explanations.",
+    pedasRepoLabel: "Inspect PEDAS-2026 on GitHub",
+    openSourceTitle: "Public Open-Source & Research Repositories",
+    openSourceItems: [
+      {
+        name: "arisu-computer-use",
+        url: "https://github.com/caerdfasgrae/arisu-computer-use",
+        summary: "Windows Computer Use MCP plugin with UIA, Native Chrome CDP, and zero-credit Arisu Lens v3.",
+        tag: "Python · MCP",
+      },
+      {
+        name: "arisu-flow",
+        url: "https://github.com/caerdfasgrae/arisu-flow",
+        summary: "Local-first YAML + MCP workflow engine with universal mcp.call bridging and Web Studio UI.",
+        tag: "Python · YAML",
+      },
+      {
+        name: "PEDAS-2026",
+        url: "https://github.com/caerdfasgrae/PEDAS-2026",
+        summary: "1st Place National domain-threat ML pipeline built with leak-free group CV and explainable features.",
+        tag: "ML · CatBoost",
+      },
+      {
+        name: "gdrive-onedrive-switch",
+        url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch",
+        summary: "Zero-dependency Windows OneDrive to Google Drive Mirror switcher with Office AutoSave Tray Guard.",
+        tag: "PowerShell · Win32",
+      },
+    ],
     certificationsTitle: "Certifications & Language",
     skillsTitle: "Tools & Technologies",
     items: [
@@ -102,11 +132,11 @@ export const en: Dictionary = {
       },
       {
         category: "Web, Mobile & 3D",
-        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / VRM", "Zepp OS"],
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / WebGL / GSAP", "Zepp OS"],
       },
       {
         category: "Data & AI Automation",
-        items: ["Python", "LightGBM & CatBoost", "Scikit-Learn", "Multimodal OCR", "MCP Tooling", "Figma"],
+        items: ["Python", "LightGBM & CatBoost", "Scikit-Learn", "Multimodal OCR", "FastMCP & CDP", "Figma"],
       },
     ],
   },
@@ -145,6 +175,18 @@ export const en: Dictionary = {
           "Wrote internal helper scripts to speed up routine code-rule checks during QA reviews.",
         ],
         tags: ["Java 21", "Spring Boot", "Apache POI", "SVN", "Hou-Ren-So"],
+      },
+      {
+        id: "changhong",
+        period: "May 2026 – Jul 2026",
+        role: "Assistant Training Supervisor",
+        organization: "PT Changhong Meiling Electric Indonesia",
+        location: "Jakarta, Indonesia",
+        highlights: [
+          "Initiated an Augmented Reality (AR) Virtual Showcase prototype to explore interactive 3D product visualization for consumer electronics.",
+          "Translated technical product specifications and competitor benchmarks into clear training materials for retail promoters and marketing teams.",
+        ],
+        tags: ["AR Prototype", "Product Research", "Technical Communication"],
       },
       {
         id: "ninomiya",
@@ -188,7 +230,7 @@ export const en: Dictionary = {
       "Public A4 edition: personal phone number is hidden. Reach me by email or LinkedIn.",
     summaryHeading: "Profile",
     summaryBody:
-      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently a Java 21 / Spring Boot backend intern at PT Softem Mitra Indonesia, while building my own web/mobile app (CelenganKita) and local AI assistant (Arisu AI). Previously completed a 6-month on-site internship in Saitama, Japan.",
+      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently a Java 21 / Spring Boot backend intern at PT Softem Mitra Indonesia, while building CelenganKita and open-source local AI tools (arisu-computer-use & arisu-flow). Previously completed a 6-month on-site internship in Saitama, Japan.",
     experienceHeading: "Experience",
     projectsHeading: "Selected Projects",
     educationHeading: "Education",

@@ -7,13 +7,20 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
       className="flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] flex-col justify-center border-b border-hairline bg-canvas lg:min-h-dvh lg:scroll-mt-0"
     >
       <div className="mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-16">
-        <h2 className="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+        <h2
+          data-scroll-reveal
+          className="font-display text-3xl tracking-tight text-ink sm:text-4xl"
+        >
           {dict.experience.sectionTitle}
         </h2>
 
         <ol className="mt-10 divide-y divide-hairline border-t border-hairline">
           {dict.experience.items.map((item) => (
-            <li key={item.id} className="grid gap-4 py-8 lg:grid-cols-12 lg:gap-8">
+            <li
+              key={item.id}
+              data-scroll-reveal
+              className="grid gap-4 py-8 lg:grid-cols-12 lg:gap-8"
+            >
               <div className="lg:col-span-4">
                 <p className="font-mono text-xs font-medium text-matcha font-tabular">
                   {item.period}
@@ -47,7 +54,10 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
           ))}
         </ol>
 
-        <div className="mt-6 border-t border-hairline pt-8">
+        <div
+          data-scroll-reveal
+          className="mt-6 border-t border-hairline pt-8"
+        >
           <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold text-matcha">

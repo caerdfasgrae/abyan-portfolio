@@ -24,6 +24,13 @@ export interface CredentialItem {
   kind: "award" | "certification";
 }
 
+export interface OpenSourceItem {
+  name: string;
+  url: string;
+  summary: string;
+  tag: string;
+}
+
 export interface SkillGroup {
   category: string;
   items: string[];
@@ -66,12 +73,17 @@ export interface Dictionary {
     readStory: string;
     inDevelopmentBadge: string;
     viewRepo: string;
+    privateRepoNote: string;
+    requestDemo: string;
   };
   honors: {
     sectionTitle: string;
     pedasHeadline: string;
     pedasSubtitle: string;
     pedasDetail: string;
+    pedasRepoLabel: string;
+    openSourceTitle: string;
+    openSourceItems: OpenSourceItem[];
     certificationsTitle: string;
     skillsTitle: string;
     items: CredentialItem[];

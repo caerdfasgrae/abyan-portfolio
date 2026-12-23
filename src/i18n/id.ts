@@ -4,7 +4,7 @@ export const id: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | Software Engineer",
     siteDescription:
-      "Portofolio Abyan Nandana Zachary: CelenganKita, Arisu AI, Juara 1 Nasional PeDaS 2026, pengalaman magang di Saitama, Jepang dan PT Softem Mitra Indonesia.",
+      "Portofolio Abyan Nandana Zachary: CelenganKita, Arisu AI (perkakas open-source MCP & YAML workflow), Juara 1 Nasional PeDaS 2026, pengalaman magang di Saitama, Jepang dan PT Softem Mitra Indonesia.",
     resumeTitle: "CV A4 | Abyan Nandana Zachary",
     resumeDescription:
       "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia, Ninomiya Manufacturing di Saitama, Juara 1 Nasional PeDaS 2026, CelenganKita, dan Arisu AI.",
@@ -13,7 +13,7 @@ export const id: Dictionary = {
     skipToContent: "Lompat ke konten utama",
     intro: "Profil",
     systems: "Proyek",
-    honors: "Prestasi & Stack",
+    honors: "Prestasi & Open Source",
     experience: "Pengalaman",
     resume: "CV A4",
     switchThemeToDark: "Ganti ke mode gelap",
@@ -26,29 +26,59 @@ export const id: Dictionary = {
   hero: {
     locationLine: "Jakarta, Indonesia · Pernah magang 6 bulan di Chichibu, Saitama",
     headline:
-      "Membangun aplikasi harian yang simpel dan asisten AI pribadi lintas perangkat.",
+      "Membangun aplikasi harian yang simpel dan perkakas AI lokal open-source lintas perangkat.",
     subheadline:
       "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan sedang magang sebagai Software Engineer di PT Softem Mitra Indonesia. Juara 1 Nasional PeDaS 2026, dengan pengalaman magang lapangan 6 bulan di Saitama, Jepang.",
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
-    sceneCaption: "Latar perkebunan teh pagi dengan animasi dedaunan teh 3D",
-    sceneHint: "Gerakkan kursor untuk menggeser angin",
+    sceneCaption: "Latar perkebunan teh pagi dengan kabut dan animasi dedaunan teh 3D",
+    sceneHint: "Gerakkan kursor untuk menyibak kabut & menggeser angin",
     sceneReducedLabel: "Tampilan statis perkebunan teh",
   },
   work: {
     sectionTitle: "Proyek yang Dipakai Sehari-hari",
     sectionSubtitle:
-      "Dua proyek pribadi yang aktif dibangun, dirawat, dan dipakai sendiri di keseharian.",
+      "Dua ekosistem pribadi yang aktif dibangun, dirawat, dan dipakai sendiri di keseharian.",
     readStory: "Lihat detail & arsitektur",
     inDevelopmentBadge: "Smartwatch: Masih Dikembangkan",
     viewRepo: "Lihat GitHub",
+    privateRepoNote: "Repo privat (aplikasi pribadi)",
+    requestDemo: "Minta demo lewat email",
   },
   honors: {
-    sectionTitle: "Prestasi & Perkakas",
+    sectionTitle: "Prestasi, Open Source & Perkakas",
     pedasHeadline: "Juara 1 Nasional, Pesta Data Nasional (PeDaS) 2026",
     pedasSubtitle: "Sekaligus Juara 1 DKI Jakarta · APTIKOM Fest 2026 x PANDI",
     pedasDetail:
       "Menang peringkat pertama nasional di lomba data science bersama pengelola domain .id (PANDI), merancang pipeline deteksi ancaman domain dengan validasi silang tanpa kebocoran data serta alasan prediksi fitur yang mudah dibaca.",
+    pedasRepoLabel: "Lihat kode PEDAS-2026 di GitHub",
+    openSourceTitle: "Repositori Open-Source & Riset Publik",
+    openSourceItems: [
+      {
+        name: "arisu-computer-use",
+        url: "https://github.com/caerdfasgrae/arisu-computer-use",
+        summary: "Plugin MCP kontrol desktop Windows dengan UIA, Chrome CDP lokal, dan Arisu Lens v3 tanpa kredit API.",
+        tag: "Python · MCP",
+      },
+      {
+        name: "arisu-flow",
+        url: "https://github.com/caerdfasgrae/arisu-flow",
+        summary: "Mesin alur kerja YAML + MCP lokal dengan jembatan mcp.call universal dan antarmuka Web Studio.",
+        tag: "Python · YAML",
+      },
+      {
+        name: "PEDAS-2026",
+        url: "https://github.com/caerdfasgrae/PEDAS-2026",
+        summary: "Pipeline ML deteksi ancaman domain Juara 1 Nasional dengan group CV anti-leakage dan fitur terjelaskan.",
+        tag: "ML · CatBoost",
+      },
+      {
+        name: "gdrive-onedrive-switch",
+        url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch",
+        summary: "Alat migrasi Windows OneDrive ke Google Drive Mirror tanpa dependensi tambahan + penjaga AutoSave Office.",
+        tag: "PowerShell · Win32",
+      },
+    ],
     certificationsTitle: "Sertifikasi & Bahasa",
     skillsTitle: "Teknologi & Perkakas",
     items: [
@@ -102,11 +132,11 @@ export const id: Dictionary = {
       },
       {
         category: "Web, Mobile & 3D",
-        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / VRM", "Zepp OS"],
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / WebGL / GSAP", "Zepp OS"],
       },
       {
         category: "Data & Otomasi AI",
-        items: ["Python", "LightGBM & CatBoost", "Scikit-Learn", "OCR Multimodal", "Perkakas MCP", "Figma"],
+        items: ["Python", "LightGBM & CatBoost", "Scikit-Learn", "OCR Multimodal", "FastMCP & CDP", "Figma"],
       },
     ],
   },
@@ -145,6 +175,18 @@ export const id: Dictionary = {
           "Membuat skrip bantu internal untuk mempercepat pengecekan aturan kode saat review QA.",
         ],
         tags: ["Java 21", "Spring Boot", "Apache POI", "SVN", "Hou-Ren-So"],
+      },
+      {
+        id: "changhong",
+        period: "Mei 2026 – Jul 2026",
+        role: "Assistant Training Supervisor",
+        organization: "PT Changhong Meiling Electric Indonesia",
+        location: "Jakarta, Indonesia",
+        highlights: [
+          "Menginisiasi prototipe Augmented Reality (AR) Virtual Showcase untuk menjajaki visualisasi produk elektronik interaktif.",
+          "Menerjemahkan spesifikasi teknis dan perbandingan produk kompetitor menjadi materi pelatihan praktis bagi tim pemasaran dan promotor ritel.",
+        ],
+        tags: ["Prototipe AR", "Riset Produk", "Komunikasi Teknis"],
       },
       {
         id: "ninomiya",
@@ -188,7 +230,7 @@ export const id: Dictionary = {
       "Versi publik A4: nomor HP pribadi tidak ditampilkan. Silakan hubungi lewat email atau LinkedIn.",
     summaryHeading: "Ringkasan Profil",
     summaryBody:
-      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan aplikasi web/mobile pribadi (CelenganKita) dan asisten AI lokal (Arisu AI). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",
+      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita serta perkakas AI lokal open-source (arisu-computer-use & arisu-flow). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",
     experienceHeading: "Pengalaman Kerja & Magang",
     projectsHeading: "Proyek Pilihan",
     educationHeading: "Pendidikan",

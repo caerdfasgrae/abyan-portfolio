@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -86,22 +86,45 @@ export default async function CaseStudyDetailPage({
                 {project.stack.join(" · ")}
               </p>
 
-              <div className="pt-2">
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
-                >
-                  <span>{dict.caseStudy.sourceCodeLabel}</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                {project.publicRepos.length > 0 ? (
+                  project.publicRepos.map((repo, idx) => (
+                    <a
+                      key={repo.url}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={
+                        idx === 0
+                          ? "craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
+                          : "craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-stage-hairline px-5 py-2 font-mono text-xs font-medium text-stage-ink hover:border-stage-matcha hover:text-stage-matcha"
+                      }
+                    >
+                      <span>{repo.label}</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ))
+                ) : (
+                  <>
+                    <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-stage-hairline px-4 py-2 font-mono text-xs text-stage-muted">
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{dict.work.privateRepoNote}</span>
+                    </span>
+                    <a
+                      href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
+                      className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>{dict.work.requestDemo}</span>
+                    </a>
+                  </>
+                )}
               </div>
             </div>
 
             <div className="lg:col-span-5">
               {project.deviceKind === "phone" ? (
-                <CelenganDevicePreview />
+                <CelenganDevicePreview locale={locale} />
               ) : (
                 <ArisuDevicePreview wipLabel={dict.work.inDevelopmentBadge} />
               )}

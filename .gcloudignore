@@ -7,6 +7,16 @@ __pycache__/
 *.pyc
 .next/cache/
 node_modules/.cache/
+node_modules/@next/swc-*/
+node_modules/@tailwindcss/oxide-*/
+node_modules/lightningcss-*/
+node_modules/@img/sharp-*/
+node_modules/typescript/
+node_modules/eslint/
+node_modules/eslint-*/
+node_modules/@eslint*/
+node_modules/@typescript-eslint/
+node_modules/@types/
 .cache/
 tests/
 *.log

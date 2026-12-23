@@ -17,7 +17,9 @@ export async function generateMetadata({
   const dict = getDictionary(locale);
 
   return {
-    title: dict.meta.resumeTitle,
+    title: {
+      absolute: dict.meta.resumeTitle,
+    },
     description: dict.meta.resumeDescription,
     alternates: {
       canonical: `/${locale}/resume`,

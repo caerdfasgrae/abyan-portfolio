@@ -1,6 +1,6 @@
 # Abyan Nandana Zachary — Software Engineer
 
-> Trilingual (EN / JA / ID) personal engineering monograph.
+> Trilingual (EN / JA / ID) personal engineering monograph hosted at https://abyan-portofolio.cloud.run
 
 ## Profile
 - Name: Abyan Nandana Zachary
@@ -10,13 +10,20 @@
 - Contact: abyannz2003@gmail.com | https://github.com/caerdfasgrae | https://linkedin.com/in/abyannandanaz
 
 ## Featured Systems
-- CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, receipt scanning, monthly budgets, shared savings goals).
-- Arisu AI (/en/work/arisu-ai): Personal cross-device AI assistant ecosystem spanning Windows desktop automation (MCP), 3D VRM avatar, daily reminders, and an Amazfit smartwatch app (Zepp OS) currently in active development.
+- CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, receipt OCR with on-device Tesseract fallback, monthly budgets, shared savings goals, Supabase RLS). Private repository.
+- Arisu AI (/en/work/arisu-ai): Personal local-first AI suite with two public open-source releases — arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Native Chrome CDP, zero-credit Arisu Lens v3) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: local-first YAML+MCP workflow engine & Web Studio UI) — plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in active development.
+
+## Public Open-Source & Research Repositories
+- https://github.com/caerdfasgrae/arisu-computer-use (Windows Computer Use MCP & Arisu Lens v3)
+- https://github.com/caerdfasgrae/arisu-flow (Local-first YAML+MCP Workflow Engine & Web Studio)
+- https://github.com/caerdfasgrae/PEDAS-2026 (1st Place National domain-threat ML pipeline)
+- https://github.com/caerdfasgrae/gdrive-onedrive-switch (Windows OneDrive to Google Drive Mirror switcher)
 
 ## National Honor
 - 1st Place National & 1st Place DKI Jakarta — Pesta Data Nasional (PeDaS) 2026 (APTIKOM Fest 2026 x PANDI).
 
 ## Experience
 - Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 – Present): Java 21, Spring Boot, Apache POI enterprise reporting (Chohyou), SVN, Hou-Ren-So.
+- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Initiated Augmented Reality (AR) Virtual Showcase prototype and translated technical specs into retail training materials.
 - Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month Japanese-speaking workplace operations, bottleneck log analysis, SOP standardization.
 - UI/UX Design Intern — Shollu Phillein Technology (May 2022 – Mar 2023): Figma design systems, Unity VR prototyping.

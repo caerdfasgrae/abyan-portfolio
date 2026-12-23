@@ -3,6 +3,7 @@ import { ExperienceTimeline } from "@/components/home/experience-timeline";
 import { HonorsSection } from "@/components/home/honors-section";
 import { MatchaHero } from "@/components/home/matcha-hero";
 import { SystemsShowcase } from "@/components/home/systems-showcase";
+import { EditorialScrollChoreography } from "@/components/motion/editorial-scroll-choreography";
 import { getDictionary, isLocale } from "@/i18n";
 
 export default async function HomeLocalePage({
@@ -17,11 +18,11 @@ export default async function HomeLocalePage({
   const dict = getDictionary(locale);
 
   return (
-    <>
+    <EditorialScrollChoreography>
       <MatchaHero locale={locale} dict={dict} />
       <SystemsShowcase locale={locale} dict={dict} />
       <HonorsSection dict={dict} />
       <ExperienceTimeline dict={dict} />
-    </>
+    </EditorialScrollChoreography>
   );
 }

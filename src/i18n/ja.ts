@@ -4,7 +4,7 @@ export const ja: Dictionary = {
   meta: {
     siteTitle: "アビヤン・ナンダナ・ザカリー | ソフトウェアエンジニア",
     siteDescription:
-      "アビヤン・ナンダナ・ザカリーのポートフォリオ。CelenganKitaやArisu AIの個人開発、PeDaS 2026全国第1位、埼玉県での現地インターン、PT Softem Mitra Indonesiaでの実務経験を紹介。",
+      "アビヤン・ナンダナ・ザカリーのポートフォリオ。CelenganKitaやOSSのArisu AI（MCP・YAML自動化）、PeDaS 2026全国第1位、埼玉県での現地インターン、PT Softem Mitra Indonesiaでの実務経験を紹介。",
     resumeTitle: "経歴書（A4） | アビヤン・ナンダナ・ザカリー",
     resumeDescription:
       "A4印刷対応の経歴書。PT Softem Mitra Indonesia、埼玉県秩父市でのインターン、PeDaS 2026全国第1位、CelenganKita、Arisu AIを掲載。",
@@ -13,7 +13,7 @@ export const ja: Dictionary = {
     skipToContent: "本文へスキップ",
     intro: "プロフィール",
     systems: "開発したもの",
-    honors: "受賞・技術",
+    honors: "受賞・OSS",
     experience: "経歴",
     resume: "経歴書（A4）",
     switchThemeToDark: "ダークモードに切替",
@@ -26,13 +26,13 @@ export const ja: Dictionary = {
   hero: {
     locationLine: "ジャカルタ拠点 · 埼玉県秩父市で6か月間の現地インターン経験",
     headline:
-      "毎日使うアプリと、PCやスマホをまたぐ個人用AIツールを作っています。",
+      "毎日使うアプリと、オープンソースのローカルAIツールを作っています。",
     subheadline:
       "ダルマ・プルサダ大学情報工学科に在籍しながら、PT Softem Mitra Indonesiaでエンジニア・インターンをしています。全国大会 PeDaS 2026 第1位。以前は埼玉県秩父市で6か月間の現地インターンを経験しました。",
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
-    sceneCaption: "朝の茶畑の背景と舞う3D茶葉のアニメーション",
-    sceneHint: "カーソルを動かすと風向きが変わります",
+    sceneCaption: "朝の茶畑の背景と霧、舞う3D茶葉のアニメーション",
+    sceneHint: "カーソルを動かすと霧が晴れ、風が舞います",
     sceneReducedLabel: "茶畑の静止背景",
   },
   work: {
@@ -42,13 +42,43 @@ export const ja: Dictionary = {
     readStory: "詳細と構成を見る",
     inDevelopmentBadge: "スマートウォッチ版：開発中",
     viewRepo: "GitHubを見る",
+    privateRepoNote: "非公開リポジトリ（個人運用アプリ）",
+    requestDemo: "メールでデモを相談",
   },
   honors: {
-    sectionTitle: "受賞歴・技術スタック",
+    sectionTitle: "受賞歴・OSS・技術スタック",
     pedasHeadline: "全国第1位、Pesta Data Nasional (PeDaS) 2026",
     pedasSubtitle: "ジャカルタ特別州第1位も同時受賞 · APTIKOM Fest 2026 x PANDI",
     pedasDetail:
       "インドネシアの.idドメイン管理団体PANDIと連携したデータサイエンス大会で全国第1位を獲得しました。データリークのない交差検証と、判定理由を説明できる特徴設計を組み合わせて不正ドメインを検知する仕組みを作りました。",
+    pedasRepoLabel: "GitHubでPEDAS-2026を見る",
+    openSourceTitle: "公開オープンソース・研究リポジトリ",
+    openSourceItems: [
+      {
+        name: "arisu-computer-use",
+        url: "https://github.com/caerdfasgrae/arisu-computer-use",
+        summary: "Windows UIA制御・Chrome CDP高速操作・クレジット不要のArisu Lens v3を備えたMCPプラグイン。",
+        tag: "Python · MCP",
+      },
+      {
+        name: "arisu-flow",
+        url: "https://github.com/caerdfasgrae/arisu-flow",
+        summary: "汎用mcp.callブリッジとWeb Studio UIを備えたローカル中心のYAML+MCP自動化エンジン。",
+        tag: "Python · YAML",
+      },
+      {
+        name: "PEDAS-2026",
+        url: "https://github.com/caerdfasgrae/PEDAS-2026",
+        summary: "全国第1位を獲得した不正ドメイン検知MLパイプライン（リーク防止Group CV・説明可能特徴量）。",
+        tag: "ML · CatBoost",
+      },
+      {
+        name: "gdrive-onedrive-switch",
+        url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch",
+        summary: "依存ゼロのWindows OneDrive→Google Driveミラー移行ツール＆Office自動保存ガード。",
+        tag: "PowerShell · Win32",
+      },
+    ],
     certificationsTitle: "資格・語学",
     skillsTitle: "主な技術スタック",
     items: [
@@ -102,11 +132,11 @@ export const ja: Dictionary = {
       },
       {
         category: "Web・モバイル・3D",
-        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / VRM", "Zepp OS"],
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / WebGL / GSAP", "Zepp OS"],
       },
       {
         category: "データ・AI自動化",
-        items: ["Python", "LightGBM・CatBoost", "Scikit-Learn", "マルチモーダルOCR", "MCPツール", "Figma"],
+        items: ["Python", "LightGBM・CatBoost", "Scikit-Learn", "マルチモーダルOCR", "FastMCP・CDP", "Figma"],
       },
     ],
   },
@@ -145,6 +175,18 @@ export const ja: Dictionary = {
           "QAレビュー時のルール確認を早めるための社内補助スクリプトを作成。",
         ],
         tags: ["Java 21", "Spring Boot", "Apache POI", "SVN", "報連相"],
+      },
+      {
+        id: "changhong",
+        period: "2026年5月 – 2026年7月",
+        role: "アシスタント・トレーニング・スーパーバイザー",
+        organization: "PT Changhong Meiling Electric Indonesia",
+        location: "ジャカルタ、インドネシア",
+        highlights: [
+          "家電製品のインタラクティブな3D表示を検証するため、AR（拡張現実）バーチャルショーケースの試作を企画・推進。",
+          "技術仕様や競合製品の比較情報を整理し、店頭スタッフやマーケティングチーム向けの分かりやすい解説資料を作成。",
+        ],
+        tags: ["AR試作", "製品調査", "技術説明"],
       },
       {
         id: "ninomiya",
@@ -188,7 +230,7 @@ export const ja: Dictionary = {
       "公開用A4版：個人電話番号は非掲載です。ご連絡はメールまたはLinkedInからお願いします。",
     summaryHeading: "プロフィール",
     summaryBody:
-      "ダルマ・プルサダ大学情報工学科に在籍（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootによる業務帳票開発に携わる傍ら、個人開発としてCelenganKitaやArisu AIを制作。埼玉県秩父市での6か月間の現地インターン経験があります。",
+      "ダルマ・プルサダ大学情報工学科に在籍（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootによる業務帳票開発に携わる傍ら、CelenganKitaやOSSローカルAIツール（arisu-computer-use・arisu-flow）を制作。埼玉県秩父市での6か月間の現地インターン経験があります。",
     experienceHeading: "実務・インターン経験",
     projectsHeading: "主な開発プロジェクト",
     educationHeading: "学歴",

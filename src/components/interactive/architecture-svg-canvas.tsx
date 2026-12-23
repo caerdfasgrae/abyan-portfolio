@@ -86,7 +86,8 @@ export function ArchitectureSvgCanvas({
                 fill="none"
                 stroke={isConnected ? "var(--accent-matcha)" : "var(--border-hairline)"}
                 strokeWidth={isConnected ? 2.2 : 1.5}
-                strokeDasharray={edge.label ? "5 4" : undefined}
+                strokeDasharray={edge.label && !isConnected ? "5 4" : undefined}
+                className={isConnected ? "arch-signal-flow" : undefined}
               />
               <circle
                 cx={x2}

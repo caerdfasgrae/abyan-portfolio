@@ -2,6 +2,11 @@ import type { Locale } from "@/i18n/types";
 
 export type LocalizedText = Record<Locale, string>;
 
+export interface ProjectPublicRepo {
+  label: string;
+  url: string;
+}
+
 export interface ArchitectureNode {
   id: string;
   x: number;
@@ -23,7 +28,8 @@ export interface CaseStudy {
   slug: "celengankita" | "arisu-ai";
   indexNumber: string;
   year: string;
-  repoUrl: string;
+  repoVisibility: "public" | "private";
+  publicRepos: readonly ProjectPublicRepo[];
   deviceKind: "phone" | "watch-and-desktop";
   hasWipNotice?: boolean;
   wipNotice?: LocalizedText;

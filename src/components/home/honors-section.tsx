@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary } from "@/i18n";
 
 export function HonorsSection({ dict }: { dict: Dictionary }) {
@@ -20,8 +21,13 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
         {/* Featured National Honor — Unboxed Editorial Tribute */}
         <div
           data-scroll-reveal
-          className="mt-10 grid gap-6 border-l-2 border-camellia pl-6 sm:grid-cols-12 sm:items-baseline"
+          className="relative mt-10 grid gap-6 pl-6 sm:grid-cols-12 sm:items-baseline"
         >
+          <span
+            data-camellia-rule
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 w-[2px] origin-top bg-camellia"
+          />
           <div className="sm:col-span-9">
             <h3 className="font-display text-2xl leading-snug text-ink sm:text-3xl">
               {dict.honors.pedasHeadline}
@@ -43,13 +49,13 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
             </a>
           </div>
           <div data-honor-rank className="sm:col-span-3 sm:text-right">
-            <span className="font-display text-6xl leading-none text-matcha font-tabular">
+            <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular">
               #1
             </span>
           </div>
         </div>
 
-        {/* Public Open-Source Tools Strip (3 dedicated public repos; zero duplication with PeDaS) */}
+        {/* Public Open-Source Tools Strip (3 dedicated public repos + 1-click copy URL) */}
         <div
           data-stagger-group
           className="mt-12 border-t border-hairline pt-10"
@@ -59,12 +65,16 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
           </h3>
           <ul className="mt-4 divide-y divide-hairline">
             {dict.honors.openSourceItems.map((repo) => (
-              <li key={repo.name} data-stagger-item className="py-3.5">
+              <li
+                key={repo.name}
+                data-stagger-item
+                className="flex items-center justify-between gap-3 py-3.5"
+              >
                 <a
                   href={repo.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="editorial-row-link group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                  className="editorial-row-link group flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                 >
                   <div className="min-w-0">
                     <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-ink group-hover:text-matcha">
@@ -79,6 +89,12 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
                     {repo.tag}
                   </span>
                 </a>
+                <CopyInlineButton
+                  value={repo.url}
+                  toastText={`${repo.name} URL copied`}
+                  ariaLabel={`Copy ${repo.name} GitHub URL`}
+                  className="shrink-0"
+                />
               </li>
             ))}
           </ul>

@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { createWindLeafSystem } from "./botanical-leaves";
-import { createDewParticleField, createMistRevealLayer } from "./mist-reveal-shader";
+import { createHeroLivingCanvas } from "./hero-living-canvas";
+import { createDewParticleField } from "./mist-reveal-shader";
 
 interface MatchaRainSceneProps {
   ariaLabel: string;
@@ -77,7 +78,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
     scene.add(fillLight);
 
     const darkInitial = isDarkNow();
-    const mistLayer = createMistRevealLayer(scene, initialAspect, darkInitial);
+    const livingCanvas = createHeroLivingCanvas(scene, init.w, init.h, darkInitial);
     const leafSystem = createWindLeafSystem(scene);
     const dewField = createDewParticleField(scene, leafSystem.bokehTexture, darkInitial);
 
@@ -123,6 +124,25 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       pointerY = nextY;
     };
 
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("a, button, input, textarea, [role='button']")) return;
+      const rect = root.getBoundingClientRect();
+      const inside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
+      if (!inside) return;
+
+      const uvX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const uvY = 1 - (e.clientY - rect.top) / Math.max(1, rect.height);
+      const ndcX = uvX * 2 - 1;
+      const ndcY = (1 - uvY) * 2 - 1;
+      livingCanvas.triggerRipple(uvX, uvY);
+      dewField.triggerPulse(ndcX, ndcY, camera.aspect);
+    };
+
     const handleScroll = () => {
       const y = window.scrollY;
       scrollVel = THREE.MathUtils.clamp(scrollVel + (y - lastScrollY) * 2.1, -1600, 1600);
@@ -137,7 +157,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       renderer.setSize(next.w, next.h, false);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
-      mistLayer.resize(aspect);
+      livingCanvas.resize(next.w, next.h);
     };
 
     const handleVisibility = () => {
@@ -157,7 +177,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
 
     const themeObserver = new MutationObserver(() => {
       const dark = isDarkNow();
-      mistLayer.setTheme(dark);
+      livingCanvas.setTheme(dark);
       dewField.setTheme(dark);
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
@@ -177,6 +197,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
 
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleResize);
     document.addEventListener("visibilitychange", handleVisibility);
@@ -189,8 +210,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       lastTs = now;
       elapsed += dt;
 
-      // Exponential cursor smoothing for fluid mist & particle response
-      const ptrLerp = 1 - Math.exp(-dt * 15);
+      const ptrLerp = 1 - Math.exp(-dt * 14);
       smoothX += (pointerX - smoothX) * ptrLerp;
       smoothY += (pointerY - smoothY) * ptrLerp;
 
@@ -204,22 +224,21 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       pointerVelY += (THREE.MathUtils.clamp(rawVy, -7, 7) - pointerVelY) * velDamp;
       scrollVel *= Math.exp(-dt * 6.0);
 
-      // Expressive camera parallax from pointer + scroll depth
       const camLerp = 1 - Math.exp(-dt * 5.5);
-      const targetCamX = pointerInside ? smoothX * 0.28 : 0;
-      const targetCamY = (pointerInside ? -smoothY * 0.16 : 0) - scrollProgress * 0.55;
-      const targetCamZ = 8.6 - scrollProgress * 0.72;
+      const targetCamX = pointerInside ? smoothX * 0.24 : 0;
+      const targetCamY = (pointerInside ? -smoothY * 0.14 : 0) - scrollProgress * 0.52;
+      const targetCamZ = 8.6 - scrollProgress * 0.68;
       camera.position.x += (targetCamX - camera.position.x) * camLerp;
       camera.position.y += (targetCamY - camera.position.y) * camLerp;
       camera.position.z += (targetCamZ - camera.position.z) * camLerp;
-      camera.lookAt(0, -scrollProgress * 0.25, 0);
+      camera.lookAt(0, -scrollProgress * 0.22, 0);
 
       const px = pointerInside ? smoothX : 99;
       const py = pointerInside ? smoothY : 99;
       const pvx = pointerInside ? pointerVelX : 0;
       const pvy = pointerInside ? pointerVelY : 0;
 
-      mistLayer.update(dt, elapsed, smoothX * 0.5 + 0.5, 0.5 - smoothY * 0.5, pointerInside, Math.hypot(pointerVelX, pointerVelY), scrollProgress);
+      livingCanvas.update(dt, elapsed, smoothX * 0.5 + 0.5, 0.5 - smoothY * 0.5, pointerInside, pvx, pvy, scrollProgress);
       dewField.update(dt, elapsed, px, py, pvx, pvy, scrollVel, camera.aspect);
       leafSystem.update(dt, elapsed, px, py, pvx, pvy, scrollVel, camera.aspect);
       renderer.render(scene, camera);
@@ -233,10 +252,11 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
       themeObserver.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
       document.removeEventListener("visibilitychange", handleVisibility);
-      mistLayer.dispose();
+      livingCanvas.dispose();
       dewField.dispose();
       leafSystem.dispose();
       renderer.dispose();
@@ -245,6 +265,7 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
 
   return (
     <div ref={rootRef} aria-hidden="true" className="no-print pointer-events-none absolute inset-0 z-0 overflow-hidden">
+      {/* Instant SSR / LCP & reduced-motion fallback image */}
       <Image
         src="/scenes/matcha-valley.webp"
         alt={ariaLabel}
@@ -253,7 +274,6 @@ export function MatchaRainScene({ ariaLabel }: MatchaRainSceneProps) {
         sizes="(min-width: 1024px) calc(100vw - 276px), 100vw"
         className="object-cover"
       />
-      {/* Left-focused readability veil so GLSL mist clearing on the hills pops clearly */}
       <div className="absolute inset-0 bg-canvas/20 dark:bg-canvas/48" />
       <div className="absolute inset-0 bg-gradient-to-r from-canvas/84 via-canvas/42 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-b from-canvas/48 via-transparent to-canvas/20" />

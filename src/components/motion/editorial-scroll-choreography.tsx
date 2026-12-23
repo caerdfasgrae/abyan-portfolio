@@ -121,6 +121,43 @@ export function EditorialScrollChoreography({
         });
       }
 
+      const camelliaRule = root.querySelector<HTMLElement>("[data-camellia-rule]");
+      if (camelliaRule) {
+        gsap.fromTo(
+          camelliaRule,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            duration: 0.85,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: camelliaRule,
+              start: "top 85%",
+              once: true,
+            },
+          },
+        );
+      }
+
+      const timelineSpine = root.querySelector<HTMLElement>("[data-timeline-spine]");
+      const timelineContainer = root.querySelector<HTMLElement>("[data-timeline-container]");
+      if (timelineSpine && timelineContainer) {
+        gsap.fromTo(
+          timelineSpine,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: timelineContainer,
+              start: "top 75%",
+              end: "bottom 75%",
+              scrub: 0.45,
+            },
+          },
+        );
+      }
+
       const stageVisuals = root.querySelectorAll<HTMLElement>("[data-stage-parallax]");
       stageVisuals.forEach((el) => {
         gsap.fromTo(

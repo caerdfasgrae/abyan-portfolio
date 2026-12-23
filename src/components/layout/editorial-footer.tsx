@@ -1,6 +1,7 @@
 import { ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
 import { MagneticCta } from "@/components/motion/magnetic-cta";
+import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary, Locale } from "@/i18n";
 
 export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -17,7 +18,7 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 lg:col-span-5 lg:justify-end">
             <MagneticCta>
               <a
                 href="mailto:abyannz2003@gmail.com"
@@ -27,6 +28,11 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
                 <span>{dict.footer.emailCta}</span>
               </a>
             </MagneticCta>
+            <CopyInlineButton
+              value="abyannz2003@gmail.com"
+              toastText="abyannz2003@gmail.com copied"
+              ariaLabel="Copy email address"
+            />
             <Link
               href={`/${locale}/resume`}
               className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface"

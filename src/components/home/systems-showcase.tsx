@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
 import { ArisuDevicePreview, CelenganDevicePreview } from "./device-art";
+import { GallerySpotlightBand } from "./gallery-spotlight-band";
 
 export function SystemsShowcase({
   locale,
@@ -12,7 +13,7 @@ export function SystemsShowcase({
   dict: Dictionary;
 }) {
   return (
-    <section
+    <GallerySpotlightBand
       id="systems"
       className="scroll-mt-[65px] bg-stage text-stage-ink lg:scroll-mt-0"
     >
@@ -128,6 +129,6 @@ export function SystemsShowcase({
           })}
         </div>
       </div>
-    </section>
+    </GallerySpotlightBand>
   );
 }

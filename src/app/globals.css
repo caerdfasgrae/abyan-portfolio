@@ -200,6 +200,58 @@ html[lang="ja"] body {
   transform: translate(3px, -3px);
 }
 
+/* Zero-rerender Deep-Pine Gallery Spotlight Band */
+.gallery-spotlight-band {
+  --sgx: 50%;
+  --sgy: 30%;
+  --sgo: 0;
+}
+
+.gallery-spotlight-glow {
+  opacity: var(--sgo);
+  background: radial-gradient(
+    540px circle at var(--sgx) var(--sgy),
+    rgba(138, 209, 162, 0.11),
+    rgba(138, 209, 162, 0.03) 44%,
+    transparent 74%
+  );
+}
+
+/* Editorial Focus Dimming on Experience Timeline (desktop hover) */
+@media (hover: hover) {
+  .experience-focus-item {
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .experience-focus-list:hover .experience-focus-item {
+    opacity: 0.58;
+  }
+
+  .experience-focus-list .experience-focus-item:hover {
+    opacity: 1;
+  }
+}
+
+/* Specular sheen sweep on #1 National Honor rank */
+.honor-rank-sheen {
+  background: linear-gradient(
+    110deg,
+    var(--accent-matcha) 28%,
+    var(--accent-camellia) 50%,
+    var(--accent-matcha) 72%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.honor-rank-sheen:hover {
+  background-position: 0% 0;
+}
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent-matcha);
   outline-offset: 2px;

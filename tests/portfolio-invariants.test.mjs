@@ -147,12 +147,23 @@ test("Three.js shaders, GSAP choreography, disposal, reduced-motion fallback, an
   assert.ok(threeFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
   assert.ok(threeFile.includes("webglcontextlost"), "Three.js scene must handle webglcontextlost");
 
-  const shaderFile = fs.readFileSync(
-    path.join(ROOT, "src", "components", "three", "mist-reveal-shader.ts"),
+  const livingCanvasFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "hero-living-canvas.ts"),
     "utf8",
   );
-  assert.ok(shaderFile.includes("geometry.dispose()"), "GLSL shader layers must dispose geometry");
-  assert.ok(shaderFile.includes("material.dispose()"), "GLSL shader layers must dispose material");
+  assert.ok(livingCanvasFile.includes("geometry.dispose()"), "Living canvas must dispose geometry");
+  assert.ok(livingCanvasFile.includes("material.dispose()"), "Living canvas must dispose material");
+  assert.ok(livingCanvasFile.includes("loadedTexture.dispose()"), "Living canvas must dispose loaded GPU texture");
+
+  const spotlightFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "gallery-spotlight-band.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    spotlightFile.includes("useState"),
+    false,
+    "GallerySpotlightBand must drive spotlight via CSS vars + rAF without React useState rerenders",
+  );
 
   const gsapFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "motion", "editorial-scroll-choreography.tsx"),

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CommandPalette } from "@/components/layout/command-palette";
 import { EditorialFooter } from "@/components/layout/editorial-footer";
 import { LocaleHtmlSync } from "@/components/layout/locale-html-sync";
 import { MonographRail } from "@/components/layout/monograph-rail";
+import { SpatialToastViewport } from "@/components/ui/spatial-toast";
 import { getDictionary, isLocale, LOCALES, type Locale } from "@/i18n";
 
 export function generateStaticParams() {
@@ -109,6 +111,8 @@ export default async function LocaleLayout({
           <EditorialFooter locale={locale} dict={dict} />
         </div>
       </div>
+      <CommandPalette locale={locale} dict={dict} />
+      <SpatialToastViewport />
     </>
   );
 }

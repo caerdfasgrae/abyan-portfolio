@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Dictionary, Locale } from "@/i18n";
+import { openCommandPalette } from "./command-palette";
 import { RailLocaleThemeControls } from "./rail-controls";
 
 const HOME_SECTION_IDS = ["intro", "systems", "honors", "experience"] as const;
@@ -236,25 +237,35 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
             />
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-muted">
-            <a
-              href="https://github.com/caerdfasgrae"
-              target="_blank"
-              rel="noreferrer"
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha"
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
+            <div className="flex items-center gap-4">
+              <a
+                href="https://github.com/caerdfasgrae"
+                target="_blank"
+                rel="noreferrer"
+                className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+              <a
+                href="https://linkedin.com/in/abyannandanaz"
+                target="_blank"
+                rel="noreferrer"
+                className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Open quick command palette (Ctrl+K)"
+              className="craft-interactive inline-flex min-h-[36px] cursor-pointer items-center rounded border border-hairline bg-canvas px-2 font-mono text-[11px] text-muted hover:border-matcha hover:text-ink"
             >
-              <span>GitHub</span>
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </a>
-            <a
-              href="https://linkedin.com/in/abyannandanaz"
-              target="_blank"
-              rel="noreferrer"
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha"
-            >
-              <span>LinkedIn</span>
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </a>
+              ⌘K
+            </button>
           </div>
         </div>
       </aside>

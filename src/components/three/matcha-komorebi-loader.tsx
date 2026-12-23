@@ -20,9 +20,9 @@ const MatchaKomorebiScene = dynamic(
           sizes="(min-width: 1024px) calc(100vw - 276px), 100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-canvas/20 dark:bg-canvas/58" />
-        <div className="absolute inset-0 bg-gradient-to-r from-canvas/88 via-canvas/48 to-transparent dark:from-canvas/90 dark:via-canvas/56 dark:to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-canvas/40 via-transparent to-canvas/20" />
+        <div className="absolute inset-0 bg-canvas/18 dark:bg-canvas/52" />
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas/88 via-canvas/46 to-transparent dark:from-canvas/88 dark:via-canvas/50 dark:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-canvas/35 via-transparent to-canvas/25" />
       </div>
     ),
   },

@@ -36,10 +36,10 @@ const THEME_INIT_SCRIPT = `
 (function(){
   try {
     var stored = localStorage.getItem('abyan-theme');
-    if (stored === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
+    if (stored === 'light') {
       document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
     }
   } catch (e) {}
 })();
@@ -51,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

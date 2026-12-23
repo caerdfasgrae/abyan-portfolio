@@ -14,11 +14,11 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
           {dict.experience.sectionTitle}
         </h2>
 
-        {/* Scroll-Driven Vertical Timeline Spine + Positive Hover Craft (Zero Sibling Dimming) */}
-        <div data-timeline-container className="relative mt-10 md:pl-8">
+        {/* Scroll-Driven Vertical Timeline Spine with Clean Separation & Positive Hover Craft */}
+        <div data-timeline-container className="relative mt-10 md:pl-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-2 bottom-2 left-2 hidden w-[2px] bg-hairline md:block"
+            className="pointer-events-none absolute top-3 bottom-3 left-[11px] hidden w-[2px] bg-hairline md:block"
           >
             <div
               data-timeline-spine
@@ -26,26 +26,17 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
             />
           </div>
 
-          <ol
-            data-stagger-group
-            className="divide-y divide-hairline border-t border-hairline"
-          >
+          <ol data-stagger-group className="space-y-4">
             {dict.experience.items.map((item) => (
               <li
                 key={item.id}
                 data-stagger-item
-                className="experience-row-card group relative -mx-3 rounded-xl px-3 py-8 sm:-mx-4 sm:px-4"
+                className="experience-row-card group relative rounded-2xl border border-hairline/80 bg-canvas px-5 py-7 sm:px-7 sm:py-8"
               >
-                {/* Positive left matcha accent bar sliding smoothly on hover */}
+                {/* Timeline dot centered precisely on the x=12px spine axis (48px gutter + 1px border - 42px = 7px..17px) */}
                 <span
                   aria-hidden="true"
-                  className="experience-row-rail pointer-events-none absolute top-6 bottom-6 left-0 w-[2px] origin-top rounded-full bg-matcha"
-                />
-
-                {/* Timeline dot with calm matcha bloom halo */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-9 -left-[17px] hidden h-2.5 w-2.5 rounded-full border-2 border-matcha bg-canvas transition-transform duration-150 group-hover:scale-125 group-hover:bg-matcha group-hover:ring-4 group-hover:ring-matcha/20 sm:-left-[13px] md:block"
+                  className="pointer-events-none absolute top-9 -left-[42px] hidden h-2.5 w-2.5 rounded-full border-2 border-matcha bg-canvas transition-transform duration-150 group-hover:scale-125 group-hover:bg-matcha group-hover:ring-4 group-hover:ring-matcha/20 md:block"
                 />
 
                 <div className="grid gap-4 lg:grid-cols-12 lg:gap-8">
@@ -85,11 +76,11 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
 
           <div
             data-scroll-reveal
-            className="relative mt-6 border-t border-hairline pt-8"
+            className="experience-row-card group relative mt-5 rounded-2xl border border-hairline/80 bg-canvas px-5 py-7 sm:px-7 sm:py-8"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-9 -left-[29px] hidden h-2.5 w-2.5 rounded-full border-2 border-camellia bg-canvas md:block"
+              className="pointer-events-none absolute top-9 -left-[42px] hidden h-2.5 w-2.5 rounded-full border-2 border-camellia bg-canvas transition-transform duration-150 group-hover:scale-125 group-hover:bg-camellia group-hover:ring-4 group-hover:ring-camellia/20 md:block"
             />
             <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
               <div>

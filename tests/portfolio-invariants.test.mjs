@@ -141,7 +141,17 @@ test("trilingual dictionaries (en, ja, id) include PeDaS 2026, open-source strip
   }
 });
 
-test("Three.js calm Komorebi atmosphere, tree-shaking, anti-sibling-dimming, disposal, and self-hosted assets exist", () => {
+test("Three.js calm 3D botanical + Komorebi hero, Dark Mode default, Experience layout hygiene, disposal, and self-hosted assets exist", () => {
+  const rootLayoutFile = fs.readFileSync(path.join(ROOT, "src", "app", "layout.tsx"), "utf8");
+  assert.ok(
+    rootLayoutFile.includes('className="dark"'),
+    "Root layout must default to Dark Mode (Night Pine) on SSR to prevent white flash",
+  );
+  assert.ok(
+    rootLayoutFile.includes("stored === 'light'"),
+    "Theme init script must keep Dark Mode as default unless user explicitly stored light",
+  );
+
   const threeSceneFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "three", "matcha-komorebi-scene.tsx"),
     "utf8",
@@ -151,7 +161,8 @@ test("Three.js calm Komorebi atmosphere, tree-shaking, anti-sibling-dimming, dis
     false,
     "Three.js scene must use named imports instead of namespace import * as THREE",
   );
-  assert.ok(threeSceneFile.includes("OrthographicCamera"), "Hero scene must use static OrthographicCamera");
+  assert.ok(threeSceneFile.includes("OrthographicCamera"), "Hero scene must keep static OrthographicCamera for Komorebi");
+  assert.ok(threeSceneFile.includes("PerspectiveCamera"), "Hero scene must render 3D sculpted tea leaves on static PerspectiveCamera");
   assert.ok(threeSceneFile.includes(".dispose()"), "Three.js scene must dispose resources on unmount");
   assert.ok(threeSceneFile.includes("prefers-reduced-motion"), "Three.js scene must check prefers-reduced-motion");
   assert.ok(threeSceneFile.includes("IntersectionObserver"), "Three.js scene must pause off-screen");
@@ -162,17 +173,57 @@ test("Three.js calm Komorebi atmosphere, tree-shaking, anti-sibling-dimming, dis
     "Three.js scene must request low-power GPU profile for deployed laptops/mobile",
   );
 
+  for (const threeRel of [
+    "matcha-komorebi-shader.ts",
+    "botanical-leaves.ts",
+    "leaf-geometry.ts",
+    "leaf-textures.ts",
+  ]) {
+    const modContent = fs.readFileSync(
+      path.join(ROOT, "src", "components", "three", threeRel),
+      "utf8",
+    );
+    assert.equal(
+      /import\s+\*\s+as\s+THREE/.test(modContent),
+      false,
+      `${threeRel} must use named imports instead of namespace import * as THREE`,
+    );
+  }
+
   const komorebiShaderFile = fs.readFileSync(
     path.join(ROOT, "src", "components", "three", "matcha-komorebi-shader.ts"),
     "utf8",
   );
-  assert.equal(
-    /import\s+\*\s+as\s+THREE/.test(komorebiShaderFile),
-    false,
-    "Komorebi shader must use named imports instead of namespace import * as THREE",
-  );
   assert.ok(komorebiShaderFile.includes("geometry.dispose()"), "Komorebi shader must dispose geometry");
   assert.ok(komorebiShaderFile.includes("material.dispose()"), "Komorebi shader must dispose material");
+
+  const leavesFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "botanical-leaves.ts"),
+    "utf8",
+  );
+  assert.ok(leavesFile.includes("geometries.forEach((g) => g.dispose())"), "Botanical leaves must dispose geometries");
+  assert.ok(leavesFile.includes("materials.forEach((m) => m.dispose())"), "Botanical leaves must dispose materials");
+  assert.ok(leavesFile.includes("textures.forEach((t) => t.dispose())"), "Botanical leaves must dispose textures");
+
+  const experienceFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "experience-timeline.tsx"),
+    "utf8",
+  );
+  assert.equal(
+    experienceFile.includes("-mx-"),
+    false,
+    "Experience cards must not use negative horizontal margins that collide with the vertical timeline spine",
+  );
+  assert.equal(
+    experienceFile.includes("experience-row-rail"),
+    false,
+    "Experience cards must not render a redundant second vertical green bar beside the main timeline spine",
+  );
+
+  const blenderSpecFile = path.join(ROOT, "docs", "desk-3d-blender-spec.md");
+  assert.ok(fs.existsSync(blenderSpecFile), "Phase 2 Blender .glb specification docs/desk-3d-blender-spec.md must exist");
+  const blenderSpecText = fs.readFileSync(blenderSpecFile, "utf8");
+  assert.ok(blenderSpecText.includes("DESK_WATCH_AMAZFIT"), "Blender spec must define Amazfit Bip Max slot");
 
   const cssFile = fs.readFileSync(path.join(ROOT, "src", "app", "globals.css"), "utf8");
   assert.equal(

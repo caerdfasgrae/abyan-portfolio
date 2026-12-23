@@ -23,11 +23,9 @@ export interface MatchaKomorebiAtmosphere {
 
 /**
  * Single-draw-call Transparent Volumetric Komorebi & Calm Valley Mist Overlay.
- * - Sits directly over the 100% geometrically STILL SSR matcha-valley.webp photo
- * - ZERO UV liquid warping, ZERO chromatic dispersion, ZERO camera sway, ZERO particles over text
- * - Renders only ultra-low-frequency morning sunbeams, soft drifting valley haze,
- *   localized sun-warmth under the cursor, and a pure-light golden bloom ring on click
- * - Uses named Three.js imports only for production tree-shaking
+ * - Sits directly behind the 3D sculpted botanical tea leaves & over the still matcha-valley.webp photo.
+ * - ZERO UV liquid warping, ZERO chromatic dispersion, ZERO camera sway.
+ * - Calibrated contrast for both Night Pine (Dark default) and Morning Mist (Light).
  */
 export function createMatchaKomorebiAtmosphere(
   scene: Scene,
@@ -91,7 +89,6 @@ export function createMatchaKomorebiAtmosphere(
         );
       }
 
-      // Lightweight 3-octave FBM (ultra-cheap on integrated laptop & mobile GPUs)
       float softNoise(vec2 p) {
         float v = 0.0;
         float amp = 0.55;
@@ -108,41 +105,38 @@ export function createMatchaKomorebiAtmosphere(
         vec2 uv = vUv;
         vec2 aspectScale = vec2(uAspect, 1.0);
 
-        // Keep left reading column calm & unobscured; concentrate atmosphere over the open tea valley
-        float valleyOpenMask = smoothstep(0.18, 0.62, uv.x);
+        float valleyOpenMask = smoothstep(0.20, 0.62, uv.x);
 
-        // 1. Calm Volumetric Komorebi Morning Sunbeams descending from upper-right ridge
-        vec2 sunOrigin = vec2(0.84, 1.08);
+        // 1. Calm Volumetric Komorebi Beams descending from upper-right ridge
+        vec2 sunOrigin = vec2(0.86, 1.08);
         vec2 fromSun = (uv - sunOrigin) * aspectScale;
         float angle = atan(fromSun.y, fromSun.x);
         float distSun = length(fromSun);
 
-        float tSlow = uTime * 0.055;
-        float shaftA = pow(0.5 + 0.5 * sin(angle * 7.5 + tSlow * 1.4 + 0.4), 3.0);
-        float shaftB = pow(0.5 + 0.5 * sin(angle * 12.0 - tSlow * 0.9 + 2.1), 4.0);
+        float tSlow = uTime * 0.06;
+        float shaftA = pow(0.5 + 0.5 * sin(angle * 7.2 + tSlow * 1.35 + 0.4), 2.8);
+        float shaftB = pow(0.5 + 0.5 * sin(angle * 11.5 - tSlow * 0.85 + 2.1), 3.6);
         float beamPattern = (shaftA * 0.65 + shaftB * 0.35);
 
-        float beamFalloff = smoothstep(1.45, 0.12, distSun) * smoothstep(0.02, 0.28, distSun);
-        float komorebi = beamPattern * beamFalloff * (0.35 + 0.65 * valleyOpenMask);
+        float beamFalloff = smoothstep(1.50, 0.10, distSun) * smoothstep(0.02, 0.25, distSun);
+        float komorebi = beamPattern * beamFalloff * (0.30 + 0.70 * valleyOpenMask);
 
-        // 2. Ultra-Gentle Drifting Valley Mist (anchored strictly in mid-valley basin y=0.22..0.72)
-        vec2 mistCoord = vec2(uv.x * uAspect * 1.35 - uTime * 0.022, uv.y * 2.1 + uTime * 0.008);
+        // 2. Ultra-Gentle Drifting Valley Mist in mid-valley basin
+        vec2 mistCoord = vec2(uv.x * uAspect * 1.35 - uTime * 0.024, uv.y * 2.1 + uTime * 0.008);
         float mistField = softNoise(mistCoord);
-        float mistLayer2 = softNoise(mistCoord * 1.7 + vec2(4.2, -uTime * 0.015));
+        float mistLayer2 = softNoise(mistCoord * 1.7 + vec2(4.2, -uTime * 0.016));
         float combinedMist = mix(mistField, mistLayer2, 0.38);
 
         float valleyBasin = smoothstep(0.14, 0.42, uv.y) * smoothstep(0.86, 0.50, uv.y);
-        float mistDensity = smoothstep(0.34, 0.78, combinedMist) * valleyBasin * (0.28 + 0.72 * valleyOpenMask);
+        float mistDensity = smoothstep(0.36, 0.78, combinedMist) * valleyBasin * (0.25 + 0.75 * valleyOpenMask);
 
-        // 3. Calm Localized Sun-Warmth under Cursor (pure light only, ZERO UV distortion)
+        // 3. Localized Lantern / Sun Warmth under Cursor (zero UV distortion)
         vec2 pDiff = (uv - uPointer) * aspectScale;
         float pDist = length(pDiff);
         float pointerWarmth = smoothstep(0.42, 0.0, pDist) * uPointerStrength * (0.30 + 0.70 * valleyOpenMask);
+        mistDensity *= (1.0 - pointerWarmth * 0.50);
 
-        // Gently part mist where cursor warms the valley
-        mistDensity *= (1.0 - pointerWarmth * 0.55);
-
-        // 4. Serene Pure-Light Golden Dew Bloom Ring on Click (zero pixel warping)
+        // 4. Pure-Light Dew Bloom Ring on Click (zero pixel warping)
         float clickBloom = 0.0;
         if (uClickAge < 2.8) {
           vec2 cDiff = (uv - uClickPos) * aspectScale;
@@ -153,15 +147,15 @@ export function createMatchaKomorebiAtmosphere(
           clickBloom = ring * decay * (0.45 + 0.55 * valleyOpenMask);
         }
 
-        // Theme-harmonized atmospheric palette (Morning Gold in Light / Moonlit Jade in Dark)
-        vec3 beamCol = mix(vec3(1.00, 0.95, 0.80), vec3(0.54, 0.86, 0.67), uDark);
-        vec3 mistCol = mix(vec3(0.955, 0.968, 0.942), vec3(0.10, 0.19, 0.175), uDark);
-        vec3 warmCol = mix(vec3(0.99, 0.93, 0.74), vec3(0.58, 0.90, 0.71), uDark);
+        // Rich golden morning amber in Light Mode / moonlit jade-gold in Dark Mode
+        vec3 beamCol = mix(vec3(0.95, 0.80, 0.42), vec3(0.54, 0.88, 0.68), uDark);
+        vec3 mistCol = mix(vec3(0.94, 0.96, 0.92), vec3(0.10, 0.21, 0.19), uDark);
+        vec3 warmCol = mix(vec3(0.96, 0.82, 0.46), vec3(0.62, 0.92, 0.72), uDark);
 
-        float beamAlpha = komorebi * mix(0.24, 0.19, uDark);
-        float mistAlpha = mistDensity * mix(0.32, 0.28, uDark);
-        float warmAlpha = pointerWarmth * mix(0.18, 0.16, uDark);
-        float pulseAlpha = clickBloom * mix(0.34, 0.30, uDark);
+        float beamAlpha = komorebi * mix(0.28, 0.25, uDark);
+        float mistAlpha = mistDensity * mix(0.26, 0.30, uDark);
+        float warmAlpha = pointerWarmth * mix(0.20, 0.19, uDark);
+        float pulseAlpha = clickBloom * mix(0.36, 0.34, uDark);
 
         float totalAlpha = clamp((beamAlpha + mistAlpha + warmAlpha + pulseAlpha) * uReveal, 0.0, 0.58);
 
@@ -201,7 +195,6 @@ export function createMatchaKomorebiAtmosphere(
   ) => {
     uniforms.uTime.value = elapsed;
 
-    // Smooth morning light opening synced with initial hero load
     reveal += (1 - reveal) * (1 - Math.exp(-dt * 2.4));
     uniforms.uReveal.value = reveal;
 

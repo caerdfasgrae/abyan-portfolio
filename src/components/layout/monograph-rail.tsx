@@ -13,7 +13,7 @@ const HOME_SECTION_IDS = ["intro", "systems", "honors", "experience"] as const;
 export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const pathname = usePathname() || `/${locale}`;
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const [activeSection, setActiveSection] = useState<string>("intro");
 
   const isResumePage = pathname.endsWith("/resume");
@@ -21,7 +21,14 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
   const isHomePage = !isResumePage && !isWorkPage;
 
   useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
+    const syncTheme = () => setIsDark(document.documentElement.classList.contains("dark"));
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {

@@ -211,24 +211,14 @@ html[lang="ja"] body {
 
 /* Positive Hover Craft on Experience Timeline (zero sibling dimming — all text stays 100% crisp) */
 .experience-row-card {
-  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.experience-row-rail {
-  opacity: 0;
-  transform: scaleY(0.25);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
   .experience-row-card:hover {
-    background-color: color-mix(in srgb, var(--bg-rail) 55%, transparent);
-  }
-
-  .experience-row-card:hover .experience-row-rail {
-    opacity: 1;
-    transform: scaleY(1);
+    background-color: color-mix(in srgb, var(--bg-rail) 62%, transparent);
+    border-color: color-mix(in srgb, var(--accent-matcha) 42%, var(--border-hairline));
   }
 }
 

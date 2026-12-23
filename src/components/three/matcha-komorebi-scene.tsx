@@ -2,7 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { OrthographicCamera, Scene, WebGLRenderer } from "three";
+import {
+  DirectionalLight,
+  HemisphereLight,
+  OrthographicCamera,
+  PerspectiveCamera,
+  Scene,
+  WebGLRenderer,
+} from "three";
+import { createCalmBotanicalLeaves } from "./botanical-leaves";
 import { createMatchaKomorebiAtmosphere } from "./matcha-komorebi-shader";
 
 interface MatchaKomorebiSceneProps {
@@ -40,7 +48,7 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     let renderer: WebGLRenderer;
     try {
       renderer = new WebGLRenderer({
-        antialias: false,
+        antialias: true,
         alpha: true,
         powerPreference: "low-power",
       });
@@ -63,30 +71,59 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
 
     const init = getSize();
     const isDarkNow = () => document.documentElement.classList.contains("dark");
+    const darkInit = isDarkNow();
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(init.w, init.h, false);
     renderer.setClearColor(0x000000, 0);
+    renderer.autoClear = false;
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     renderer.domElement.style.display = "block";
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
-    const scene = new Scene();
-    // 100% static orthographic camera — zero perspective sway or zoom conflict
-    const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    // Layer 1: Static OrthographicCamera for volumetric Komorebi sunbeams & valley mist
+    const bgScene = new Scene();
+    const orthoCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const atmosphere = createMatchaKomorebiAtmosphere(bgScene, init.w, init.h, darkInit);
 
-    const atmosphere = createMatchaKomorebiAtmosphere(
-      scene,
-      init.w,
-      init.h,
-      isDarkNow(),
+    // Layer 2: 100% static PerspectiveCamera (zero camera sway) for 3D sculpted matcha tea leaves
+    const fgScene = new Scene();
+    const perspCamera = new PerspectiveCamera(38, init.w / init.h, 0.1, 30);
+    perspCamera.position.set(0, 0, 7.6);
+
+    const hemiLight = new HemisphereLight(
+      darkInit ? 0xbce8cf : 0xf4f8ec,
+      darkInit ? 0x10251c : 0x1d3f29,
+      darkInit ? 1.35 : 1.5,
     );
+    fgScene.add(hemiLight);
+
+    const rimLight = new DirectionalLight(darkInit ? 0xb9f0ce : 0xffe9b3, darkInit ? 1.85 : 2.1);
+    rimLight.position.set(5.5, 3.8, 5.2);
+    fgScene.add(rimLight);
+
+    const fillLight = new DirectionalLight(darkInit ? 0x89c4a6 : 0xdbf0e2, darkInit ? 0.95 : 1.05);
+    fillLight.position.set(-4.5, 2.5, 5.8);
+    fgScene.add(fillLight);
+
+    const leaves = createCalmBotanicalLeaves(fgScene, darkInit);
+
+    const applyLightingTheme = (isDark: boolean) => {
+      hemiLight.color.setHex(isDark ? 0xbce8cf : 0xf4f8ec);
+      hemiLight.groundColor.setHex(isDark ? 0x10251c : 0x1d3f29);
+      hemiLight.intensity = isDark ? 1.35 : 1.5;
+      rimLight.color.setHex(isDark ? 0xb9f0ce : 0xffe9b3);
+      rimLight.intensity = isDark ? 1.85 : 2.1;
+      fillLight.color.setHex(isDark ? 0x89c4a6 : 0xdbf0e2);
+      fillLight.intensity = isDark ? 0.95 : 1.05;
+    };
 
     let pointerUvX = 0.74;
     let pointerUvY = 0.56;
     let pointerActive = false;
+    let currentAspect = init.w / init.h;
     let isVisible = true;
     let contextLost = false;
     let rafId = 0;
@@ -128,8 +165,11 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
 
     const handleResize = () => {
       const next = getSize();
+      currentAspect = next.w / next.h;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(next.w, next.h, false);
+      perspCamera.aspect = currentAspect;
+      perspCamera.updateProjectionMatrix();
       atmosphere.resize(next.w, next.h);
     };
 
@@ -150,7 +190,10 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     };
 
     const themeObserver = new MutationObserver(() => {
-      atmosphere.setTheme(isDarkNow());
+      const dark = isDarkNow();
+      atmosphere.setTheme(dark);
+      leaves.setTheme(dark);
+      applyLightingTheme(dark);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -187,7 +230,19 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
       elapsed += dt;
 
       atmosphere.update(dt, elapsed, pointerUvX, pointerUvY, pointerActive);
-      renderer.render(scene, camera);
+      leaves.update(
+        dt,
+        elapsed,
+        pointerUvX * 2 - 1,
+        pointerUvY * 2 - 1,
+        pointerActive,
+        currentAspect,
+      );
+
+      renderer.clear();
+      renderer.render(bgScene, orthoCamera);
+      renderer.clearDepth();
+      renderer.render(fgScene, perspCamera);
     };
 
     rafId = requestAnimationFrame(animate);
@@ -202,6 +257,7 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
       window.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("visibilitychange", handleVisibility);
       atmosphere.dispose();
+      leaves.dispose();
       renderer.dispose();
     };
   }, []);
@@ -222,9 +278,9 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
         className="object-cover"
       />
       {/* Theme mood grading & left-column AAA typography readability veil */}
-      <div className="absolute inset-0 bg-canvas/20 dark:bg-canvas/58" />
-      <div className="absolute inset-0 bg-gradient-to-r from-canvas/88 via-canvas/48 to-transparent dark:from-canvas/90 dark:via-canvas/56 dark:to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-b from-canvas/40 via-transparent to-canvas/20" />
+      <div className="absolute inset-0 bg-canvas/18 dark:bg-canvas/52" />
+      <div className="absolute inset-0 bg-gradient-to-r from-canvas/88 via-canvas/46 to-transparent dark:from-canvas/88 dark:via-canvas/50 dark:to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-canvas/35 via-transparent to-canvas/25" />
       {!motionDisabled ? (
         <div ref={hostRef} className="absolute inset-0 z-10" />
       ) : null}

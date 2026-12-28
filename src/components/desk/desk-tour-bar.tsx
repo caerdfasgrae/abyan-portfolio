@@ -99,7 +99,7 @@ export function DeskTourBar(props: {
           {stop?.propId ? (
             <button
               type="button" onClick={onInspect}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.inspect}</span>
@@ -107,20 +107,20 @@ export function DeskTourBar(props: {
           ) : null}
           <button
             type="button" onClick={onPrev} aria-label={copy.prev}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button" onClick={onNext} aria-label={copy.next}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
           >
             <span>{copy.next}</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button" onClick={onSkip} aria-label={copy.skip}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

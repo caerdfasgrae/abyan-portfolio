@@ -416,4 +416,23 @@ test("v4.1 Matcha & Rain Monograph identity scrub, uniform locale switcher, Erro
   assert.ok(fs.existsSync(tourBarPath), "desk-tour-bar.tsx must exist for the 5-stop guided tour");
   const tourBar = fs.readFileSync(tourBarPath, "utf8");
   assert.ok(tourBar.includes("DESK_TOUR_STOPS"), "desk-tour-bar.tsx must export DESK_TOUR_STOPS");
+
+  const hudBars = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-hud-bars.tsx"), "utf8");
+  assert.ok(hudBars.includes('aria-hidden="true"') && hudBars.includes(">AZ<"), "AZ monogram badge must be aria-hidden");
+  assert.ok(hudBars.includes("min-w-[5ch]"), "WIB/JST clock slots must lock width with min-w-[5ch]");
+  assert.ok(hudBars.includes("group-focus-visible:opacity-100"), "Studio Utility Rail tooltips must appear on focus-visible");
+
+  const deskExp = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-experience.tsx"), "utf8");
+  assert.ok(deskExp.includes('pLofi: "Audio Corner"'), "en camera preset must be Audio Corner");
+  assert.ok(deskExp.includes('pLofi: "Sudut Audio"'), "id camera preset must be Sudut Audio");
+  assert.ok(deskExp.includes('pLofi: "オーディオ側"'), "ja camera preset must be オーディオ側");
+  assert.equal(deskExp.includes('pLofi: "Lo-Fi"'), false, "Ambiguous Lo-Fi camera preset label must not remain");
+
+  assert.ok(loaderFile.includes("StudioFallbackPanel"), "desk-scene-loader.tsx must render StudioFallbackPanel on error/stall");
+  assert.ok(loaderFile.includes("reachedReadyRef"), "desk-scene-loader.tsx must guard slow-load stall timeout");
+
+  const deskPage = fs.readFileSync(path.join(ROOT, "src", "app", "[locale]", "desk", "page.tsx"), "utf8");
+  assert.ok(deskPage.includes('"@type": "Person"'), "/desk page.tsx must include Person JSON-LD");
+  assert.ok(deskPage.includes("<noscript>"), "/desk page.tsx must include noscript contact/crawler links");
+  assert.ok(deskPage.includes("abyannz2003@gmail.com") && deskPage.includes("/llms.txt"), "/desk page.tsx must expose email and /llms.txt");
 });

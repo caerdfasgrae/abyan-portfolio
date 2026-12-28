@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping, BoxGeometry, Clock, Color, DirectionalLight, FogExp2,
@@ -334,6 +335,18 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
           <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">Static Studio Fallback</p>
           <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{copy.title}</h2>
           <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{copy.body}</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href={`/${props.locale}`}
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--desk-matcha)] px-5 text-xs font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+            >
+              {props.locale === "ja" ? "ライトモードへ切替" : props.locale === "id" ? "Pindah ke Mode Ringan" : "Switch to Lite Mode"}
+            </Link>
+            <a href="mailto:abyannz2003@gmail.com" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">abyannz2003@gmail.com</a>
+            <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">GitHub</a>
+            <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">LinkedIn</a>
+            <a href="/llms.txt" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">/llms.txt</a>
+          </div>
         </div>
       ) : null}
     </div>

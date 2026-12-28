@@ -146,7 +146,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
               </div>
               <button
                 ref={closeButtonRef} type="button" onClick={onClose} aria-label={copy.closeLabel}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)]"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -186,7 +186,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                 <section className="mt-5 flex flex-col gap-2">
                   <button
                     type="button" onClick={() => void handleCopyEmail()}
-                    className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]"
+                    className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
                   >
                     <span className="inline-flex items-center gap-2 font-mono"><Mail className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />{CONTACT_EMAIL}</span>
                     <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--desk-matcha)]">
@@ -197,7 +197,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                   {prop.id === "DESK_FIGURINE_ARISU" ? (
                     <Link
                       href={`/${locale}/resume`} onClick={onClose}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--desk-border)] px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--desk-border)] px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
                     >
                       <FileText className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />
                       <span>{copy.openResume}</span>
@@ -221,14 +221,19 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                 <section className="mt-5">
                   <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-muted)]">{copy.linksHeading}</h3>
                   <div className="mt-2.5 flex flex-wrap gap-2">
-                    {externalLinks.map((link) => (
-                      <a
-                        key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)]"
-                      >
-                        <span>{link.label}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    ))}
+                    {externalLinks.map((link) => {
+                      const isInternal = link.url.startsWith("/");
+                      return (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+                        >
+                          <span>{link.label}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </a>
+                      );
+                    })}
                   </div>
                 </section>
               ) : null}
@@ -239,18 +244,18 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                 {primaryHref ? (
                   <Link
                     href={primaryHref} onClick={onClose}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--desk-matcha)] px-5 text-sm font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-92"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--desk-matcha)] px-5 text-sm font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
                   >
                     <span>{primaryLabel}</span><ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 ) : null}
                 {hasFooterNav ? (
                   <nav aria-label={copy.tourLabel} className="flex items-center justify-between gap-2">
-                    <button type="button" onClick={onPrev} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]">
+                    <button type="button" onClick={onPrev} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
                       <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{copy.prev}</span>
                     </button>
                     {tourPosition ? <span className="font-mono font-tabular text-[11px] text-[var(--desk-muted)]">{tourPosition}</span> : null}
-                    <button type="button" onClick={onNext} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]">
+                    <button type="button" onClick={onNext} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
                       <span>{copy.next}</span><ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                   </nav>

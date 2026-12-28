@@ -211,6 +211,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     externalLinks: [
       { label: "GitHub", url: "https://github.com/caerdfasgrae" },
       { label: "LinkedIn", url: "https://linkedin.com/in/abyannandanaz" },
+      { label: "/llms.txt", url: "/llms.txt" },
     ],
   },
   DESK_PLAQUE_PEDAS: {
@@ -247,7 +248,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     focusTarget: [0.48, 0.03, 0.1],
     cameraPosition: [0.52, 0.28, 0.44],
     label: { en: "Notebook & CV", id: "Buku Catatan & CV", ja: "ノートと履歴書" },
-    shortLabel: { en: "Resume", id: "Resume", ja: "職務経歴" },
+    shortLabel: { en: "Career", id: "Karier", ja: "経歴ノート" },
     hint: { en: "Experience timeline & printable A4 resume", id: "Linimasa pengalaman & resume A4 siap cetak", ja: "経歴タイムラインと印刷用A4レジュメ" },
     badge: { en: "Resume A4", id: "Resume A4", ja: "A4 レジュメ" },
     title: { en: "Experience & Printable Resume", id: "Pengalaman & Resume Siap Cetak", ja: "経歴と印刷用レジュメ" },

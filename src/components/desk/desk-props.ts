@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n";
+import { DESK_PROP_PROOF, type DeskPropProof } from "./desk-props-proof";
 
 export type DeskPropId =
   | "DESK_MONITOR_ARISU" | "DESK_PHONE_CELENGAN" | "DESK_WATCH_AMAZFIT"
@@ -20,6 +21,7 @@ export interface DeskPropSpec {
   subtitle: Record<Locale, string>;
   description: Record<Locale, string>;
   bullets: Record<Locale, string[]>;
+  proof?: DeskPropProof;
   primaryHref?: (locale: Locale) => string;
   primaryCta?: Record<Locale, string>;
   externalLinks?: Array<{ label: string; url: string }>;
@@ -38,6 +40,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_MONITOR_ARISU",
     index: "01",
     kind: "drawer",
+    proof: DESK_PROP_PROOF.DESK_MONITOR_ARISU,
     focusTarget: [-0.08, 0.25, -0.14],
     cameraPosition: [-0.04, 0.31, 0.5],
     label: { en: "Arisu AI Monitor", id: "Monitor Arisu AI", ja: "Arisu AI モニター" },
@@ -67,6 +70,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_PHONE_CELENGAN",
     index: "02",
     kind: "drawer",
+    proof: DESK_PROP_PROOF.DESK_PHONE_CELENGAN,
     focusTarget: [0.3, 0.09, 0.02],
     cameraPosition: [0.42, 0.2, 0.44],
     label: { en: "CelenganKita Phone", id: "Ponsel CelenganKita", ja: "CelenganKita スマホ" },
@@ -92,6 +96,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_WATCH_AMAZFIT",
     index: "03",
     kind: "drawer",
+    proof: DESK_PROP_PROOF.DESK_WATCH_AMAZFIT,
     focusTarget: [0.18, 0.05, 0.12],
     cameraPosition: [0.24, 0.16, 0.38],
     label: { en: "Amazfit Bip Max Watch", id: "Jam Amazfit Bip Max", ja: "Amazfit Bip Max" },
@@ -184,25 +189,29 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
   DESK_FIGURINE_ARISU: {
     id: "DESK_FIGURINE_ARISU",
     index: "07",
-    kind: "greet",
+    kind: "drawer",
     focusTarget: [0.46, 0.07, -0.14],
     cameraPosition: [0.5, 0.17, 0.27],
     label: { en: "Arisu Figurine", id: "Figur Arisu", ja: "Arisu フィギュア" },
-    shortLabel: { en: "Say Hi", id: "Sapa", ja: "あいさつ" },
-    hint: { en: "Tap for a friendly desk mascot nod", id: "Ketuk untuk sapaan maskot meja", ja: "クリックでマスコットが会釈" },
-    badge: { en: "Mascot", id: "Maskot", ja: "マスコット" },
-    title: { en: "Hi, welcome to the study!", id: "Halo, selamat datang di meja kerja!", ja: "ようこそ、この書斎へ！" },
-    subtitle: { en: "Original geometric-chibi Arisu desk companion", id: "Pendamping meja chibi geometris Arisu orisinal", ja: "オリジナルの幾何学ちびキャラArisuマスコット" },
+    shortLabel: { en: "Say Hi", id: "Sapa", ja: "連絡先" },
+    hint: { en: "Say hi, copy email, or connect", id: "Sapa, salin email, atau terhubung", ja: "あいさつ・メールコピー・SNS" },
+    badge: { en: "Contact · Say Hi", id: "Kontak · Sapa", ja: "連絡先・ごあいさつ" },
+    title: { en: "Say Hi & Collaborate", id: "Sapa & Berkolaborasi", ja: "お問い合わせ・ごあいさつ" },
+    subtitle: { en: "Abyan Nandana Zachary · Jakarta & Saitama", id: "Abyan Nandana Zachary · Jakarta & Saitama", ja: "Abyan Nandana Zachary · ジャカルタ & 埼玉" },
     description: {
-      en: "A tiny original mascot watching over late-night coding sessions, matcha breaks, and quiet weekend deploys.",
-      id: "Maskot mungil orisinal yang menemani sesi ngoding larut malam, istirahat matcha, dan deploy akhir pekan yang tenang.",
-      ja: "深夜のコーディングや抹茶の休憩、静かな週末のデプロイを見守る小さなオリジナルマスコット。",
+      en: "Always glad to talk about full-stack engineering, applied AI workflows, or roles bridging Indonesia and Japan. Feel free to reach out directly.",
+      id: "Selalu senang berdiskusi seputar full-stack engineering, alur kerja AI terapan, atau peluang kolaborasi Indonesia–Jepang. Silakan hubungi langsung.",
+      ja: "フルスタック開発や応用AIワークフロー、日尼を結ぶ開発のご相談をお待ちしています。どうぞお気軽にご連絡ください。",
     },
     bullets: {
-      en: ["Original geometric design with zero third-party IP"],
-      id: ["Desain geometris orisinal tanpa IP pihak ketiga"],
-      ja: ["第三者IPを使わないオリジナル造形"],
+      en: ["Original geometric desk mascot (zero third-party IP)"],
+      id: ["Maskot meja geometris orisinal (tanpa IP pihak ketiga)"],
+      ja: ["第三者IPを使わないオリジナル造形マスコット"],
     },
+    externalLinks: [
+      { label: "GitHub", url: "https://github.com/caerdfasgrae" },
+      { label: "LinkedIn", url: "https://linkedin.com/in/abyannandanaz" },
+    ],
   },
   DESK_PLAQUE_PEDAS: {
     id: "DESK_PLAQUE_PEDAS",

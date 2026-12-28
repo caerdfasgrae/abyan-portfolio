@@ -4,10 +4,10 @@ import { Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import type { Dictionary, Locale } from "@/i18n";
 
-const LOCALE_LABELS: Array<{ code: Locale; desktop: string; mobile: string; aria: string }> = [
-  { code: "en", desktop: "EN", mobile: "EN", aria: "English" },
-  { code: "ja", desktop: "日本語", mobile: "JA", aria: "Japanese" },
-  { code: "id", desktop: "ID", mobile: "ID", aria: "Bahasa Indonesia" },
+const LOCALE_LABELS: Array<{ code: Locale; label: string; aria: string }> = [
+  { code: "en", label: "EN", aria: "English" },
+  { code: "ja", label: "日本語", aria: "日本語" },
+  { code: "id", label: "ID", aria: "Bahasa Indonesia" },
 ];
 
 const SWITCHER_ARIA: Record<Locale, string> = {
@@ -58,15 +58,15 @@ export function RailLocaleThemeControls({
               href={buildLocaleHref(pathname, item.code)}
               aria-label={item.aria}
               aria-current={active ? "page" : undefined}
-              className={`craft-interactive inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] font-mono text-xs font-medium ${
-                isMobile ? "min-w-[34px] px-1.5" : "min-w-[38px] px-2.5"
+              className={`craft-interactive inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] font-mono font-medium ${
+                isMobile ? "min-w-[30px] px-1.5 text-[11px]" : "min-w-[38px] px-2.5 text-xs"
               } ${
                 active
                   ? "bg-matcha text-on-matcha"
                   : "text-muted hover:bg-rail hover:text-ink"
               }`}
             >
-              {isMobile ? item.mobile : item.desktop}
+              {item.label}
             </Link>
           );
         })}

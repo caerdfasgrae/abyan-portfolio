@@ -15,11 +15,13 @@ import { loadOptionalDeskGlbBundles } from "./desk-glb-loader";
 
 export type DeskCameraPreset = "overview" | "workspace" | "lofi" | "window";
 export interface DeskSceneCanvasProps {
-  locale: Locale; isDark: boolean; lampOn: boolean; audioPlaying: boolean;
+  locale: Locale; isDark: boolean; lampOn: boolean; rainEnabled: boolean; audioPlaying: boolean;
   selectedPropId: DeskPropId | null; cameraPreset: DeskCameraPreset;
+  focusOffsetMode?: "drawer" | "center";
   resetToken: number; figurineNodToken: number;
   onSelectProp: (id: DeskPropId) => void; onHoverProp: (id: DeskPropId | null) => void;
   onModeFallback?: (fallback: boolean) => void;
+  onFirstInteraction?: () => void; onLoadProgress?: (pct: number) => void;
 }
 
 const PRESETS: Record<DeskCameraPreset, { az: number; pol: number; rad: number; tgt: [number, number, number] }> = {
@@ -30,31 +32,35 @@ const PRESETS: Record<DeskCameraPreset, { az: number; pol: number; rad: number; 
 };
 const MIN_AZ = MathUtils.degToRad(-32), MAX_AZ = MathUtils.degToRad(32), MIN_POL = MathUtils.degToRad(58), MAX_POL = MathUtils.degToRad(82);
 const THEME_LIGHT = {
-  dark: { bg: new Color("#0b1514"), sky: new Color("#4c6b7a"), gnd: new Color("#182420"), key: new Color("#88b8d6"), fog: 0.055, hemi: 0.55, keyI: 0.95, lampOn: 4.2, mon: 0.62, lantern: 1.15, expOn: 1.12, expOff: 1.04, env: 0.52 },
-  light: { bg: new Color("#e6ebe5"), sky: new Color("#f7faf6"), gnd: new Color("#9eab9d"), key: new Color("#ffe6bc"), fog: 0.032, hemi: 1.12, keyI: 2.15, lampOn: 1.45, mon: 0.12, lantern: 0.08, expOn: 1.04, expOff: 1.04, env: 0.85 },
+  dark: { bg: new Color("#121518"), sky: new Color("#7A99C2"), gnd: new Color("#26221e"), key: new Color("#7A99C2"), rim: new Color("#8ea4bc"), fog: 0.052, hemi: 0.56, keyI: 0.92, rimI: 0.42, lampOn: 4.35, mon: 0.46, lantern: 0.95, exp: 1.05, env: 0.48 },
+  light: { bg: new Color("#E9E7E1"), sky: new Color("#EEF3F8"), gnd: new Color("#E6DDD0"), key: new Color("#EEF3F8"), rim: new Color("#d8e0e6"), fog: 0.028, hemi: 1.08, keyI: 1.75, rimI: 0.34, lampOn: 1.2, mon: 0.08, lantern: 0.06, exp: 0.98, env: 0.78 },
 };
 const FALLBACK_COPY: Record<Locale, { title: string; body: string }> = {
-  en: { title: "Calm Static Studio View", body: "Motion or WebGL2 is unavailable here. Use the Quick Prop Explorer below to inspect every project and artifact." },
-  id: { title: "Tampilan Studio Statis", body: "Animasi atau WebGL2 tidak tersedia di perangkat ini. Gunakan Penjelajah Objek di bawah untuk melihat setiap proyek." },
-  ja: { title: "静止スタジオビュー", body: "この環境ではモーションまたはWebGL2が無効です。下のクイックエクスプローラーから各アイテムを確認できます。" },
+  en: { title: "Calm Static Studio View", body: "Motion or WebGL2 is unavailable here. Use the controls below to inspect every project and artifact." },
+  id: { title: "Tampilan Studio Statis", body: "Animasi atau WebGL2 tidak tersedia di perangkat ini. Gunakan kontrol di bawah untuk melihat setiap proyek." },
+  ja: { title: "静止スタジオビュー", body: "この環境ではモーションまたはWebGL2が無効です。下の操作バーから各作品をご確認いただけます。" },
 };
 const ENV_PANELS = [
-  [0.18, 2.2, 2.2, -2.5, 1.35, -0.9, "#ffb96a", 2.4], // warm brass bounce
-  [3.8, 2.2, 0.18, 0.4, 1.9, -3.4, "#9cc8dc", 1.8],   // cool sky window
-  [6.0, 0.18, 6.0, 0, -2.4, 0, "#2d4a3f", 0.9],       // soft pine floor
-  [5.0, 0.18, 4.0, 0, 3.2, 0.8, "#dfd7c8", 0.85],     // subtle ceiling fill
+  [0.18, 2.2, 2.2, -2.5, 1.35, -0.9, "#ffb86b", 2.1],
+  [3.8, 2.2, 0.18, 0.4, 1.9, -3.4, "#8fa9c4", 1.65],
+  [6.0, 0.18, 6.0, 0, -2.4, 0, "#2b241f", 0.85],
+  [5.0, 0.18, 4.0, 0, 3.2, 0.8, "#e6e1d7", 0.8],
 ] as const;
+const NO_LIFT_IDS = new Set<DeskPropId>(["DESK_WINDOW_VALLEY", "DESK_LAMP_WARM", "DESK_FIGURINE_ARISU"]);
 
 function findPropId(obj: Object3D | null): DeskPropId | null {
   for (let cur = obj; cur; cur = cur.parent) { const id = cur.userData?.propId; if (typeof id === "string" && id in DESK_PROPS) return id as DeskPropId; }
   return null;
+}
+function findPropRoot(roots: Object3D[], id: DeskPropId | null): Object3D | null {
+  return id ? (roots.find((r) => r.userData?.propId === id) ?? null) : null;
 }
 function writeOrbitPos(az: number, pol: number, rad: number, tgt: Vector3, out: Vector3) {
   const s = Math.sin(pol); out.set(tgt.x + rad * s * Math.sin(az), tgt.y + rad * Math.cos(pol), tgt.z + rad * s * Math.cos(az));
 }
 function bakeStudioEnvironment(renderer: WebGLRenderer) {
   const pmrem = new PMREMGenerator(renderer), envScene = new Scene();
-  envScene.background = new Color("#121f1c");
+  envScene.background = new Color("#121518");
   const geos: BoxGeometry[] = [], mats: MeshBasicMaterial[] = [];
   for (const [w, h, d, x, y, z, hex, gain] of ENV_PANELS) {
     const g = new BoxGeometry(w, h, d), m = new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(gain) }), mesh = new Mesh(g, m);
@@ -64,19 +70,21 @@ function bakeStudioEnvironment(renderer: WebGLRenderer) {
   return { texture: envRT.texture, dispose: () => { envRT.dispose(); pmrem.dispose(); geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); } };
 }
 function createCinemaRig(scene: Scene, res: number) {
-  const lamp = new SpotLight("#FFB96A", 4.2, 2.8, Math.PI * 0.36, 0.72, 1.6);
+  const lamp = new SpotLight("#FFB86B", 4.35, 2.8, Math.PI * 0.36, 0.72, 1.6);
   lamp.position.set(-0.46, 0.29, -0.22); lamp.target.position.set(-0.2, 0, 0.02);
-  lamp.castShadow = true; lamp.shadow.mapSize.set(res, res); lamp.shadow.bias = -0.0005; lamp.shadow.normalBias = 0.015;
+  lamp.castShadow = true; lamp.shadow.mapSize.set(res, res); lamp.shadow.bias = -0.0005; lamp.shadow.normalBias = 0.016;
   Object.assign(lamp.shadow.camera, { near: 0.08, far: 2.8 });
-  const key = new DirectionalLight("#88b8d6", 0.95);
+  const key = new DirectionalLight("#7A99C2", 0.92);
   key.position.set(0.55, 1.3, -1.75); key.target.position.set(0, 0.06, 0);
-  key.castShadow = true; key.shadow.mapSize.set(res, res); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.015;
+  key.castShadow = true; key.shadow.mapSize.set(res, res); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.016;
   Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.1, bottom: -1.1, near: 0.2, far: 5.5 });
-  const monitor = new PointLight("#7ed6a5", 0.62, 1.1, 2); monitor.position.set(-0.08, 0.24, 0.06);
-  const lantern = new PointLight("#ffad66", 1.15, 2.4, 1.8); lantern.position.set(0.76, 0.78, -0.18);
-  const hemi = new HemisphereLight("#4c6b7a", "#182420", 0.55);
-  scene.add(hemi, key, key.target, lamp, lamp.target, monitor, lantern);
-  return { lamp, key, monitor, lantern, hemi };
+  const rim = new DirectionalLight("#8ea4bc", 0.42);
+  rim.position.set(-1.6, 1.35, 1.4); rim.target.position.set(0, 0.12, -0.08);
+  const monitor = new PointLight("#7fa67e", 0.46, 1.0, 2); monitor.position.set(-0.08, 0.24, 0.06);
+  const lantern = new PointLight("#ffb86b", 0.95, 2.3, 1.8); lantern.position.set(0.76, 0.78, -0.18);
+  const hemi = new HemisphereLight("#7A99C2", "#26221e", 0.56);
+  scene.add(hemi, key, key.target, rim, rim.target, lamp, lamp.target, monitor, lantern);
+  return { lamp, key, rim, monitor, lantern, hemi };
 }
 
 export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
@@ -88,28 +96,37 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
   useEffect(() => {
     const container = containerRef.current; if (!container) return;
-    const triggerFallback = () => { setFallbackActive(true); propsRef.current.onModeFallback?.(true); };
+    const triggerFallback = () => { setFallbackActive(true); propsRef.current.onModeFallback?.(true); propsRef.current.onLoadProgress?.(100); };
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let glOk = false;
     try { glOk = Boolean(document.createElement("canvas").getContext("webgl2", { powerPreference: "low-power" })); } catch { glOk = false; }
     if (reduced || !glOk) { triggerFallback(); return; }
     setFallbackActive(false); propsRef.current.onModeFallback?.(false);
+    propsRef.current.onLoadProgress?.(20);
 
     const constrained = window.innerWidth < 768 || (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4);
     let renderer: WebGLRenderer;
     try { renderer = new WebGLRenderer({ antialias: !constrained, alpha: false, powerPreference: "low-power" }); } catch { triggerFallback(); return; }
-    renderer.setPixelRatio(constrained ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, constrained ? 1.25 : 1.5));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping;
     const canvas = renderer.domElement;
     canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
-    canvas.setAttribute("aria-label", "Interactive 3D developer desk scene");
+    canvas.setAttribute(
+      "aria-label",
+      propsRef.current.locale === "ja"
+        ? "インタラクティブ3Dデスクシーン"
+        : propsRef.current.locale === "id"
+          ? "Meja kerja 3D interaktif"
+          : "Interactive 3D developer desk scene",
+    );
     container.appendChild(canvas);
+    propsRef.current.onLoadProgress?.(45);
 
     const scene = new Scene(), studioEnv = bakeStudioEnvironment(renderer);
     scene.environment = studioEnv.texture;
     const bgColor = (propsRef.current.isDark ? THEME_LIGHT.dark.bg : THEME_LIGHT.light.bg).clone();
-    const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? 0.055 : 0.032);
+    const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? THEME_LIGHT.dark.fog : THEME_LIGHT.light.fog);
     scene.fog = fog; scene.background = bgColor;
     const camera = new PerspectiveCamera(37, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.08, 25);
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
@@ -118,36 +135,59 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const screens = createDeskScreenTextures(propsRef.current.isDark);
     const handles = createProceduralDeskScene(screens, propsRef.current.isDark);
     scene.add(handles.root);
+    propsRef.current.onLoadProgress?.(70);
     const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens);
     const figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
+    const baseTransforms = new Map<DeskPropId, { y: number; sx: number; sy: number; sz: number }>();
+    for (const r of handles.interactiveRoots) {
+      const id = findPropId(r);
+      if (id && !NO_LIFT_IDS.has(id)) baseTransforms.set(id, { y: r.position.y, sx: r.scale.x, sy: r.scale.y, sz: r.scale.z });
+    }
 
-    const lerpLights = (dark: boolean, lampOn: boolean, a: number) => {
+    const lerpLights = (dark: boolean, lampOn: boolean, a: number, aLamp: number) => {
       const t = dark ? THEME_LIGHT.dark : THEME_LIGHT.light;
       bgColor.lerp(t.bg, a); fog.color.copy(bgColor); fog.density = MathUtils.lerp(fog.density, t.fog, a);
       rig.hemi.color.lerp(t.sky, a); rig.hemi.groundColor.lerp(t.gnd, a); rig.hemi.intensity = MathUtils.lerp(rig.hemi.intensity, t.hemi, a);
       rig.key.color.lerp(t.key, a); rig.key.intensity = MathUtils.lerp(rig.key.intensity, t.keyI, a);
-      rig.lamp.intensity = MathUtils.lerp(rig.lamp.intensity, lampOn ? t.lampOn : 0, a);
+      rig.rim.color.lerp(t.rim, a); rig.rim.intensity = MathUtils.lerp(rig.rim.intensity, t.rimI, a);
+      rig.lamp.intensity = MathUtils.lerp(rig.lamp.intensity, lampOn ? t.lampOn : 0, aLamp);
       rig.monitor.intensity = MathUtils.lerp(rig.monitor.intensity, t.mon, a); rig.lantern.intensity = MathUtils.lerp(rig.lantern.intensity, t.lantern, a);
-      renderer.toneMappingExposure = MathUtils.lerp(renderer.toneMappingExposure, lampOn ? t.expOn : t.expOff, a);
+      renderer.toneMappingExposure = MathUtils.lerp(renderer.toneMappingExposure, t.exp, a);
       scene.environmentIntensity = MathUtils.lerp(scene.environmentIntensity, t.env, a);
     };
-    handles.setTheme(propsRef.current.isDark, propsRef.current.lampOn);
-    lerpLights(propsRef.current.isDark, propsRef.current.lampOn, 1);
+    handles.setTheme(propsRef.current.isDark, propsRef.current.lampOn, propsRef.current.rainEnabled);
+    lerpLights(propsRef.current.isDark, propsRef.current.lampOn, 1, 1);
 
     const initP = PRESETS[propsRef.current.cameraPreset];
     let az = initP.az, pol = initP.pol, rad = initP.rad, mode: "orbit" | "focus" = "orbit";
     const presetTarget = new Vector3(initP.tgt[0], initP.tgt[1], initP.tgt[2]);
     const goalTarget = presetTarget.clone(), goalCam = new Vector3(), curTarget = presetTarget.clone(), curCam = new Vector3();
-    writeOrbitPos(az, pol, rad + 0.34, presetTarget, curCam); // opening dolly-in 2.12 -> 1.78
+    const fwd = new Vector3(), right = new Vector3(), worldUp = new Vector3(0, 1, 0);
+    writeOrbitPos(az, pol, rad + 0.34, presetTarget, curCam);
     camera.position.copy(curCam); camera.lookAt(curTarget);
+    propsRef.current.onLoadProgress?.(90);
 
-    let lastDark = propsRef.current.isDark, lastLamp = propsRef.current.lampOn, lastPreset = propsRef.current.cameraPreset;
-    let lastSelected: DeskPropId | null = null, lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken, nodTimer = 0;
+    let lastDark = propsRef.current.isDark, lastLamp = propsRef.current.lampOn, lastRain = propsRef.current.rainEnabled;
+    let lastPreset = propsRef.current.cameraPreset, lastSelected: DeskPropId | null = null, lastOffsetMode = propsRef.current.focusOffsetMode ?? "drawer";
+    let lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken, nodTimer = 0, interacted = false;
     const raycaster = new Raycaster(), ndc = new Vector2(-10, -10), projVec = new Vector3();
     let dragging = false, ptrId: number | null = null, prevX = 0, prevY = 0, travel = 0, hovered: DeskPropId | null = null;
     let pointerIsMouse = false, ptrNormX = 0, ptrNormY = 0, parAz = 0, parPol = 0;
-    let ringOp = 0, tipOp = 0, tipX = -999, tipY = -999, lastTipText = "";
+    let ringOp = 0, tipOp = 0, tipX = -999, tipY = -999, lastTipText = "", firstFrameDone = false;
 
+    const markInteracted = () => { if (!interacted) { interacted = true; propsRef.current.onFirstInteraction?.(); } };
+    const applyFocusGoal = (id: DeskPropId, offsetMode: "drawer" | "center") => {
+      const s = DESK_PROPS[id]; mode = "focus";
+      goalTarget.set(s.focusTarget[0], s.focusTarget[1], s.focusTarget[2]);
+      goalCam.set(s.cameraPosition[0], s.cameraPosition[1], s.cameraPosition[2]);
+      if (offsetMode === "drawer") {
+        fwd.subVectors(goalTarget, goalCam); const d = Math.max(0.35, fwd.length()); fwd.normalize();
+        if (window.innerWidth >= 768) {
+          right.crossVectors(fwd, worldUp).normalize();
+          goalTarget.addScaledVector(right, d * 0.22); goalCam.addScaledVector(right, d * 0.08);
+        } else { goalTarget.y -= d * 0.14; }
+      }
+    };
     const updateNdc = (cx: number, cy: number) => {
       const r = canvas.getBoundingClientRect(); if (r.width && r.height) ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     };
@@ -163,7 +203,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       if (pointerIsMouse) { ptrNormX = MathUtils.clamp(ndc.x, -1, 1); ptrNormY = MathUtils.clamp(ndc.y, -1, 1); }
       if (dragging && e.pointerId === ptrId) {
         const dx = e.clientX - prevX, dy = e.clientY - prevY; prevX = e.clientX; prevY = e.clientY; travel += Math.hypot(dx, dy);
-        if (travel >= 6) { mode = "orbit"; goalTarget.copy(presetTarget); }
+        if (travel >= 6) { mode = "orbit"; goalTarget.copy(presetTarget); markInteracted(); }
         az = MathUtils.clamp(az - dx * 0.0046, MIN_AZ, MAX_AZ); pol = MathUtils.clamp(pol - dy * 0.0038, MIN_POL, MAX_POL); return;
       }
       if (pointerIsMouse) setHover(pick());
@@ -172,16 +212,17 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const clicked = dragging && e.pointerId === ptrId && travel < 6;
       if (ptrId !== null) { try { canvas.releasePointerCapture?.(ptrId); } catch { /* noop */ } }
       dragging = false; ptrId = null;
-      if (clicked) { updateNdc(e.clientX, e.clientY); const p = pick(); if (p) propsRef.current.onSelectProp(p); }
+      if (clicked) { updateNdc(e.clientX, e.clientY); const p = pick(); if (p) { markInteracted(); propsRef.current.onSelectProp(p); } }
       setHover(pointerIsMouse ? pick() : null);
     };
     canvas.addEventListener("pointerup", onUp, sig); canvas.addEventListener("pointercancel", onUp, sig);
     canvas.addEventListener("pointerleave", () => { ptrNormX = 0; ptrNormY = 0; if (!dragging) setHover(null); }, sig);
-    canvas.addEventListener("wheel", (e) => { e.preventDefault(); mode = "orbit"; goalTarget.copy(presetTarget); rad = MathUtils.clamp(rad + e.deltaY * 0.0014, 0.85, 2.35); }, { passive: false, signal: ac.signal });
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); mode = "orbit"; goalTarget.copy(presetTarget); markInteracted(); rad = MathUtils.clamp(rad + e.deltaY * 0.0014, 0.85, 2.35); }, { passive: false, signal: ac.signal });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); triggerFallback(); }, sig);
     const resizeObs = new ResizeObserver(() => {
       const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+      if (lastSelected) applyFocusGoal(lastSelected, lastOffsetMode);
     });
     resizeObs.observe(container);
 
@@ -191,26 +232,37 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       if (!inView || !visible) { rafId = null; return; }
       const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
       const latest = propsRef.current;
-      if (latest.isDark !== lastDark || latest.lampOn !== lastLamp) { lastDark = latest.isDark; lastLamp = latest.lampOn; handles.setTheme(lastDark, lastLamp); }
+      const curOffset = latest.focusOffsetMode ?? "drawer";
+      if (latest.isDark !== lastDark || latest.lampOn !== lastLamp || latest.rainEnabled !== lastRain) {
+        lastDark = latest.isDark; lastLamp = latest.lampOn; lastRain = latest.rainEnabled;
+        handles.setTheme(lastDark, lastLamp, lastRain);
+      }
       if (latest.resetToken !== lastReset || latest.cameraPreset !== lastPreset) {
         lastReset = latest.resetToken; lastPreset = latest.cameraPreset;
         const p = PRESETS[lastPreset]; az = p.az; pol = p.pol; rad = p.rad; presetTarget.set(p.tgt[0], p.tgt[1], p.tgt[2]); mode = "orbit"; goalTarget.copy(presetTarget);
       }
-      if (latest.selectedPropId !== lastSelected) {
-        lastSelected = latest.selectedPropId;
-        if (lastSelected) {
-          const s = DESK_PROPS[lastSelected]; mode = "focus";
-          goalTarget.set(s.focusTarget[0], s.focusTarget[1], s.focusTarget[2]); goalCam.set(s.cameraPosition[0], s.cameraPosition[1], s.cameraPosition[2]);
-        } else { mode = "orbit"; goalTarget.copy(presetTarget); }
+      if (latest.selectedPropId !== lastSelected || curOffset !== lastOffsetMode) {
+        lastSelected = latest.selectedPropId; lastOffsetMode = curOffset;
+        if (lastSelected) applyFocusGoal(lastSelected, curOffset);
+        else { mode = "orbit"; goalTarget.copy(presetTarget); }
       }
       if (latest.figurineNodToken !== lastNod) { lastNod = latest.figurineNodToken; nodTimer = 0.9; }
 
-      lerpLights(lastDark, lastLamp, 1 - Math.exp(-5.4 * dt));
+      lerpLights(lastDark, lastLamp, 1 - Math.exp(-4.2 * dt), 1 - Math.exp(-15 * dt));
       const idlePar = mode === "orbit" && !dragging && pointerIsMouse, pd = 1 - Math.exp(-4.5 * dt);
-      parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.024 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.015 : 0, pd);
+      parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.022 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.014 : 0, pd);
       if (mode === "orbit") writeOrbitPos(az + parAz, MathUtils.clamp(pol + parPol, MIN_POL - 0.02, MAX_POL + 0.02), rad, goalTarget, goalCam);
-      const damp = 1 - Math.exp(-5.2 * dt);
+      const damp = 1 - Math.exp(-5.0 * dt);
       curTarget.lerp(goalTarget, damp); curCam.lerp(goalCam, damp); camera.position.copy(curCam); camera.lookAt(curTarget);
+
+      const liftDamp = 1 - Math.exp(-12 * dt);
+      for (const [id, base] of baseTransforms) {
+        const obj = findPropRoot(handles.interactiveRoots, id); if (!obj) continue;
+        const active = hovered === id && !dragging;
+        obj.position.y = MathUtils.lerp(obj.position.y, base.y + (active ? 0.004 : 0), liftDamp);
+        const s = active ? 1.025 : 1;
+        obj.scale.set(MathUtils.lerp(obj.scale.x, base.sx * s, liftDamp), MathUtils.lerp(obj.scale.y, base.sy * s, liftDamp), MathUtils.lerp(obj.scale.z, base.sz * s, liftDamp));
+      }
 
       if (handles.hoverRing) {
         const ringId = hovered ?? latest.selectedPropId, showRing = ringId !== null && ringId !== "DESK_WINDOW_VALLEY";
@@ -218,9 +270,9 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
           const ft = DESK_PROPS[ringId].focusTarget, rd = ringOp < 0.02 ? 1 : 1 - Math.exp(-12 * dt);
           handles.hoverRing.position.set(MathUtils.lerp(handles.hoverRing.position.x, ft[0], rd), 0.004, MathUtils.lerp(handles.hoverRing.position.z, ft[2], rd));
         }
-        ringOp = MathUtils.lerp(ringOp, showRing ? 0.82 : 0, 1 - Math.exp(-10 * dt));
+        ringOp = MathUtils.lerp(ringOp, showRing ? 0.72 : 0, 1 - Math.exp(-10 * dt));
         handles.hoverRing.visible = ringOp > 0.01;
-        if (handles.hoverRing.visible) { handles.hoverRing.rotation.z += dt * 0.65; if (!Array.isArray(handles.hoverRing.material)) handles.hoverRing.material.opacity = ringOp; }
+        if (handles.hoverRing.visible) { handles.hoverRing.rotation.z += dt * 0.55; if (!Array.isArray(handles.hoverRing.material)) handles.hoverRing.material.opacity = ringOp; }
       }
       if (latest.audioPlaying && handles.vinylDisc) handles.vinylDisc.rotation.y += dt * 1.65;
       if (handles.figurineGroup) {
@@ -232,21 +284,22 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         } else { handles.figurineGroup.rotation.x = MathUtils.lerp(handles.figurineGroup.rotation.x, 0, Math.min(1, dt * 8)); handles.figurineGroup.position.y = figBaseY + Math.max(0, b) * 0.0025; }
       }
 
-      handles.update(dt, elapsed, latest.isDark, latest.lampOn, latest.audioPlaying);
+      handles.update(dt, elapsed, latest.isDark, latest.lampOn, latest.audioPlaying, latest.rainEnabled);
       screens.update(elapsed, latest.isDark);
       renderer.render(scene, camera);
+      if (!firstFrameDone) { firstFrameDone = true; propsRef.current.onLoadProgress?.(100); }
 
       const tipEl = tooltipRef.current, tipTextEl = tooltipTextRef.current;
       if (tipEl && tipTextEl) {
         let showTip = false;
         if (hovered && pointerIsMouse && !dragging) {
-          const spec = DESK_PROPS[hovered], ft = spec.focusTarget; projVec.set(ft[0], ft[1] + 0.11, ft[2]).project(camera);
+          const ft = DESK_PROPS[hovered].focusTarget; projVec.set(ft[0], ft[1] + 0.11, ft[2]).project(camera);
           if (projVec.z >= -1 && projVec.z <= 1) {
             showTip = true;
             const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight), td = tipOp < 0.02 ? 1 : 1 - Math.exp(-16 * dt);
             tipX = MathUtils.lerp(tipX, MathUtils.clamp((projVec.x * 0.5 + 0.5) * w, 88, Math.max(88, w - 88)), td);
             tipY = MathUtils.lerp(tipY, MathUtils.clamp((-projVec.y * 0.5 + 0.5) * h, 68, Math.max(68, h - 96)), td);
-            const txt = `${spec.index} · ${spec.label[latest.locale]}`; if (txt !== lastTipText) { lastTipText = txt; tipTextEl.textContent = txt; }
+            const txt = DESK_PROPS[hovered].label[latest.locale]; if (txt !== lastTipText) { lastTipText = txt; tipTextEl.textContent = txt; }
           }
         }
         tipOp = MathUtils.lerp(tipOp, showTip ? 1 : 0, 1 - Math.exp(-14 * dt));
@@ -273,14 +326,14 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
   const copy = FALLBACK_COPY[props.locale];
   return (
     <div ref={containerRef} className="relative h-full w-full select-none overflow-hidden">
-      <div ref={tooltipRef} aria-hidden="true" style={{ opacity: 0, transform: "translate3d(-999px, -999px, 0)" }} className="pointer-events-none absolute top-0 left-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-matcha/45 bg-rail/95 px-2.5 py-1 font-mono text-[11px] font-medium text-ink shadow-md will-change-transform">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-matcha" /><span ref={tooltipTextRef} />
+      <div ref={tooltipRef} aria-hidden="true" style={{ opacity: 0, transform: "translate3d(-999px, -999px, 0)" }} className="pointer-events-none absolute top-0 left-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--desk-ink)] backdrop-blur-md will-change-transform">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--desk-matcha)]" /><span ref={tooltipTextRef} />
       </div>
       {fallbackActive ? (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-canvas px-6 py-12 text-center" role="status">
-          <p className="editorial-kicker mb-3">Phase 2 · Fallback</p>
-          <h2 className="font-display text-2xl font-medium text-ink">{copy.title}</h2>
-          <p className="mt-2 max-w-md text-sm text-muted">{copy.body}</p>
+        <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--desk-bg)] px-6 py-12 text-center" role="status">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">Static Studio Fallback</p>
+          <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{copy.title}</h2>
+          <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{copy.body}</p>
         </div>
       ) : null}
     </div>

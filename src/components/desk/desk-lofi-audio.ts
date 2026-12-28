@@ -27,7 +27,7 @@ const CHORD_LOOP: readonly ChordVoicing[] = [
   [164.81, [196.0, 246.94, 293.66, 369.99]], [110.0, [196.0, 246.94, 261.63, 329.63]],
   [174.61, [220.0, 261.63, 329.63, 392.0]], [98.0, [220.0, 246.94, 293.66, 329.63]],
 ];
-// Kyoto glass furin wind-chime pentatonic tones: E6 / G6 / B6 / D7
+// Japanese glass furin wind-chime pentatonic tones: E6 / G6 / B6 / D7
 const FURIN_NOTES: readonly number[] = [1318.51, 1567.98, 1975.53, 2349.32];
 const CFG = {
   chordMs: 3200, chimeMinMs: 7000, chimeSpanMs: 5000, fadeSec: 0.35, xfadeSec: 0.8,

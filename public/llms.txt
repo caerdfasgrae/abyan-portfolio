@@ -1,6 +1,6 @@
 # Abyan Nandana Zachary — Software Engineer
 
-> Trilingual (EN / JA / ID) personal engineering monograph hosted at https://abyan-portofolio.cloud.run
+> Trilingual (EN / 日本語 / ID) personal engineering monograph hosted at https://abyan-portofolio.cloud.run
 
 ## Profile
 - Name: Abyan Nandana Zachary

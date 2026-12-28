@@ -1,10 +1,10 @@
 import {
   AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group,
-  Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry,
+  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry,
   RingGeometry, SphereGeometry, Sprite, SpriteMaterial,
 } from "three";
 import { buildDeskProps, createResourceTracker } from "./desk-procedural-props";
-import { buildKyotoRoomDecor } from "./desk-room-decor";
+import { buildStudioRoomDecor } from "./desk-room-decor";
 import type { DeskScreenTextures } from "./desk-screen-textures";
 import { createDeskProceduralTextures } from "./desk-textures";
 
@@ -19,8 +19,8 @@ export interface DeskSceneHandles {
   figurineGroup: Object3D | null;
   windowRainMesh: Object3D | null;
   hoverRing: Mesh | null;
-  update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean) => void;
-  setTheme: (isDark: boolean, lampOn: boolean) => void;
+  update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean) => void;
+  setTheme: (isDark: boolean, lampOn: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
 }
 
@@ -35,20 +35,30 @@ export function createProceduralDeskScene(
   const root = new Group();
   root.name = "DESK_SCENE_ROOT";
 
-  // 1. WALNUT TABLETOP (1.40m x 0.70m, top surface EXACTLY Y = 0), APRON & TRESTLE LEGS
-  const woodTopMat = t.mat(new MeshStandardMaterial({ color: 0xc8aa8e, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.56, metalness: 0.05 }));
-  const darkWalnutMat = t.mat(new MeshStandardMaterial({ color: 0x38261b, map: textures.woodMap, roughness: 0.68, metalness: 0.06 }));
-  const feltMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x9ab5aa : 0xeff5f0, map: textures.feltMap, roughness: 0.94 }));
-  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xd0a45c, roughness: 0.24, metalness: 0.88 }));
+  // 1. MATTE WALNUT / ASH TABLETOP (1.40m x 0.70m, top surface Y = 0), BEVELED FRONT EDGE & TRESTLE LEGS
+  const woodTopMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x6f5a4a : 0xd8c3aa, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.82, metalness: 0.0 }));
+  const darkWalnutMat = t.mat(new MeshStandardMaterial({ color: 0x2b241f, map: textures.woodMap, roughness: 0.86, metalness: 0.0 }));
+  const feltMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x5c6864 : 0xd6d3cb, map: textures.feltMap, roughness: 0.92, metalness: 0.0 }));
+  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xcba05a, roughness: 0.28, metalness: 0.86 }));
 
-  const tabletop = new Mesh(t.geo(new BoxGeometry(1.4, 0.042, 0.7)), woodTopMat);
+  const tabletop = new Mesh(t.geo(new BoxGeometry(1.4, 0.038, 0.692)), woodTopMat);
   tabletop.name = "DESK_TABLETOP";
-  tabletop.position.set(0, -0.021, 0);
+  tabletop.position.set(0, -0.019, 0);
   tabletop.receiveShadow = tabletop.castShadow = true;
   root.add(tabletop);
 
+  // Subtle chamfered front & side bevel strips to eliminate razor-sharp box edges
+  const frontLip = new Mesh(t.geo(new CylinderGeometry(0.018, 0.018, 1.4, 12)), woodTopMat);
+  frontLip.rotation.z = Math.PI / 2; frontLip.position.set(0, -0.019, 0.346);
+  frontLip.receiveShadow = frontLip.castShadow = true; root.add(frontLip);
+  for (const sx of [-0.7, 0.7]) {
+    const sideLip = new Mesh(t.geo(new CylinderGeometry(0.018, 0.018, 0.692, 12)), woodTopMat);
+    sideLip.rotation.x = Math.PI / 2; sideLip.position.set(sx, -0.019, 0);
+    sideLip.receiveShadow = sideLip.castShadow = true; root.add(sideLip);
+  }
+
   const apron = new Mesh(t.geo(new BoxGeometry(1.3, 0.036, 0.58)), darkWalnutMat);
-  apron.position.set(0, -0.058, -0.01);
+  apron.position.set(0, -0.056, -0.01);
   apron.castShadow = apron.receiveShadow = true;
   root.add(apron);
 
@@ -111,31 +121,31 @@ export function createProceduralDeskScene(
 
   const shadeOuter = new Mesh(
     t.geo(new ConeGeometry(0.074, 0.096, 26, 1, true)),
-    t.mat(new MeshStandardMaterial({ color: 0x204235, roughness: 0.32, metalness: 0.36 })),
+    t.mat(new MeshPhysicalMaterial({ color: 0x223d33, roughness: 0.38, metalness: 0.12, clearcoat: 0.32, clearcoatRoughness: 0.24 })),
   );
   shadeOuter.position.set(0.118, 0.312, 0); shadeOuter.rotation.z = 0.32; lamp.add(shadeOuter);
 
   const shadeInnerMat = t.mat(new MeshStandardMaterial({
-    color: 0xe7bc6d, emissive: 0xffb35c, emissiveIntensity: initialDark ? 0.9 : 0.12, roughness: 0.35, metalness: 0.72, side: DoubleSide,
+    color: 0xe7bc6d, emissive: 0xffb86b, emissiveIntensity: initialDark ? 0.85 : 0.04, roughness: 0.35, metalness: 0.76, side: DoubleSide,
   }));
   const shadeInner = new Mesh(t.geo(new ConeGeometry(0.071, 0.092, 24, 1, true)), shadeInnerMat);
   shadeInner.position.set(0.118, 0.31, 0); shadeInner.rotation.z = 0.32; lamp.add(shadeInner);
 
   const lampBulbMaterial = t.mat(new MeshStandardMaterial({
-    color: 0xfff0cc, emissive: 0xffb96a, emissiveIntensity: initialDark ? 2.5 : 0.12, roughness: 0.18,
+    color: 0xfff0cc, emissive: 0xffb86b, emissiveIntensity: initialDark ? 2.2 : 0.05, roughness: 0.18,
   }));
   const bulb = new Mesh(t.geo(new SphereGeometry(0.02, 16, 12)), lampBulbMaterial);
   bulb.name = "LAMP_BULB_EMISSIVE"; bulb.position.set(0.122, 0.288, 0); lamp.add(bulb);
 
   const lampHaloMat = t.mat(new SpriteMaterial({
-    map: textures.softGlow, color: 0xffca7a, transparent: true, opacity: initialDark ? 0.56 : 0.12, blending: AdditiveBlending, depthWrite: false,
+    map: textures.softGlow, color: 0xffc67c, transparent: true, opacity: initialDark ? 0.38 : 0.0, blending: AdditiveBlending, depthWrite: false,
   }));
   const lampHaloMesh = new Sprite(lampHaloMat);
-  lampHaloMesh.position.set(0.122, 0.286, 0); lampHaloMesh.scale.set(0.16, 0.16, 1); lampHaloMesh.raycast = noopRay;
+  lampHaloMesh.position.set(0.122, 0.286, 0); lampHaloMesh.scale.set(0.14, 0.14, 1); lampHaloMesh.raycast = noopRay;
   lamp.add(lampHaloMesh);
 
   const lampConeMat = t.mat(new MeshBasicMaterial({
-    color: 0xffc677, transparent: true, opacity: initialDark ? 0.075 : 0.024, blending: AdditiveBlending, depthWrite: false, side: DoubleSide,
+    color: 0xffc677, transparent: true, opacity: initialDark ? 0.042 : 0.0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide,
   }));
   const lampConeMesh = new Mesh(t.geo(new ConeGeometry(0.24, 0.34, 28, 1, true)), lampConeMat);
   lampConeMesh.position.set(0.175, 0.142, 0); lampConeMesh.rotation.z = 0.32;
@@ -143,8 +153,8 @@ export function createProceduralDeskScene(
   lamp.add(lampConeMesh);
   root.add(lamp);
 
-  // 3. KYOTO STUDIO ROOM + 4-LAYER PARALLAX EXTERIOR & HERO TABLETOP PROPS
-  const roomDecor = buildKyotoRoomDecor(textures, t, initialDark);
+  // 3. ENCLOSED MATCHA & RAIN STUDIO ROOM + 4-LAYER PARALLAX EXTERIOR & HERO PROPS
+  const roomDecor = buildStudioRoomDecor(textures, t, initialDark);
   const built = buildDeskProps(screens, textures, t);
   root.add(roomDecor.group, built.group);
 
@@ -158,10 +168,10 @@ export function createProceduralDeskScene(
     steamPlumes.push({ mesh, mat: sm, phase: i / 6, yaw: (i * Math.PI) / 3 });
   }
 
-  // 5. SUBTLE GLOWING DESK HOVER RING
+  // 5. SUBTLE GLOWING DESK HOVER RING (#7FA67E Matcha)
   const hoverRing = new Mesh(
     t.geo(new RingGeometry(0.058, 0.072, 36)),
-    t.mat(new MeshBasicMaterial({ color: 0x8ad1a2, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })),
+    t.mat(new MeshBasicMaterial({ color: 0x7fa67e, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })),
   );
   hoverRing.name = "DESK_HOVER_RING";
   hoverRing.rotation.x = -Math.PI / 2;
@@ -171,21 +181,28 @@ export function createProceduralDeskScene(
   root.add(hoverRing);
 
   let darkBlend = initialDark ? 1 : 0;
+  let lampBlend = initialDark ? 1 : 0;
+  let rainBlend = initialDark ? 1 : 0;
 
-  const setTheme = (isDark: boolean, lampOn: boolean): void => {
-    feltMat.color.setHex(isDark ? 0x9ab5aa : 0xeff5f0);
-    roomDecor.setTheme(isDark);
-    lampBulbMaterial.emissiveIntensity = lampOn ? (isDark ? 2.5 : 1.15) : 0.04;
-    shadeInnerMat.emissiveIntensity = lampOn ? (isDark ? 0.9 : 0.32) : 0.02;
-    lampHaloMesh.visible = lampOn;
-    lampHaloMat.opacity = isDark ? 0.56 : 0.22;
-    lampConeMesh.visible = lampOn;
-    lampConeMat.opacity = isDark ? 0.075 : 0.028;
+  const setTheme = (isDark: boolean, _lampOn: boolean, rainEnabled: boolean): void => {
+    woodTopMat.color.setHex(isDark ? 0x6f5a4a : 0xd8c3aa);
+    feltMat.color.setHex(isDark ? 0x5c6864 : 0xd6d3cb);
+    roomDecor.setTheme(isDark, rainEnabled);
   };
 
-  const update = (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean): void => {
-    darkBlend += ((isDark ? 1 : 0) - darkBlend) * (1 - Math.exp(-3.6 * dt));
-    roomDecor.update(dt, elapsed, darkBlend, isDark);
+  const update = (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean): void => {
+    darkBlend += ((isDark ? 1 : 0) - darkBlend) * (1 - Math.exp(-3.8 * dt));
+    lampBlend += ((lampOn ? 1 : 0) - lampBlend) * (1 - Math.exp(-15 * dt)); // ~180ms incandescent ramp
+    rainBlend += ((rainEnabled ? 1 : 0) - rainBlend) * (1 - Math.exp(-6.5 * dt));
+
+    lampBulbMaterial.emissiveIntensity = 0.04 + lampBlend * (isDark ? 2.16 : 1.05);
+    shadeInnerMat.emissiveIntensity = 0.02 + lampBlend * (isDark ? 0.84 : 0.28);
+    lampHaloMat.opacity = lampBlend * (isDark ? 0.38 : 0.14);
+    lampHaloMesh.visible = lampBlend > 0.01;
+    lampConeMat.opacity = lampBlend * (isDark ? 0.042 : 0.014);
+    lampConeMesh.visible = lampBlend > 0.01;
+
+    roomDecor.update(dt, elapsed, darkBlend, rainBlend, rainEnabled);
 
     for (const plume of steamPlumes) {
       plume.phase = (plume.phase + dt * 0.24) % 1;
@@ -198,7 +215,7 @@ export function createProceduralDeskScene(
       plume.mesh.rotation.set(0, plume.yaw + elapsed * 0.18, p * 1.2);
       const scale = 0.65 + p * 1.75;
       plume.mesh.scale.set(scale, scale * 1.12, 1);
-      plume.mat.opacity = Math.sin(p * Math.PI) * (isDark ? 0.22 : 0.16);
+      plume.mat.opacity = Math.sin(p * Math.PI) * (isDark ? 0.2 : 0.15);
     }
 
     if (built.toneArm) {
@@ -206,8 +223,8 @@ export function createProceduralDeskScene(
       built.toneArm.rotation.y += (targetArmY - built.toneArm.rotation.y) * (1 - Math.exp(-5.0 * dt));
     }
 
-    if (lampOn) {
-      const pulse = 0.16 + Math.sin(elapsed * 2.2) * 0.005;
+    if (lampBlend > 0.05) {
+      const pulse = 0.14 + Math.sin(elapsed * 2.2) * 0.004;
       lampHaloMesh.scale.set(pulse, pulse, 1);
     }
   };

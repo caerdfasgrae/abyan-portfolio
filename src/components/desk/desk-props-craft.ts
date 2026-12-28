@@ -1,6 +1,6 @@
 import {
   BoxGeometry, type BufferGeometry, CircleGeometry, CylinderGeometry, Group,
-  LatheGeometry, type Material, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  LatheGeometry, type Material, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   Object3D, PlaneGeometry, RingGeometry, SphereGeometry, TorusGeometry, Vector2,
 } from "three";
 import type { DeskPropId } from "./desk-props";
@@ -13,34 +13,38 @@ const NOOP_RAYCAST = (): void => {};
 export interface PropMaterials {
   anodized: MeshStandardMaterial; charcoal: MeshStandardMaterial; titanium: MeshStandardMaterial;
   walnut: MeshStandardMaterial; cedar: MeshStandardMaterial; brass: MeshStandardMaterial;
-  aluminum: MeshStandardMaterial; ceramic: MeshStandardMaterial; cream: MeshStandardMaterial;
+  aluminum: MeshStandardMaterial; ceramic: MeshPhysicalMaterial; cream: MeshStandardMaterial;
   matcha: MeshStandardMaterial; camellia: MeshStandardMaterial; sage: MeshStandardMaterial;
   vinyl: MeshStandardMaterial; vinylGroove: MeshStandardMaterial; bamboo: MeshStandardMaterial;
   skin: MeshStandardMaterial; hair: MeshStandardMaterial; shadowMat: MeshBasicMaterial;
+  screenGlass: MeshPhysicalMaterial;
 }
 
 export function createPropMaterials(textures: DeskProceduralTextures, t: ResourceTracker): PropMaterials {
   const std = (p: ConstructorParameters<typeof MeshStandardMaterial>[0]) => t.mat(new MeshStandardMaterial(p));
   return {
-    anodized: std({ color: 0x1e2523, roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 }),
-    charcoal: std({ color: 0x1c2220, roughness: 0.62, metalness: 0.14, envMapIntensity: 0.9 }),
-    titanium: std({ color: 0x2d3533, roughness: 0.32, metalness: 0.78, envMapIntensity: 1.3 }),
-    walnut: std({ map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, color: 0xead8c8, roughness: 0.56, metalness: 0.05, envMapIntensity: 0.85 }),
-    cedar: std({ map: textures.woodMap, color: 0xf7e3cc, roughness: 0.64, metalness: 0.04, envMapIntensity: 0.8 }),
-    brass: std({ color: 0xd2a359, roughness: 0.26, metalness: 0.88, envMapIntensity: 1.4 }),
-    aluminum: std({ color: 0xbac2be, roughness: 0.28, metalness: 0.85, envMapIntensity: 1.35 }),
-    ceramic: std({ color: 0x233b32, roughness: 0.28, metalness: 0.08, envMapIntensity: 1.15 }),
-    cream: std({ color: 0xefe8d9, roughness: 0.78, metalness: 0.02, envMapIntensity: 0.75 }),
-    matcha: std({ color: 0x6ea67b, roughness: 0.5, metalness: 0.06, envMapIntensity: 0.95 }),
-    camellia: std({ color: 0xc9624c, roughness: 0.52, metalness: 0.05, envMapIntensity: 0.9 }),
-    sage: std({ color: 0x6e9980, roughness: 0.42, metalness: 0.08, envMapIntensity: 1.0 }),
-    vinyl: std({ color: 0x111315, roughness: 0.18, metalness: 0.32, envMapIntensity: 1.35 }),
-    vinylGroove: std({ color: 0x1f2428, roughness: 0.12, metalness: 0.72, envMapIntensity: 1.4 }),
-    bamboo: std({ color: 0xd6b888, roughness: 0.68, metalness: 0.02, envMapIntensity: 0.75 }),
-    skin: std({ color: 0xf4dec9, roughness: 0.56, metalness: 0.0, envMapIntensity: 0.8 }),
-    hair: std({ color: 0x25333d, roughness: 0.48, metalness: 0.12, envMapIntensity: 0.95 }),
+    anodized: std({ color: 0x1e2226, roughness: 0.32, metalness: 0.82, envMapIntensity: 1.2 }),
+    charcoal: std({ color: 0x1e2226, roughness: 0.84, metalness: 0.0, envMapIntensity: 0.7 }),
+    titanium: std({ color: 0x31373d, roughness: 0.3, metalness: 0.84, envMapIntensity: 1.28 }),
+    walnut: std({ map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, color: 0xb99d85, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.72 }),
+    cedar: std({ map: textures.woodMap, color: 0xd9c2a8, roughness: 0.84, metalness: 0.0, envMapIntensity: 0.68 }),
+    brass: std({ color: 0xcfa25b, roughness: 0.28, metalness: 0.86, envMapIntensity: 1.35 }),
+    aluminum: std({ color: 0xbec5c2, roughness: 0.29, metalness: 0.85, envMapIntensity: 1.32 }),
+    ceramic: t.mat(new MeshPhysicalMaterial({ color: 0x243b31, roughness: 0.36, metalness: 0.08, clearcoat: 0.36, clearcoatRoughness: 0.22, envMapIntensity: 1.1 })),
+    cream: std({ color: 0xece9e2, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.65 }),
+    matcha: std({ color: 0x7fa67e, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.75 }),
+    camellia: std({ color: 0xc4614d, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.75 }),
+    sage: std({ color: 0x6f927a, roughness: 0.44, metalness: 0.08, envMapIntensity: 0.95 }),
+    vinyl: std({ color: 0x111315, roughness: 0.16, metalness: 0.28, envMapIntensity: 1.35 }),
+    vinylGroove: std({ color: 0x1f2428, roughness: 0.12, metalness: 0.7, envMapIntensity: 1.38 }),
+    bamboo: std({ color: 0xd4b98d, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.68 }),
+    skin: std({ color: 0xf4dec9, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.7 }),
+    hair: std({ color: 0x242e35, roughness: 0.64, metalness: 0.05, envMapIntensity: 0.82 }),
     shadowMat: t.mat(new MeshBasicMaterial({
-      map: textures.contactShadow, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+      map: textures.contactShadow, transparent: true, opacity: 0.52, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
+    })),
+    screenGlass: t.mat(new MeshPhysicalMaterial({
+      color: 0xe8eff2, transparent: true, opacity: 0.055, roughness: 0.08, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.12, depthWrite: false,
     })),
   };
 }
@@ -106,6 +110,7 @@ export function buildMonitorRig(screens: DeskScreenTextures, m: PropMaterials, t
   const ledMat = t.mat(new MeshStandardMaterial({ color: 0x7fd3a6, emissive: 0x68d49c, emissiveIntensity: 1.6, roughness: 0.2 }));
   addBox(g, t, 0.01, 0.0025, 0.002, ledMat, 0.24, 0.092, 0.009, false);
   place(g, t, new PlaneGeometry(0.534, 0.312), t.mat(new MeshBasicMaterial({ map: screens.arisu })), 0, 0.26, 0.0065, false).name = "SCREEN_ARISU";
+  place(g, t, new PlaneGeometry(0.536, 0.314), m.screenGlass, 0, 0.26, 0.0076, false).raycast = NOOP_RAYCAST;
 
   // 65% Custom Mechanical Keyboard (walnut chassis + 4 raised sculpted rows + matcha accents + underglow)
   const kbd = new Group();

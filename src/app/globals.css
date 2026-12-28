@@ -74,6 +74,34 @@
   --accent-stage-camellia: var(--p-camellia-300);
 }
 
+/* Scoped 60-30-10 studio tokens for /[locale]/desk (Matcha & Rain Monograph) */
+.desk-studio-theme {
+  --desk-bg: #e9e7e1;
+  --desk-panel: rgba(246, 244, 239, 0.78);
+  --desk-surface: #d6d3cb;
+  --desk-border: rgba(26, 30, 34, 0.12);
+  --desk-ink: #1a1e22;
+  --desk-muted: #5a626a;
+  --desk-matcha: #4e7a50;
+  --desk-on-matcha: #f6f4ef;
+  --desk-accent: #f4f7fa;
+  --desk-camellia: #9e3348;
+  --desk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .desk-studio-theme {
+  --desk-bg: #121518;
+  --desk-panel: rgba(18, 21, 24, 0.72);
+  --desk-surface: #1e2226;
+  --desk-border: rgba(236, 233, 226, 0.12);
+  --desk-ink: #ece9e2;
+  --desk-muted: #9ca3a8;
+  --desk-matcha: #7fa67e;
+  --desk-on-matcha: #121518;
+  --desk-accent: #ffb86b;
+  --desk-camellia: #e6a0ad;
+}
+
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-rail: var(--bg-rail);

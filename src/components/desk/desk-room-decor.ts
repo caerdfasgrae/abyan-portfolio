@@ -11,12 +11,12 @@ import {
 } from "./desk-shaders";
 import type { DeskProceduralTextures } from "./desk-textures";
 
-export interface KyotoRoomDecorHandles {
+export interface StudioRoomDecorHandles {
   group: Group;
   windowGroup: Group;
   windowRainMesh: LineSegments;
-  update: (dt: number, elapsed: number, darkBlend: number, isDark: boolean) => void;
-  setTheme: (isDark: boolean) => void;
+  update: (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean) => void;
+  setTheme: (isDark: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
 }
 
@@ -58,26 +58,26 @@ function createBambooLeafGeo(t: ResourceTracker): BufferGeometry {
   geo.computeVertexNormals(); return geo;
 }
 
-export function buildKyotoRoomDecor(
+export function buildStudioRoomDecor(
   textures: DeskProceduralTextures, t: ResourceTracker, initialDark: boolean,
-): KyotoRoomDecorHandles {
+): StudioRoomDecorHandles {
   const group = new Group();
-  group.name = "KYOTO_STUDIO_ROOM";
+  group.name = "MATCHA_STUDIO_ROOM";
 
-  const wallMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x2a3631 : 0xf1ece2, map: textures.plasterMap, roughness: 0.94 }));
-  const ceilingMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x202a26 : 0xe4ddd0, map: textures.plasterMap, roughness: 0.96 }));
-  const cedarMat = t.mat(new MeshStandardMaterial({ color: 0x563926, map: textures.woodMap, roughness: 0.66, metalness: 0.04 }));
-  const darkWoodMat = t.mat(new MeshStandardMaterial({ color: 0x352318, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.72, metalness: 0.05 }));
-  const floorMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x6f5542 : 0x99785d, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.005, roughness: 0.7, metalness: 0.04 }));
-  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xcba05c, roughness: 0.28, metalness: 0.84 }));
-  const ceramicMat = t.mat(new MeshStandardMaterial({ color: 0x38574a, roughness: 0.36, metalness: 0.06 }));
-  const leafMat = t.mat(new MeshStandardMaterial({ color: 0x3e6b4a, roughness: 0.68, side: DoubleSide }));
-  const hpMat = t.mat(new MeshStandardMaterial({ color: 0x1e2523, roughness: 0.42, metalness: 0.35 }));
+  const wallMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x1a1e22 : 0xe9e7e1, map: textures.plasterMap, roughness: 0.94, metalness: 0.0 }));
+  const ceilingMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x14181b : 0xdedad2, map: textures.plasterMap, roughness: 0.96, metalness: 0.0 }));
+  const cedarMat = t.mat(new MeshStandardMaterial({ color: 0x4b382b, map: textures.woodMap, roughness: 0.78, metalness: 0.0 }));
+  const darkWoodMat = t.mat(new MeshStandardMaterial({ color: 0x2b241f, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.82, metalness: 0.0 }));
+  const floorMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x3b3129 : 0x9b856e, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.005, roughness: 0.8, metalness: 0.0 }));
+  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xcba05c, roughness: 0.3, metalness: 0.84 }));
+  const ceramicMat = t.mat(new MeshStandardMaterial({ color: 0x334d42, roughness: 0.38, metalness: 0.06 }));
+  const leafMat = t.mat(new MeshStandardMaterial({ color: 0x3e6b4a, roughness: 0.76, metalness: 0.0, side: DoubleSide }));
+  const hpMat = t.mat(new MeshStandardMaterial({ color: 0x1e2226, roughness: 0.38, metalness: 0.4 }));
   const washiSideMat = t.mat(new MeshStandardMaterial({
-    color: 0xf4ecda, emissive: 0xffd7a3, emissiveIntensity: initialDark ? 0.14 : 0.06, transparent: true, opacity: 0.82, roughness: 0.9,
+    color: 0xf4ecda, emissive: 0xffd7a3, emissiveIntensity: initialDark ? 0.12 : 0.05, transparent: true, opacity: 0.82, roughness: 0.9,
   }));
 
-  // 1. ENCLOSED KYOTO STUDIO SHELL (5.2m back wall w/ 0.18m recessed alcove, side returns, ceiling, floorboards)
+  // 1. ENCLOSED STUDIO SHELL (5.2m back wall w/ 0.18m recessed alcove, side returns, ceiling, floorboards)
   const shell: Array<[number, number, number, Material, number, number, number, boolean, boolean]> = [
     [1.95, 2.8, 0.18, wallMat, -1.625, 0.55, -0.45, true, true], [1.95, 2.8, 0.18, wallMat, 1.625, 0.55, -0.45, true, true],
     [1.3, 0.865, 0.18, wallMat, 0, -0.4175, -0.45, false, true], [1.3, 1.085, 0.18, wallMat, 0, 1.4075, -0.45, false, true],
@@ -95,9 +95,9 @@ export function buildKyotoRoomDecor(
   addBox(group, t, 1.82, 0.008, 1.24, t.mat(new MeshStandardMaterial({ color: 0x1d2b28, roughness: 0.88 })), 0, -0.736, 0.06, false, true);
   addBox(group, t, 1.72, 0.01, 1.14, t.mat(new MeshStandardMaterial({ color: 0x9fa37c, roughness: 0.92 })), 0, -0.734, 0.06, false, true);
 
-  // 2. LEFT WALL STORY CORNER (Kyoto poster, floating cedar shelves, LED strip, books, matcha tin, bonsai)
+  // 2. LEFT WALL STORY CORNER (Matcha & Rain poster, floating cedar shelves, LED strip, books, matcha tin, bonsai)
   addBox(group, t, 0.34, 0.45, 0.018, cedarMat, -1.02, 0.62, -0.35, true, true);
-  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.295, 0.395)), t.mat(new MeshStandardMaterial({ map: textures.kyotoPoster, roughness: 0.82 })));
+  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.295, 0.395)), t.mat(new MeshStandardMaterial({ map: textures.studioPoster, roughness: 0.84, metalness: 0.0 })));
   posterArt.position.set(-1.02, 0.62, -0.339); group.add(posterArt);
   addBox(group, t, 0.52, 0.022, 0.145, cedarMat, -1.0, 0.28, -0.285, true, true);
   const ledStripMat = t.mat(new MeshStandardMaterial({ color: 0xffd79e, emissive: 0xffb96a, emissiveIntensity: initialDark ? 2.1 : 0.28, roughness: 0.3 }));
@@ -251,26 +251,27 @@ export function buildKyotoRoomDecor(
   const dust = createDustMotesSystem(t, initialDark);
   group.add(dust.points, windowGroup, exterior);
 
-  const setTheme = (isDark: boolean): void => {
-    wallMat.color.setHex(isDark ? 0x2a3631 : 0xf1ece2); ceilingMat.color.setHex(isDark ? 0x202a26 : 0xe4ddd0);
-    floorMat.color.setHex(isDark ? 0x6f5542 : 0x99785d); valleyMat.color.setHex(isDark ? 0x567372 : 0xffffff);
-    ledStripMat.emissiveIntensity = isDark ? 2.1 : 0.28; lanternShadeMat.emissiveIntensity = isDark ? 1.55 : 0.16;
-    lanternGlowMat.opacity = isDark ? 0.52 : 0.06; washiSideMat.emissiveIntensity = isDark ? 0.14 : 0.06;
-    windowRainMesh.visible = isDark;
+  const setTheme = (isDark: boolean, rainEnabled: boolean): void => {
+    wallMat.color.setHex(isDark ? 0x1a1e22 : 0xe9e7e1); ceilingMat.color.setHex(isDark ? 0x14181b : 0xdedad2);
+    floorMat.color.setHex(isDark ? 0x3b3129 : 0x9b856e); valleyMat.color.setHex(isDark ? 0x567372 : 0xffffff);
+    ledStripMat.emissiveIntensity = isDark ? 1.85 : 0.22; lanternShadeMat.emissiveIntensity = isDark ? 1.35 : 0.14;
+    lanternGlowMat.opacity = isDark ? 0.42 : 0.05; washiSideMat.emissiveIntensity = isDark ? 0.12 : 0.05;
+    windowRainMesh.visible = rainEnabled;
   };
 
-  const update = (dt: number, elapsed: number, darkBlend: number, isDark: boolean): void => {
+  const update = (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean): void => {
     for (const mat of [rainGlassMat, skyMat, shaftMat, dust.material]) {
       if (mat.uniforms.uTime) mat.uniforms.uTime.value = elapsed;
       if (mat.uniforms.uDark) mat.uniforms.uDark.value = darkBlend;
     }
+    if (rainGlassMat.uniforms.uRain) rainGlassMat.uniforms.uRain.value = rainBlend;
     lanternPivot.rotation.set(Math.cos(elapsed * 0.55) * 0.008, 0, Math.sin(elapsed * 0.72) * 0.014);
     for (let i = 0; i < bambooGroups.length; i++) {
       const bg = bambooGroups[i];
       if (bg) bg.rotation.z = Math.sin(elapsed * 0.95 + i * 1.4) * 0.032 + (i % 2 === 0 ? 0.04 : -0.04);
     }
     for (const vl of valleyLights) vl.mat.opacity = darkBlend * (0.34 + 0.26 * Math.sin(elapsed * 1.4 + vl.seed));
-    if (isDark && windowRainMesh.visible) {
+    if (rainActive && windowRainMesh.visible) {
       const attr = rainGeo.getAttribute("position");
       if (attr instanceof BufferAttribute) {
         const arr = attr.array as Float32Array;

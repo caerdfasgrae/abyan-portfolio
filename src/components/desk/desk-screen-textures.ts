@@ -89,14 +89,14 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   ctx.fillStyle = "rgba(130,212,168,0.14)";
   ctx.fillRect(0, 37, w, 1);
   ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 22 + i * 19, 19, 5.5, c));
-  txt(ctx, "arisu-mcp  ·  kyoto-study", 88, 23, "#cde0d6", `600 13px ${MONO}`);
-  fillRRect(ctx, w - 122, 9, 106, 20, 10, "rgba(110,206,155,0.16)");
-  txt(ctx, "● LOCAL MCP", w - 110, 22, "#7be0ab", `700 10px ${MONO}`);
+  txt(ctx, "arisu-mcp  ·  jkt–tyo", 88, 23, "#cde0d6", `600 13px ${MONO}`);
+  fillRRect(ctx, w - 122, 9, 106, 20, 10, "rgba(127,166,126,0.18)");
+  txt(ctx, "● LOCAL MCP", w - 110, 22, "#7fa67e", `700 10px ${MONO}`);
 
   // Left MCP node graph sidebar
-  fillRRect(ctx, 16, 52, 184, h - 68, 12, "#101c18", "rgba(138,209,162,0.18)");
-  txt(ctx, "MCP NODE GRAPH", 30, 74, "#7fd3a6", `700 11px ${MONO}`);
-  ctx.strokeStyle = "rgba(127,211,166,0.35)";
+  fillRRect(ctx, 16, 52, 184, h - 68, 12, "#101c18", "rgba(127,166,126,0.18)");
+  txt(ctx, "MCP NODE GRAPH", 30, 74, "#7fa67e", `700 11px ${MONO}`);
+  ctx.strokeStyle = "rgba(127,166,126,0.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(39, 106);
@@ -104,9 +104,9 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   ctx.stroke();
 
   ([
-    ["computer-use", "READY · SOCK", "#6dd49e"],
-    ["arisu-flow", "ACTIVE · DAG", "#7ec4d4"],
-    ["watch-sync", "WIP · ZEPP", "#f0b462"],
+    ["computer-use", "READY · SOCK", "#7fa67e"],
+    ["arisu-flow", "ACTIVE · DAG", "#a3bda2"],
+    ["watch-sync", "WIP · ZEPP", "#e8b468"],
   ] as const).forEach(([name, status, c], i) => {
     const y = 88 + i * 54;
     fillRRect(ctx, 48, y, 140, 42, 8, "#172822");
@@ -119,25 +119,25 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   txt(ctx, "LO-FI / ACTIVITY", 30, 274, "#7a9e8d", `600 10px ${MONO}`);
   for (let i = 0; i < 12; i++) {
     const bh = Math.round(10 + (0.28 + 0.72 * Math.abs(Math.sin(tick * 0.65 + i * 0.72))) * 34);
-    fillRRect(ctx, 30 + i * 13, 326 - bh, 8, bh, 3, i % 3 === 0 ? "#f2b866" : "#6ed49e");
+    fillRRect(ctx, 30 + i * 13, 326 - bh, 8, bh, 3, i % 3 === 0 ? "#ffb86b" : "#7fa67e");
   }
 
   // Right terminal / IDE pane
-  fillRRect(ctx, 214, 52, w - 230, h - 68, 12, "#0b1411", "rgba(138,209,162,0.16)");
+  fillRRect(ctx, 214, 52, w - 230, h - 68, 12, "#0b1411", "rgba(127,166,126,0.16)");
   fillRRect(ctx, 214, 52, w - 230, 30, 12, "#13221d");
   ctx.fillRect(214, 70, w - 230, 12);
   txt(ctx, "terminal  ·  arisu-flow/session.ts", 230, 71, "#9bc2b0", `600 11px ${MONO}`);
   ([
-    ["$ arisu-mcp start --local", "#ffb96a"],
-    ["✓ bridge: unix://arisu.sock ready", "#7ee0ab"],
-    ["✓ tools: screen · input · workflow", "#7ee0ab"],
-    ["✓ guardrails: confirm-gate active", "#7ee0ab"],
-    ["$ arisu flow run study-sync", "#ffb96a"],
+    ["$ arisu-mcp start --local", "#ffb86b"],
+    ["✓ bridge: unix://arisu.sock ready", "#7fa67e"],
+    ["✓ tools: screen · input · workflow", "#7fa67e"],
+    ["✓ guardrails: confirm-gate active", "#7fa67e"],
+    ["$ arisu flow run study-sync", "#ffb86b"],
     ["  nodes: [computer-use] → [arisu-flow]", "#cde2d8"],
-    ["  note: calm craft · Tokyo ↔ Jakarta", "#9fc2b2"],
+    ["  note: calm craft · Jakarta ↔ Saitama", "#9fc2b2"],
   ] as const).forEach(([line, c], i) => txt(ctx, line, 232, 114 + i * 30, c, `500 14px ${MONO}`));
-  txt(ctx, ">", 232, 332, "#ffb96a", `700 14px ${MONO}`);
-  if (tick % 4 < 2) { ctx.fillStyle = "#7ee0ab"; ctx.fillRect(248, 319, 9, 16); }
+  txt(ctx, ">", 232, 332, "#ffb86b", `700 14px ${MONO}`);
+  if (tick % 4 < 2) { ctx.fillStyle = "#7fa67e"; ctx.fillRect(248, 319, 9, 16); }
   texture.needsUpdate = true;
 }
 
@@ -185,38 +185,45 @@ function drawCelenganScreen(s: ScreenCanvas): void {
   texture.needsUpdate = true;
 }
 
+function fmtOffsetClock(now: Date, offsetHours: number): string {
+  const shifted = new Date(now.getTime() + offsetHours * 3600000);
+  const hh = String(shifted.getUTCHours()).padStart(2, "0");
+  const mm = String(shifted.getUTCMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
 function drawAmazfitScreen(s: ScreenCanvas, now: Date): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
   const cx = w / 2, cy = h / 2 - 6, r = 116;
-  ctx.fillStyle = "#050807";
+  ctx.fillStyle = "#080b0a";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#1c2f27";
+  ctx.strokeStyle = "#1c2e24";
   ctx.lineWidth = 3;
   rrect(ctx, 8, 8, w - 16, h - 16, 40);
   ctx.stroke();
 
   const sec = now.getSeconds();
   const start = -Math.PI / 2, end = start + (sec / 60) * Math.PI * 2;
-  ctx.lineWidth = 9;
-  ctx.strokeStyle = "#16261f";
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "#17241d";
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#76d6a1";
+  ctx.strokeStyle = "#7fa67e";
   ctx.lineCap = "round";
   ctx.beginPath(); ctx.arc(cx, cy, r, start, Math.max(start + 0.06, end)); ctx.stroke();
-  dot(ctx, cx + Math.cos(end) * r, cy + Math.sin(end) * r, 5, "#d8ffea");
+  dot(ctx, cx + Math.cos(end) * r, cy + Math.sin(end) * r, 4.5, "#ece9e2");
 
-  const hh = String(now.getHours()).padStart(2, "0");
-  const mm = String(now.getMinutes()).padStart(2, "0");
+  const wib = fmtOffsetClock(now, 7);
+  const jst = fmtOffsetClock(now, 9);
   const ss = String(sec).padStart(2, "0");
   const dateStr = `${DAYS[now.getDay()] ?? "MON"} · ${String(now.getDate()).padStart(2, "0")} ${MONTHS[now.getMonth()] ?? "DEC"}`;
 
-  txt(ctx, "Arisu", cx, 88, "#9bd8b8", `600 16px ${SANS}`, "center");
-  txt(ctx, `${hh}:${mm}`, cx, 162, "#f4fbf7", `700 56px ${MONO}`, "center");
-  txt(ctx, `:${ss}`, cx, 198, "#76d6a1", `700 24px ${MONO}`, "center");
-  txt(ctx, dateStr, cx, 224, "#789688", `600 12px ${MONO}`, "center");
-  fillRRect(ctx, cx - 72, 242, 144, 28, 14, "rgba(217,102,76,0.24)", "#d9664c", 1.5);
-  txt(ctx, "WIP · ZEPP OS", cx, 260, "#ffd9ce", `700 12px ${MONO}`, "center");
+  txt(ctx, "ARISU · WIB", cx, 86, "#9ab698", `600 13px ${MONO}`, "center");
+  txt(ctx, wib, cx, 152, "#ece9e2", `700 54px ${MONO}`, "center");
+  txt(ctx, `:${ss}  ·  JST ${jst}`, cx, 186, "#7fa67e", `600 16px ${MONO}`, "center");
+  txt(ctx, dateStr, cx, 214, "#8a9490", `600 11px ${MONO}`, "center");
+  fillRRect(ctx, cx - 72, 236, 144, 28, 14, "rgba(217,102,76,0.22)", "#c9624c", 1.5);
+  txt(ctx, "WIP · ZEPP OS", cx, 254, "#f4cfc4", `700 12px ${MONO}`, "center");
   ctx.textAlign = "left";
   texture.needsUpdate = true;
 }
@@ -225,19 +232,20 @@ function drawHandheldScreen(s: ScreenCanvas, isDark: boolean): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
   const px = 6, sunX = 258, sunY = 74;
+  // Strictly zero purple/violet — warm slate, deep pine, and tungsten amber bands
   const bands = isDark
-    ? ["#1e1530", "#3a2042", "#753147", "#b84e44", "#df7f47", "#f2b863"]
-    : ["#244c49", "#3d6f66", "#6b9983", "#b8b07b", "#e3b36e", "#f7d794"];
+    ? ["#12181c", "#1a252a", "#2f3f3a", "#5c4a39", "#9b6b42", "#d9a45f"]
+    : ["#2e4d45", "#476c60", "#769482", "#b4ad84", "#d6b07c", "#ecd2a0"];
   bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 18, w, 20); });
 
-  ctx.fillStyle = isDark ? "#ffde8a" : "#fff4cc";
+  ctx.fillStyle = isDark ? "#f7d794" : "#fff4d6";
   for (let dy = -24; dy <= 24; dy += px) {
     const span = Math.floor(Math.sqrt(Math.max(0, 576 - dy * dy)) / px) * px;
     ctx.fillRect(sunX - span, sunY + dy, span * 2, px);
   }
-  ctx.fillStyle = isDark ? "#281f38" : "#2e5450";
+  ctx.fillStyle = isDark ? "#1a2422" : "#2f4d43";
   ctx.fillRect(0, 108, w, 30);
-  ctx.fillStyle = isDark ? "#f2b35e" : "#ffe6a3";
+  ctx.fillStyle = isDark ? "#e5aa60" : "#f7dfa4";
   for (let row = 0; row < 4; row++) ctx.fillRect(sunX - (22 - row * 4) + (row % 2) * 4, 112 + row * 6, 44 - row * 8, 4);
 
   const hill = (baseY: number, amp: number, freq: number, phase: number, color: string) => {

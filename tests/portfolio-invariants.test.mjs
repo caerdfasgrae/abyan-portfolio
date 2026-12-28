@@ -392,3 +392,28 @@ test("Phase 2 v4.0 Cinema 3D Desk modules, soft shadows, PMREM reflections, weat
   assert.ok(drawerFile.includes('aria-modal="true"'), 'desk-prop-drawer.tsx must preserve aria-modal="true"');
 });
 
+test("v4.1 Matcha & Rain Monograph identity scrub, uniform locale switcher, ErrorBoundary, and 5-stop Tour", () => {
+  const dirs = [
+    ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx", ".css"]),
+    ...collectFiles(path.join(ROOT, "public"), [".txt", ".json"]),
+    path.join(ROOT, "DESIGN.md"),
+  ];
+  for (const file of dirs) {
+    if (!fs.existsSync(file)) continue;
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(/nasywa/i.test(content), false, `Legacy name 'Nasywa' found in ${path.relative(ROOT, file)}`);
+    assert.equal(/kyoto|京都/i.test(content), false, `Legacy 'Kyoto' trope found in ${path.relative(ROOT, file)}`);
+  }
+
+  const railControls = fs.readFileSync(path.join(ROOT, "src", "components", "layout", "rail-controls.tsx"), "utf8");
+  assert.ok(railControls.includes("日本語"), "rail-controls.tsx must use uniform 日本語 locale label");
+
+  const loaderFile = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-scene-loader.tsx"), "utf8");
+  assert.ok(loaderFile.includes("DeskWebGLErrorBoundary"), "desk-scene-loader.tsx must wrap canvas in WebGL ErrorBoundary");
+  assert.ok(loaderFile.includes("PreloaderView"), "desk-scene-loader.tsx must render progressive monograph preloader");
+
+  const tourBarPath = path.join(ROOT, "src", "components", "desk", "desk-tour-bar.tsx");
+  assert.ok(fs.existsSync(tourBarPath), "desk-tour-bar.tsx must exist for the 5-stop guided tour");
+  const tourBar = fs.readFileSync(tourBarPath, "utf8");
+  assert.ok(tourBar.includes("DESK_TOUR_STOPS"), "desk-tour-bar.tsx must export DESK_TOUR_STOPS");
+});

@@ -19,6 +19,7 @@ void main() {
 const RAIN_GLASS_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uDark;
+uniform float uRain;
 varying vec2 vUv;
 
 float h21(vec2 p) {
@@ -64,22 +65,22 @@ void main() {
     * step(0.66, mSeed);
 
   float edgeMist = smoothstep(0.24, 0.76, length(vUv - 0.5));
-  float rainBeads = clamp(l1.x + l2.x * 0.75 + micro * 0.35, 0.0, 1.0);
-  float rainTrails = clamp(l1.y + l2.y * 0.7, 0.0, 1.0);
-  float rainGlint = clamp(l1.z + l2.z * 0.8 + micro * 0.25, 0.0, 1.0);
+  float rainBeads = clamp(l1.x + l2.x * 0.75 + micro * 0.35, 0.0, 1.0) * uRain;
+  float rainTrails = clamp(l1.y + l2.y * 0.7, 0.0, 1.0) * uRain;
+  float rainGlint = clamp(l1.z + l2.z * 0.8 + micro * 0.25, 0.0, 1.0) * uRain;
 
-  vec3 nightTint = vec3(0.08, 0.17, 0.22);
-  vec3 beadColor = mix(vec3(0.72, 0.88, 0.98), vec3(1.0, 0.85, 0.64), 0.34);
-  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.55 + rainGlint * 0.85, 0.0, 1.0));
-  float nightAlpha = 0.09 + edgeMist * 0.16 + rainTrails * 0.14 + rainBeads * 0.22 + rainGlint * 0.28;
+  vec3 nightTint = vec3(0.075, 0.105, 0.13);
+  vec3 beadColor = mix(vec3(0.62, 0.75, 0.88), vec3(1.0, 0.82, 0.58), 0.28);
+  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.5 + rainGlint * 0.82, 0.0, 1.0));
+  float nightAlpha = 0.07 + edgeMist * 0.14 * (0.45 + 0.55 * uRain) + rainTrails * 0.13 + rainBeads * 0.20 + rainGlint * 0.26;
 
   float sheen = smoothstep(0.2, 0.9, sin((vUv.x * 0.9 + vUv.y * 0.45) * 3.14159));
-  vec3 dayCol = mix(vec3(0.86, 0.93, 0.91), vec3(1.0, 0.96, 0.88), sheen * 0.55);
-  float dayAlpha = 0.055 + sheen * 0.05 + edgeMist * 0.035;
+  vec3 dayCol = mix(vec3(0.91, 0.92, 0.90), vec3(0.96, 0.97, 0.96), sheen * 0.55);
+  float dayAlpha = 0.045 + sheen * 0.04 + edgeMist * 0.04 + rainBeads * 0.10 + rainTrails * 0.06;
 
   vec3 col = mix(dayCol, nightCol, uDark);
   float alpha = mix(dayAlpha, nightAlpha, uDark);
-  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.65));
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.62));
 }
 `;
 
@@ -209,6 +210,7 @@ export function createWindowRainGlassMaterial(initialDark: boolean): ShaderMater
     uniforms: {
       uTime: { value: 0 },
       uDark: { value: initialDark ? 1 : 0 },
+      uRain: { value: initialDark ? 1 : 0 },
     },
     vertexShader: BASIC_VERT,
     fragmentShader: RAIN_GLASS_FRAG,
@@ -283,7 +285,7 @@ export function createDustMotesSystem(
   );
 
   const points = new Points(geo, material);
-  points.name = "KYOTO_DUST_MOTES";
+  points.name = "STUDIO_DUST_MOTES";
   points.raycast = () => {};
   return { points, material };
 }

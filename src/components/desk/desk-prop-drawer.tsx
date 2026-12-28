@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Mail, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DeskPropSpec } from "@/components/desk/desk-props";
+import { showSpatialToast } from "@/components/ui/spatial-toast";
 import type { Locale } from "@/i18n";
 
 export interface DeskPropDrawerProps {
@@ -15,165 +16,217 @@ export interface DeskPropDrawerProps {
   tourPosition?: string;
 }
 
+const CONTACT_EMAIL = "abyannz2003@gmail.com";
+
 const DRAWER_COPY: Record<
   Locale,
-  { closeLabel: string; detailsHeading: string; linksHeading: string; defaultCta: string; wipLabel: string; prev: string; next: string; tourLabel: string }
+  {
+    closeLabel: string; detailsHeading: string; linksHeading: string; defaultCta: string;
+    wipLabel: string; prev: string; next: string; tourLabel: string;
+    proofHeading: string; challenge: string; architecture: string; outcome: string;
+    copyEmail: string; copied: string; copyToast: string; openResume: string;
+  }
 > = {
   en: {
-    closeLabel: "Close inspector drawer", detailsHeading: "Notes & Highlights", linksHeading: "Public Links",
-    defaultCta: "Open Case Study", wipLabel: "Work in Progress", prev: "Previous", next: "Next", tourLabel: "Guided exhibition tour",
+    closeLabel: "Close inspector drawer", detailsHeading: "Key Notes", linksHeading: "Public Links",
+    defaultCta: "Open Case Study", wipLabel: "Work in Progress", prev: "Prev Prop", next: "Next Prop",
+    tourLabel: "Prop navigation", proofHeading: "Engineering Proof Matrix",
+    challenge: "Challenge", architecture: "Architecture / Stack", outcome: "Outcome / Artifact",
+    copyEmail: "Copy email", copied: "Copied", copyToast: "abyannz2003@gmail.com copied",
+    openResume: "Open A4 Resume",
   },
   id: {
-    closeLabel: "Tutup panel inspeksi", detailsHeading: "Catatan & Poin Utama", linksHeading: "Tautan Publik",
-    defaultCta: "Buka Studi Kasus", wipLabel: "Sedang Dikerjakan", prev: "Sebelumnya", next: "Berikutnya", tourLabel: "Tur pameran terpandu",
+    closeLabel: "Tutup panel inspeksi", detailsHeading: "Catatan Utama", linksHeading: "Tautan Publik",
+    defaultCta: "Buka Studi Kasus", wipLabel: "Sedang Dikerjakan", prev: "Objek Sebelumnya", next: "Objek Berikutnya",
+    tourLabel: "Navigasi objek", proofHeading: "Matriks Bukti Rekayasa",
+    challenge: "Tantangan", architecture: "Arsitektur / Stack", outcome: "Hasil / Artefak",
+    copyEmail: "Salin email", copied: "Tersalin", copyToast: "abyannz2003@gmail.com disalin",
+    openResume: "Buka Resume A4",
   },
   ja: {
-    closeLabel: "インスペクタを閉じる", detailsHeading: "メモとハイライト", linksHeading: "公開リンク",
-    defaultCta: "ケーススタディを見る", wipLabel: "制作中", prev: "前へ", next: "次へ", tourLabel: "ガイド付き展示ツアー",
+    closeLabel: "詳細パネルを閉じる", detailsHeading: "主なポイント", linksHeading: "公開リンク",
+    defaultCta: "ケーススタディを見る", wipLabel: "制作中", prev: "前の項目", next: "次の項目",
+    tourLabel: "項目ナビゲーション", proofHeading: "エンジニアリング概要",
+    challenge: "課題", architecture: "構成・技術スタック", outcome: "成果物",
+    copyEmail: "メールをコピー", copied: "コピー済", copyToast: "abyannz2003@gmail.com をコピーしました",
+    openResume: "A4 レジュメを開く",
   },
 };
 
-export function DeskPropDrawer({
-  prop,
-  locale,
-  onClose,
-  onPrev,
-  onNext,
-  tourPosition,
-}: DeskPropDrawerProps) {
+export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosition }: DeskPropDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [copied, setCopied] = useState(false);
   const isOpen = prop !== null;
   const copy = DRAWER_COPY[locale];
 
   useEffect(() => {
+    setCopied(false);
     if (!isOpen) return;
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 30);
+    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40);
     return () => window.clearTimeout(focusTimer);
-  }, [isOpen]);
+  }, [isOpen, prop?.id]);
 
   useEffect(() => {
     if (!isOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "Escape") {
-        onClose();
-      } else if (event.key === "ArrowLeft" && onPrev) {
-        event.preventDefault();
-        onPrev();
-      } else if (event.key === "ArrowRight" && onNext) {
-        event.preventDefault();
-        onNext();
-      }
+      if (event.key === "Escape") onClose();
+      else if (event.key === "ArrowLeft" && onPrev) { event.preventDefault(); onPrev(); }
+      else if (event.key === "ArrowRight" && onNext) { event.preventDefault(); onNext(); }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose, onNext, onPrev]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = CONTACT_EMAIL;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+    }
+    setCopied(true);
+    showSpatialToast(copy.copyToast);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   const bullets = prop ? prop.bullets[locale] : [];
   const primaryHref = prop?.primaryHref ? prop.primaryHref(locale) : null;
   const primaryLabel = prop?.primaryCta ? prop.primaryCta[locale] : copy.defaultCta;
   const wipNotice = prop?.wipNotice ? prop.wipNotice[locale] : null;
   const externalLinks = prop?.externalLinks ?? [];
-  const hasTour = Boolean(onPrev && onNext);
+  const showContactUtility = prop?.id === "DESK_FIGURINE_ARISU" || prop?.id === "DESK_NOTEBOOK_CV";
+  const hasFooterNav = Boolean(onPrev && onNext);
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-200 ease-out ${
-        isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+      className={`fixed inset-0 z-40 flex items-end justify-center md:items-stretch md:justify-end ${
+        isOpen ? "pointer-events-auto" : "pointer-events-none"
       }`}
       aria-hidden={!isOpen}
     >
+      {/* Transparent click-outside layer so the 3D prop on the left third stays completely bright & unobstructed */}
       <button
         type="button"
         onClick={onClose}
         tabIndex={isOpen ? 0 : -1}
         aria-label={copy.closeLabel}
-        className="absolute inset-0 cursor-default bg-[#0e1a19]/55 backdrop-blur-[2px]"
+        className={`absolute inset-0 cursor-default bg-transparent transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0"}`}
       />
 
       <aside
         role="dialog"
         aria-modal="true"
         aria-labelledby="desk-prop-drawer-title"
-        className={`relative z-10 flex h-dvh w-full max-w-[440px] flex-col border-l border-hairline bg-rail text-ink shadow-2xl transition-transform duration-300 ease-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
+        className={`relative z-10 flex max-h-[54dvh] w-full flex-col rounded-t-2xl border-t border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] backdrop-blur-md transition-transform duration-300 md:h-dvh md:max-h-dvh md:max-w-[440px] md:rounded-none md:border-t-0 md:border-l ${
+          isOpen ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-x-full md:translate-y-0"
         }`}
       >
+        {/* Mobile grab handle indicator */}
+        <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-[var(--desk-border)]" />
+        </div>
+
         {prop ? (
           <>
-            <header className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-6">
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--desk-border)] px-5 py-4 sm:px-6">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-                  <span className="font-tabular text-matcha">{prop.index}</span>
-                  <span aria-hidden="true">/</span>
-                  <span className="editorial-chip">{prop.badge[locale]}</span>
-                </div>
-                <h2
-                  id="desk-prop-drawer-title"
-                  className="mt-2 font-display text-2xl leading-tight tracking-[-0.02em] text-ink"
-                >
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
+                  {prop.badge[locale]}
+                </p>
+                <h2 id="desk-prop-drawer-title" className="mt-1.5 font-display text-2xl leading-tight tracking-[-0.02em] text-[var(--desk-ink)]">
                   {prop.title[locale]}
                 </h2>
-                <p className="mt-1 text-sm text-muted">{prop.subtitle[locale]}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--desk-muted)] sm:text-sm">{prop.subtitle[locale]}</p>
               </div>
-
               <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={onClose}
-                aria-label={copy.closeLabel}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
+                ref={closeButtonRef} type="button" onClick={onClose} aria-label={copy.closeLabel}
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-              <p className="text-sm leading-relaxed text-ink/90">{prop.description[locale]}</p>
+            <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+              <p className="text-sm leading-relaxed text-[var(--desk-ink)]/92">{prop.description[locale]}</p>
 
               {wipNotice ? (
-                <div className="mt-5 rounded-lg border border-camellia/40 bg-camellia/10 px-4 py-3">
-                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-camellia">
-                    {copy.wipLabel}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-ink">{wipNotice}</p>
+                <div className="mt-4 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/55 px-4 py-3">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--desk-matcha)]">{copy.wipLabel}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--desk-ink)]">{wipNotice}</p>
                 </div>
               ) : null}
 
-              {bullets.length > 0 ? (
-                <section className="mt-6">
-                  <h3 className="editorial-kicker">{copy.detailsHeading}</h3>
-                  <ol className="mt-3 divide-y divide-hairline/80 border-t border-b border-hairline/80">
-                    {bullets.map((bullet, idx) => (
-                      <li key={`${prop.id}-${idx}`} className="flex gap-3 py-3 text-sm">
-                        <span className="font-mono font-tabular text-xs font-medium text-matcha">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="leading-relaxed text-ink/90">{bullet}</span>
-                      </li>
+              {prop.proof ? (
+                <section className="mt-5 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/35 p-4">
+                  <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">{copy.proofHeading}</h3>
+                  <dl className="space-y-2.5 text-xs leading-relaxed">
+                    <div className="border-b border-[var(--desk-border)] pb-2.5">
+                      <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-muted)]">{copy.challenge}</dt>
+                      <dd className="mt-0.5 text-[var(--desk-ink)]">{prop.proof.challenge[locale]}</dd>
+                    </div>
+                    <div className="border-b border-[var(--desk-border)] pb-2.5">
+                      <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-muted)]">{copy.architecture}</dt>
+                      <dd className="mt-0.5 text-[var(--desk-ink)]">{prop.proof.architecture[locale]}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-muted)]">{copy.outcome}</dt>
+                      <dd className="mt-0.5 text-[var(--desk-ink)]">{prop.proof.outcome[locale]}</dd>
+                    </div>
+                  </dl>
+                </section>
+              ) : null}
+
+              {showContactUtility ? (
+                <section className="mt-5 flex flex-col gap-2">
+                  <button
+                    type="button" onClick={() => void handleCopyEmail()}
+                    className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]"
+                  >
+                    <span className="inline-flex items-center gap-2 font-mono"><Mail className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />{CONTACT_EMAIL}</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--desk-matcha)]">
+                      {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                      {copied ? copy.copied : copy.copyEmail}
+                    </span>
+                  </button>
+                  {prop.id === "DESK_FIGURINE_ARISU" ? (
+                    <Link
+                      href={`/${locale}/resume`} onClick={onClose}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--desk-border)] px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />
+                      <span>{copy.openResume}</span>
+                    </Link>
+                  ) : null}
+                </section>
+              ) : null}
+
+              {bullets.length > 0 && !prop.proof ? (
+                <section className="mt-5">
+                  <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-muted)]">{copy.detailsHeading}</h3>
+                  <ul className="mt-2.5 divide-y divide-[var(--desk-border)] border-t border-b border-[var(--desk-border)]">
+                    {bullets.map((b, i) => (
+                      <li key={`${prop.id}-${i}`} className="py-2.5 text-xs leading-relaxed text-[var(--desk-ink)]/92 sm:text-sm">{b}</li>
                     ))}
-                  </ol>
+                  </ul>
                 </section>
               ) : null}
 
               {externalLinks.length > 0 ? (
-                <section className="mt-6">
-                  <h3 className="editorial-kicker">{copy.linksHeading}</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                <section className="mt-5">
+                  <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-muted)]">{copy.linksHeading}</h3>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
                     {externalLinks.map((link) => (
                       <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-4 py-2 font-mono text-xs text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
+                        key={link.url} href={link.url} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)]"
                       >
-                        <span>{link.label}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{link.label}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       </a>
                     ))}
                   </div>
@@ -181,41 +234,24 @@ export function DeskPropDrawer({
               ) : null}
             </div>
 
-            {primaryHref || hasTour ? (
-              <footer className="flex flex-col gap-3 border-t border-hairline bg-rail px-5 py-4 sm:px-6">
+            {primaryHref || hasFooterNav ? (
+              <footer className="flex flex-col gap-2.5 border-t border-[var(--desk-border)] px-5 py-3.5 sm:px-6">
                 {primaryHref ? (
                   <Link
-                    href={primaryHref}
-                    onClick={onClose}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-matcha px-5 py-2.5 text-sm font-medium text-on-matcha transition-colors duration-150 hover:bg-matcha-hover"
+                    href={primaryHref} onClick={onClose}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--desk-matcha)] px-5 text-sm font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-92"
                   >
-                    <span>{primaryLabel}</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{primaryLabel}</span><ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 ) : null}
-
-                {hasTour ? (
+                {hasFooterNav ? (
                   <nav aria-label={copy.tourLabel} className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={onPrev}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
-                    >
-                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{copy.prev}</span>
+                    <button type="button" onClick={onPrev} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]">
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{copy.prev}</span>
                     </button>
-                    {tourPosition ? (
-                      <span className="font-mono font-tabular text-xs tracking-[0.12em] text-muted">
-                        {tourPosition}
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={onNext}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
-                    >
-                      <span>{copy.next}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {tourPosition ? <span className="font-mono font-tabular text-[11px] text-[var(--desk-muted)]">{tourPosition}</span> : null}
+                    <button type="button" onClick={onNext} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)]">
+                      <span>{copy.next}</span><ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                   </nav>
                 ) : null}

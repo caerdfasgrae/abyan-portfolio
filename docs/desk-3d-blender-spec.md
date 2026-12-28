@@ -6,10 +6,10 @@
 ---
 
 ## 1. Confirmed Product Intent
-- **Outcome:** A memorable, interactive **Cozy Japanese Lo-Fi Engineer Desk** 3D showcase reflecting Abyan's real craft & hobbies (software/AI engineering, Jakarta–Saitama experience, Matcha/Kyoto calm, anime/game touch, Japanese Lo-Fi audio, gadgets, and **Amazfit Bip Max**) paired with the fast default Lite Monograph.
+- **Outcome:** A memorable, interactive **Cozy Japanese Lo-Fi Engineer Desk** 3D showcase reflecting Abyan's real craft & hobbies (software/AI engineering, Jakarta–Saitama experience, Matcha & Rain calm, anime/game touch, Japanese Lo-Fi audio, gadgets, and **Amazfit Bip Max**) paired with the fast default Lite Monograph.
 - **Mood & Dual Lighting:**
-  - **Dark Mode (Default — Midnight Lo-Fi Study):** Warm brass desk lamp (`#FFB96A`), moonlight + gentle rain streaks outside the window overlooking the nocturnal Matcha hills, soft glowing screens.
-  - **Light Mode (Morning Mist Study):** Crisp Kyoto/Saitama morning sunlight through the window, bright calm mist over the Matcha hills, desk lamp dimmed off.
+  - **Dark Mode (Default — Midnight Lo-Fi Study):** Warm brass desk lamp (`#FFB86B`), moonlight + gentle rain streaks outside the window overlooking the nocturnal Matcha hills, soft glowing screens.
+  - **Light Mode (Morning Mist Study):** Diffused overcast morning daylight through the window, calm mist over the Matcha hills, desk lamp dimmed off by default.
 - **Anti-Motion-Sickness Contract:** Bounded smooth orbit drag (clamped azimuth `±32°`, polar `58°..82°`), smooth click-to-focus camera easing (no whip-pans, no continuous camera wobble), full `prefers-reduced-motion` static fallback, and muted-by-default Web Audio procedural Lo-Fi + rain synthesizer.
 
 ---

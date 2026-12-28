@@ -2,6 +2,7 @@
 
 import { ArrowUp, ArrowUpRight, FileText, Mail } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MagneticCta } from "@/components/motion/magnetic-cta";
 import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary, Locale } from "@/i18n";
@@ -40,7 +41,10 @@ const FOOTER_COPY: Record<
 };
 
 export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const pathname = usePathname() || "";
   const copy = FOOTER_COPY[locale];
+
+  if (pathname.endsWith("/desk")) return null;
 
   const handleBackToTop = () => {
     const prefersReduced =

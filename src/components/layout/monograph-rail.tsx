@@ -168,6 +168,8 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
     );
   };
 
+  if (isDeskPage) return null;
+
   return (
     <>
       {/* Mobile / Tablet Single-Row Sticky Bar (< lg) */}

@@ -1,13 +1,13 @@
-# DESIGN.md — Matcha & Rain Editorial Monograph (`abyan-portfolio` v4.0)
+# DESIGN.md — Matcha & Rain Monograph (`abyan-portfolio` v4.1)
 
-**Governance:** `design-forge` v3.0+ (Mode 1 · *The Floor + Reflex Gates + Finish Checks*)  
-**Materiality:** Kyoto Rainy Moss Garden (*Matcha & Rain*) + Cinema 3D Cozy Kyoto Studio Desk  
-**Layout Topology:** Museum-Catalogue Left-Rail Monograph (`01`–`06` Index, Vertical Active Bar, ScrollSpy & Reading Hairline) + Inverted Deep-Pine Visual Showcase Band + Unboxed Editorial Honors, Open-Source & Career + Closing Colophon + Full-Bleed Phase 2 v4.0 Cinema 3D Studio Desk (`/[locale]/desk`)
+**Governance:** `design-forge` v2.0 (Mode 1 · *The Floor + Reflex Gates + Finish Checks*)  
+**Materiality:** Rainy Moss Garden (*Matcha & Rain Monograph*) + Studio-Grade 3D Interactive Desk (`Jakarta & Saitama`)  
+**Layout Topology:** Sticky Left-Rail Monograph (with ScrollSpy, `01`–`06` Catalogue Index & Reading Hairline; collapsed on `/[locale]/desk` for `>= 80%` *Ma*) + Inverted Deep-Pine Visual Showcase Band + Unboxed Editorial Honors, Open-Source & Career
 
 ---
 
 ## 1. Material Atmosphere & Vibe
-Inspired by a quiet Kyoto moss garden during morning mist: cool rain-washed mist paper (`#F4F6F1`), soft dew stone (`#E8EFE8`), deep wet pine (`#132322`), fresh ceremonial matcha (`#27543A` / `#8AD1A2`), and one sparing accent of *Tsubaki* camellia rose (`#9E3348` / `#F2A3B3`). Calm, poetic, human-crafted, and completely removed from generic dark-neon tech templates.
+Inspired by a quiet Japanese moss garden during morning mist and a rainy nocturnal Jakarta–Saitama study: cool rain-washed mist paper (`#F4F6F1`), soft dew stone (`#E8EFE8`), deep wet pine (`#132322`), fresh ceremonial matcha (`#27543A` / `#7FA67E` / `#8AD1A2`), and one sparing accent of *Tsubaki* camellia rose (`#9E3348` / `#F2A3B3`). Calm, restrained (*Weniger, aber besser*), human-crafted, and completely removed from generic dark-neon tech templates.
 
 ---
 
@@ -25,39 +25,32 @@ Inspired by a quiet Kyoto moss garden during morning mist: cool rain-washed mist
 | `--accent-on-matcha` | `#FFFFFF` | `#132322` | **8.69:1** / **9.08:1** (AAA) |
 | `--accent-camellia` | `#9E3348` | `#F2A3B3` | **6.39:1** / **8.26:1** (AA+/AAA) |
 
+### 2.1 `/[locale]/desk` 60-30-10 Studio Palette Tokens
+- **Midnight Lo-Fi (Default):** Ground `#121518` · Panel `rgba(18, 21, 24, 0.72)` (`blur(12px)`) · Walnut/Charcoal `#2B241F` / `#1E2226` · Hairline `rgba(236, 233, 226, 0.12)` · Ink `#ECE9E2` / `#9CA3A8` · Matcha `#7FA67E` · Tungsten `#FFB86B` (`2800K`).
+- **Morning Mist (Overcast Daylight):** Ground `#E9E7E1` · Panel `rgba(246, 244, 239, 0.78)` (`blur(12px)`) · Ash/Silver `#B89F84` / `#D6D3CB` · Hairline `rgba(26, 30, 34, 0.12)` · Ink `#1A1E22` / `#5A626A` · Matcha `#4E7A50` · Daylight `#F4F7FA` (`5600K`).
+
 ---
 
-## 3. Typography Voice & Editorial Utilities (Trilingual EN / JA / ID)
+## 3. Typography Voice (Trilingual `EN` / `日本語` / `ID`)
 - **Display Serif (`--font-display`):** `Fraunces` (EN/ID) paired seamlessly with `Shippori Mincho` (loaded exclusively on `/ja`) for warm editorial authority.
 - **Body Sans (`--font-sans`):** `Plus Jakarta Sans` + `Noto Sans JP` (loaded exclusively on `/ja`, `line-height: 1.7` EN/ID, `1.85` JA).
-- **Mono Metadata (`--font-mono`):** `JetBrains Mono` (`tabular-nums`) used strictly for section indices (`01`–`06`), years, language switchers, repository slugs, coordinates, tour progress (`01 / 07`), and technical stack metadata.
-- **CSS Utilities (`src/app/globals.css`):** `.editorial-kicker`, `.editorial-chip` / `.editorial-chip-stage`, `.editorial-rule` / `.editorial-rule-subtle`, and GPU-safe `.editorial-link-underline`.
+- **Mono Metadata (`--font-mono`):** `JetBrains Mono` (`tabular-nums`) used strictly for years, live `WIB`/`JST` clocks, uniform `EN` / `日本語` / `ID` switchers, preloader progress (`0–100%`), tour counters (`01 / 05`), and technical stack metadata.
 
 ---
 
-## 4. Layout Topology & Border Discipline (Anti-Boxiness Contract)
-1. **Desktop Sticky Left Monograph Rail (`lg:w-[276px]`, `lg:sticky lg:top-0 lg:h-dvh`)**: Holds the `AZ` seal, Abyan's name, `01`–`06` `font-mono font-tabular` index (including `06 3D Desk` at `/[locale]/desk`), vertical active indicator bar, 2px GPU-composited reading hairline, calm steady availability dot + `JKT · WIB (UTC+7) — TYO · JST (UTC+9)` colophon (zero pulsing slop), `EN · 日本語 · ID` switcher (`min-h-[44px]`), Light/Dark toggle, and `⌘K` trigger.
-2. **Mobile Header & Drawer (`< lg`, zero overflow at `375px`)**: Single-row sticky header with `min-h-[44px]` controls, `01`–`06` drawer index, localized `⌘K` trigger, and coordinate colophon.
-3. **Localized Command Palette (`⌘K` / `Ctrl+K`)**: Fully localized for `en` / `id` / `ja` with grouped sections (including `3D Desk` navigation) and `↑↓` / `↵` / `Esc` keycap footer.
-4. **Open Editorial Hero + Live Three.js / GLSL 3D Stage**: Large Fraunces headline with primary, Resume, and trilingual **Explore 3D Desk** (`/[locale]/desk`) CTAs paired with a lazy-loaded Three.js WebGL stage combining **Procedural GLSL Kyoto Mist Condensation Reveal**, **Interactive Dew Particle Field**, and **3D Sculpted Drifting Matcha Tea Leaves**.
-5. **Full-Bleed Inverted Deep-Pine Showcase Band (`#132322`)**: Showcases ONLY the **2 real ecosystems** (`CelenganKita` & `Arisu AI`, with honest *"Smartwatch: Still in Development"* framing and zero broken private repo links) inside interactive **Dew-Glass Depth Stages**.
-6. **Borderless Honors, Open Source & Experience Sections**: **1st Place National PeDaS 2026** (`PEDAS-2026`), unboxed **Public Open-Source & Research** strip (`arisu-computer-use`, `arisu-flow`, `PEDAS-2026`, `gdrive-onedrive-switch`), and clean chronological experience rows.
-7. **Editorial Closing Colophon (`editorial-footer.tsx`)**: Crisp hairline divider, localized colophon kicker, contact & A4 resume actions, subtle edition stamp, and localized `Back to top` button (`min-h-[44px]`).
+## 4. Layout Topology & Border Discipline (v3.0–v4.1 Editorial Monograph)
+1. **Desktop Sticky Left Rail (`lg:w-[276px]`, `lg:sticky lg:top-0 lg:h-dvh`)**: Holds the `AZ` seal, Abyan Nandana Zachary's name, `01`–`06` `font-tabular` index prefixes with vertical `bg-matcha` active bar, 2px GPU-composited reading progress hairline, calm availability & `JKT · WIB (UTC+7) — TYO · JST (UTC+9)` colophon, uniform `EN · 日本語 · ID` switcher (`min-h-[44px]`), Light/Dark toggle, and `⌘K` Command Palette trigger — collapsed on `/[locale]/desk` to preserve `>= 80%` *Ma*.
+2. **Mobile Sticky Header & Drawer (`< lg`)**: Single-row `min-h-[44px]` header with zero horizontal overflow at `375px`/`390px`, uniform `EN` / `日本語` / `ID` switcher, and `⌘K` quick search trigger inside the drawer.
+3. **Localized Command Palette (`⌘K`) & Editorial Footer Colophon**: Full `EN` / `日本語` / `ID` localization; footer hidden on `/[locale]/desk` for zero scroll-trapping.
+4. **Open Editorial Hero + Live Three.js / GLSL 3D Stage**: Large Fraunces headline with primary, Resume, and trilingual **Explore 3D Desk** (`/[locale]/desk`) CTAs paired with a lazy-loaded Three.js WebGL stage combining **Procedural GLSL Mist Condensation Reveal**, **Interactive Dew Particle Field**, and **3D Sculpted Drifting Matcha Tea Leaves**.
+5. **Full-Bleed Inverted Deep-Pine Showcase Band (`#132322`)**: Showcases ONLY the **2 real ecosystems** (`CelenganKita` & `Arisu AI`, with honest *"Smartwatch: Still in Development"* framing and zero broken private repo links) inside interactive **Dew-Glass Depth Stages** separated by a single hairline rule.
+6. **Borderless Honors, Open Source & Experience Sections**: **1st Place National PeDaS 2026** (linked directly to `PEDAS-2026` on GitHub), an unboxed **Public Open-Source & Research** strip (`arisu-computer-use`, `arisu-flow`, `PEDAS-2026`, `gdrive-onedrive-switch`), and clean chronological experience rows.
 
 ---
 
-## 5. Phase 2 v4.0 Cinema 3D Cozy Kyoto Studio Desk (`/[locale]/desk`)
-Lite Mode (`/[locale]`) remains the default instant entry point; `/[locale]/desk` launches a **100% full-bleed edge-to-edge studio viewport** (`h-[calc(100dvh-65px)] lg:h-dvh`) with automatic Blender `.glb` drop-in (`public/models/desk/manifest.json`):
-- **Enclosed Kyoto Room & Procedural PBR Textures**: Full enclosed plaster/cedar studio shell (`desk-room-decor.ts`, `desk-procedural-room.ts`) with recessed cedar window alcove, walnut floorboards, floating cedar shelves, *Andon* washi lantern, procedural offscreen `<canvas>` wood/plaster/felt/contact-AO/art textures (`desk-textures.ts`), and sculpted hero props (`desk-props-craft.ts`, `desk-procedural-props.ts`, `desk-screen-textures.ts`).
-- **4-Layer Parallax Window & Bespoke GLSL Shaders (`desk-shaders.ts`)**: Window raindrop condensation glass, gradient moon/star/dawn sky backdrop, diagonal volumetric Komorebi/moonlight shafts, swaying outdoor bamboo + curved Matcha Valley panorama, and soft-disc drifting dust motes.
-- **Cinema PBR Lighting & Reflections (`desk-scene-canvas.tsx`)**: `PCFSoftShadowMap`, `ACESFilmicToneMapping`, lightweight procedural `PMREMGenerator` studio reflections, 5-light practical rig (brass lamp spot, window key, monitor bounce, *Andon* lantern point, hemisphere + depth fog) with real-time theme/lamp lerp, opening dolly-in, damped mouse parallax, glowing tabletop hover ring, and 0-rerender 3D-projected spatial tooltip.
-- **Full-Bleed Studio HUD, 4 Camera Presets & Guided Exhibition Tour**: Floating top HUD pill clusters (`← Back to Lite Mode`, weather status pill, 4 localized camera presets — `Overview` / `Workspace` / `Lo-Fi` / `Window` with `1`–`4` & `0` keyboard shortcuts — Tour trigger, Lamp, Audio, Theme, Reset), non-truncating floating hint pill + single-row horizontally scrollable Quick Prop Dock (`<= 2` `backdrop-blur` surfaces across the entire view), and `DeskPropDrawer` Guided Exhibition Tour (`Previous` / `01 / 07` / `Next` + `ArrowLeft`/`ArrowRight` & `Escape` keyboard support).
-- **Weather-Reactive Procedural Lo-Fi Soundscape (`desk-lofi-audio.ts`)**: Muted by default until interaction; extended warm Rhodes jazz-lofi chords + subtle vinyl crackle + live `setMode(isDark)` crossfade between Midnight Rain patter and Morning Mist breeze with occasional Kyoto glass *furin* wind chimes.
-
----
-
-## 6. Three.js, GLSL & GSAP Hard Guardrails
-- Dynamic client-only import (`next/dynamic`, `ssr: false`) with static Uji tea valley fallback for `prefers-reduced-motion: reduce`, missing WebGL, or `webglcontextlost`.
-- Strictly named imports from `three` (zero `import * as THREE`), `devicePixelRatio` capped, `powerPreference: "low-power"`, automatic rAF pause off-screen (`IntersectionObserver`) and on hidden tabs (`visibilitychange`), and explicit `.dispose()` of every geometry, material, texture, `PMREMGenerator`/render target, and renderer on unmount.
-- GSAP + ScrollTrigger wrapped strictly inside `gsap.context()` with `ctx.revert()` cleanup; bypassed under `prefers-reduced-motion: reduce`; GPU-only `transform`/`opacity` and never `scale(0)`.
-- Zero `h-screen` (use `h-dvh` / `min-h-dvh`), zero `transition-all`, zero `animate-pulse`, zero `<Sparkles>`, `min-h-[44px]` mobile touch targets, zero horizontal overflow at `375px`.
+## 5. Studio-Grade 3D Interactive Desk (`/[locale]/desk`)
+- **Zero-Scroll `100dvh` Spatial Studio & `>= 80%` *Ma***: Full-bleed WebGL2 canvas wrapped in a React **WebGL ErrorBoundary** and **Monograph Progressive Preloader** (`0–100%` `tabular-nums` + instant Lite Mode link).
+- **Calibrated PBR Realism & Motivated Three-Point Kelvin Lighting**: `ACESFilmicToneMapping`, `PCFSoftShadowMap`, procedural `PMREMGenerator` reflections, `2800K` tungsten desk lamp key (`#FFB86B`) vs `6800K–7500K` nocturnal window rain fill (`#7A99C2`) + silhouette rim light in Midnight Lo-Fi, smoothly interpolated (`650–800ms`) into `5600K` overcast Morning Mist (`#EEF3F8`) with incandescent `~180ms` lamp warm-up/cool-down, plus Matte/Satin/Clearcoat-Ceramic/Optical-Glass roughness separation.
+- **Gestalt 3-Zone Editorial HUD**: Replaces flat `01–11` pills with **Featured Engineering** (`Arisu AI`, `CelenganKita`, `Bip Max`), **Dossier & Profile** (`About`, `Honors`, `Resume`, `Hobbies`, `Say Hi`), and an isolated corner **Studio Utility Rail** (`Lamp`, `Window`, `Theme`, `Audio` muted by default, `?` shortcuts), plus auto-fading onboarding hint.
+- **Rule-of-Thirds Focus, Recruiter Proof Drawer & 5-Stop Guided Tour**: Off-center left-third desktop framing so the right frosted drawer (`440px`) never obscures the inspected prop; mobile bottom sheet (`< 768px`) framing the prop in the upper half; structured **Engineering Proof Matrix** (`Challenge · Architecture / Stack · Outcome`) + one-click email copy; and a 5-stop cinematic tour (`01 / 05` Overview → Arisu AI → Bip Max → CelenganKita → Resume & Collaborate).
+- **Hybrid `.glb` Drop-In & Strict Lifecycle Guardrails**: Auto-swaps optional Draco `.glb` bundles listed in `public/models/desk/manifest.json`; dynamic DPR clamping (`[1, 1.5]` desktop / `[1, 1.25]` mobile), named Three.js imports only, hidden-tab & off-screen pause, `webglcontextlost` recovery, `prefers-reduced-motion: reduce` fallback, and complete GPU disposal.

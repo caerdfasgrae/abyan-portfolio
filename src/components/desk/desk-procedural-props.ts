@@ -130,6 +130,7 @@ function buildWatch(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTr
 
   const screen = place(head, t, new PlaneGeometry(0.0365, 0.0425), t.mat(new MeshBasicMaterial({ map: screens.amazfit })), 0, 0, 0.007, false);
   screen.name = "SCREEN_AMAZFIT";
+  place(head, t, new PlaneGeometry(0.037, 0.043), m.screenGlass, 0, 0, 0.0078, false).raycast = () => {};
   g.add(head);
   return g;
 }

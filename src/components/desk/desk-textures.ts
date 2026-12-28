@@ -10,7 +10,7 @@ export interface DeskProceduralTextures {
   matchaFoam: CanvasTexture;
   plaquePlate: CanvasTexture;
   notebookPages: CanvasTexture;
-  kyotoPoster: CanvasTexture;
+  studioPoster: CanvasTexture;
   figurineFace: CanvasTexture;
   dispose: () => void;
 }
@@ -233,7 +233,7 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
     ctx.fillStyle = gutter; ctx.fillRect(236, 0, 40, 384);
   });
 
-  const kyotoPoster = makeTex(256, 340, true, false, (ctx) => {
+  const studioPoster = makeTex(256, 340, true, false, (ctx) => {
     ctx.fillStyle = "#f2ebdc"; ctx.fillRect(0, 0, 256, 340);
     const sky = ctx.createLinearGradient(0, 18, 0, 240);
     sky.addColorStop(0, "#bfd1c8"); sky.addColorStop(0.58, "#e3dfd0"); sky.addColorStop(1, "#eccca8");
@@ -251,7 +251,7 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
     }
     ctx.fillStyle = "#f4cb66"; ctx.beginPath(); ctx.arc(72, 254, 6, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#b83c32"; ctx.fillRect(204, 272, 20, 20);
-    ctx.fillStyle = "#f2ebdc"; ctx.font = "700 12px serif"; ctx.fillText("京", 208, 286);
+    ctx.fillStyle = "#f2ebdc"; ctx.font = "700 12px serif"; ctx.fillText("茶", 208, 286);
   });
 
   const figurineFace = makeTex(256, 256, true, false, (ctx) => {
@@ -273,11 +273,11 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
 
   const all = [
     woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, matchaFoam, plaquePlate, notebookPages, kyotoPoster, figurineFace,
+    softGlow, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
   ];
   return {
     woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, matchaFoam, plaquePlate, notebookPages, kyotoPoster, figurineFace,
+    softGlow, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
     dispose: () => { for (const tex of all) tex.dispose(); },
   };
 }

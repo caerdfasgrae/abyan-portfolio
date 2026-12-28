@@ -2,9 +2,12 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Color,
   DoubleSide,
+  type MeshStandardMaterial,
   Points,
   ShaderMaterial,
+  type Texture,
 } from "three";
 import type { ResourceTracker } from "./desk-procedural-props";
 
@@ -68,11 +71,15 @@ void main() {
   float rainBeads = clamp(l1.x + l2.x * 0.75 + micro * 0.35, 0.0, 1.0) * uRain;
   float rainTrails = clamp(l1.y + l2.y * 0.7, 0.0, 1.0) * uRain;
   float rainGlint = clamp(l1.z + l2.z * 0.8 + micro * 0.25, 0.0, 1.0) * uRain;
+  // Cheap optical droplet lens refraction: warm tungsten bottom rim + cool moon top caustic
+  float lensCaustic = smoothstep(0.22, 0.88, rainBeads) * (1.0 - rainGlint * 0.4);
+  vec3 warmCaustic = vec3(1.0, 0.78, 0.48) * smoothstep(0.62, 0.12, vUv.x) * lensCaustic * 0.38;
+  vec3 moonCaustic = vec3(0.64, 0.84, 1.0) * smoothstep(0.32, 0.82, vUv.y) * rainGlint * 0.55;
 
-  vec3 nightTint = vec3(0.075, 0.105, 0.13);
-  vec3 beadColor = mix(vec3(0.62, 0.75, 0.88), vec3(1.0, 0.82, 0.58), 0.28);
-  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.5 + rainGlint * 0.82, 0.0, 1.0));
-  float nightAlpha = 0.07 + edgeMist * 0.14 * (0.45 + 0.55 * uRain) + rainTrails * 0.13 + rainBeads * 0.20 + rainGlint * 0.26;
+  vec3 nightTint = vec3(0.068, 0.098, 0.124);
+  vec3 beadColor = mix(vec3(0.62, 0.78, 0.92), vec3(1.0, 0.82, 0.58), 0.32);
+  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.52 + rainGlint * 0.85, 0.0, 1.0)) + warmCaustic + moonCaustic;
+  float nightAlpha = 0.065 + edgeMist * 0.14 * (0.45 + 0.55 * uRain) + rainTrails * 0.13 + rainBeads * 0.22 + rainGlint * 0.28;
 
   float sheen = smoothstep(0.2, 0.9, sin((vUv.x * 0.9 + vUv.y * 0.45) * 3.14159));
   vec3 dayCol = mix(vec3(0.91, 0.92, 0.90), vec3(0.96, 0.97, 0.96), sheen * 0.55);
@@ -288,4 +295,64 @@ export function createDustMotesSystem(
   points.name = "STUDIO_DUST_MOTES";
   points.raycast = () => {};
   return { points, material };
+}
+
+/**
+ * Cheap Real-Time Fake Subsurface Scattering / Backlit Translucency patch (<0.1ms GPU).
+ * Ideal for Washi paper lanterns, emerald banker's glass shades, and backlit bamboo leaves.
+ */
+export function applyFakeTranslucencyPatch(
+  mat: MeshStandardMaterial,
+  glowHex: number,
+  strength: { value: number },
+): void {
+  const glowColor = new Color(glowHex);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uSssColor = { value: glowColor };
+    shader.uniforms.uSssStrength = strength;
+    shader.fragmentShader =
+      `uniform vec3 uSssColor;\nuniform float uSssStrength;\n` +
+      shader.fragmentShader.replace(
+        "#include <dithering_fragment>",
+        `
+        vec3 sssView = normalize(vViewPosition);
+        float sssRim = pow(1.0 - abs(dot(normalize(normal), sssView)), 1.65);
+        gl_FragColor.rgb += uSssColor * (0.22 + 0.78 * sssRim) * uSssStrength;
+        #include <dithering_fragment>
+        `,
+      );
+  };
+  mat.customProgramCacheKey = () => `desk-sss-${glowHex.toString(16)}`;
+  mat.needsUpdate = true;
+}
+
+/**
+ * Injects Dual-State Baked GI + Contact AO Lightmaps (UV1) with smooth Midnight <-> Morning crossfade.
+ * Uses Three.js r188 `lightMap` / `uv1` convention with zero real-time shadow recalculation overhead.
+ */
+export function applyDualLightmapPatch(
+  mat: MeshStandardMaterial,
+  nightMap: Texture,
+  dayMap: Texture,
+  darkBlendUniform: { value: number },
+): void {
+  nightMap.channel = 1;
+  dayMap.channel = 1;
+  mat.lightMap = nightMap;
+  mat.lightMapIntensity = 1.0;
+
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uDayLightMap = { value: dayMap };
+    shader.uniforms.uDarkBlend = darkBlendUniform;
+    shader.fragmentShader =
+      `uniform sampler2D uDayLightMap;\nuniform float uDarkBlend;\n` +
+      shader.fragmentShader.replace(
+        "vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
+        `vec4 nightLm = texture2D( lightMap, vLightMapUv );
+         vec4 dayLm = texture2D( uDayLightMap, vLightMapUv );
+         vec4 lightMapTexel = mix( dayLm, nightLm, uDarkBlend );`,
+      );
+  };
+  mat.customProgramCacheKey = () => "desk-dual-uv1-lightmap-v6";
+  mat.needsUpdate = true;
 }

@@ -13,3 +13,4 @@ tests/
 qa-screenshots/
 qa-screenshots-desk.zip
 .agents/
+scripts/blender-desk-v6/

@@ -131,60 +131,130 @@ function txt(
 function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = isDark ? "#08100d" : "#0e1915";
+
+  // Deep Matcha Monograph Studio OS backdrop
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, isDark ? "#0a1310" : "#101c17");
+  bg.addColorStop(1, isDark ? "#0d1714" : "#15241e");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
+  // Top macOS/Studio window chrome
   ctx.fillStyle = isDark ? "#12201b" : "#182922";
-  ctx.fillRect(0, 0, w, 38);
-  ctx.fillStyle = "rgba(130,212,168,0.14)";
-  ctx.fillRect(0, 37, w, 1);
-  ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 22 + i * 19, 19, 5.5, c));
-  txt(ctx, "arisu-mcp  ·  jkt–tyo", 88, 23, "#cde0d6", `600 13px ${MONO}`);
-  fillRRect(ctx, w - 122, 9, 106, 20, 10, "rgba(127,166,126,0.18)");
-  txt(ctx, "● LOCAL MCP", w - 110, 22, "#7fa67e", `700 10px ${MONO}`);
+  ctx.fillRect(0, 0, w, 50);
+  ctx.fillStyle = "rgba(130,212,168,0.16)";
+  ctx.fillRect(0, 49, w, 1.5);
+  ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 28 + i * 22, 25, 6.5, c));
+  txt(ctx, "abyan.studio  ·  JKT ↔ TYO", 104, 30, "#d8eae0", `600 16px ${MONO}`);
 
-  fillRRect(ctx, 16, 52, 184, h - 68, 12, "#101c18", "rgba(127,166,126,0.18)");
-  txt(ctx, "MCP NODE GRAPH", 30, 74, "#7fa67e", `700 11px ${MONO}`);
-  ctx.strokeStyle = "rgba(127,166,126,0.35)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(39, 106);
-  ctx.lineTo(39, 212);
-  ctx.stroke();
+  // Mini nav tabs in chrome
+  const tabs = ["Overview", "Projects", "Arisu Graph", "Career"];
+  tabs.forEach((label, i) => {
+    const tx = 430 + i * 108;
+    const active = i === 0;
+    fillRRect(
+      ctx, tx, 12, 98, 26, 8,
+      active ? "rgba(127,166,126,0.24)" : "rgba(255,255,255,0.03)",
+      active ? "rgba(127,166,126,0.45)" : "rgba(255,255,255,0.06)",
+    );
+    txt(ctx, label, tx + 49, 29, active ? "#edf6f1" : "#8da89a", `600 12px ${SANS}`, "center");
+  });
+  ctx.textAlign = "left";
 
-  ([
-    ["computer-use", "READY · SOCK", "#7fa67e"],
-    ["arisu-flow", "ACTIVE · DAG", "#a3bda2"],
-    ["watch-sync", "WIP · ZEPP", "#e8b468"],
-  ] as const).forEach(([name, status, c], i) => {
-    const y = 88 + i * 54;
-    fillRRect(ctx, 48, y, 140, 42, 8, "#172822");
-    dot(ctx, 39, y + 21, 4.5, c);
-    txt(ctx, name, 58, y + 18, "#edf6f1", `600 12px ${MONO}`);
-    txt(ctx, status, 58, y + 33, c, `600 10px ${MONO}`);
+  fillRRect(ctx, w - 156, 12, 134, 26, 13, "rgba(127,166,126,0.18)");
+  txt(ctx, "● PORTFOLIO OS", w - 142, 29, "#8ec18d", `700 11.5px ${MONO}`);
+
+  // Left Column: Hero Monograph Card + Mini MCP Node Graph Accent
+  fillRRect(ctx, 24, 68, 412, 272, 16, "#101c18", "rgba(127,166,126,0.22)", 1.2);
+  txt(ctx, "00 / SOFTWARE & AI SYSTEMS ENGINEER", 44, 102, "#8ec18d", `700 12px ${MONO}`);
+  txt(ctx, "Abyan Nandana", 44, 146, "#f4f9f6", `700 34px ${SANS}`);
+  txt(ctx, "Zachary", 44, 184, "#cde3d6", `600 32px ${SANS}`);
+  txt(ctx, "Calm full-stack systems, enterprise Java,", 44, 218, "#9fb8ab", `500 15px ${SANS}`);
+  txt(ctx, "and local-first AI agents · Jakarta ↔ Saitama", 44, 240, "#9fb8ab", `500 15px ${SANS}`);
+
+  // 3 Highlight Metrics inside Hero
+  const stats = [
+    ["PeDaS 2026", "#1 National", "#ffb86b"],
+    ["PT Softem", "Spring Boot", "#7fa67e"],
+    ["GPA 3.83", "Unsada", "#a3bda2"],
+  ] as const;
+  stats.forEach(([k, v, c], i) => {
+    const sx = 44 + i * 126;
+    fillRRect(ctx, sx, 262, 116, 58, 10, "#15251f", "rgba(255,255,255,0.08)");
+    txt(ctx, k, sx + 12, 286, c, `700 13px ${MONO}`);
+    txt(ctx, v, sx + 12, 306, "#dbeae1", `600 12px ${SANS}`);
   });
 
-  txt(ctx, "LO-FI / ACTIVITY", 30, 274, "#7a9e8d", `600 10px ${MONO}`);
-  for (let i = 0; i < 12; i++) {
-    const bh = Math.round(10 + (0.28 + 0.72 * Math.abs(Math.sin(tick * 0.65 + i * 0.72))) * 34);
-    fillRRect(ctx, 30 + i * 13, 326 - bh, 8, bh, 3, i % 3 === 0 ? "#ffb86b" : "#7fa67e");
+  // Bottom-Left: Compact Live MCP Node Graph & Lo-Fi Activity Strip (preserves terminal craft!)
+  fillRRect(ctx, 24, 356, 412, 220, 16, "#0d1713", "rgba(127,166,126,0.18)", 1.2);
+  txt(ctx, "LIVE MCP NODE GRAPH · ARISU", 44, 386, "#7fa67e", `700 12px ${MONO}`);
+  const nodes = [
+    ["computer-use", "SOCK", "#7fa67e"],
+    ["arisu-flow", "DAG", "#a3bda2"],
+    ["watch-sync", "WIP", "#e8b468"],
+  ] as const;
+  ctx.strokeStyle = "rgba(127,166,126,0.4)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(96, 424);
+  ctx.lineTo(356, 424);
+  ctx.stroke();
+  nodes.forEach(([name, st, col], i) => {
+    const nx = 44 + i * 128;
+    fillRRect(ctx, nx, 404, 118, 46, 9, "#152620", "rgba(127,166,126,0.22)");
+    dot(ctx, nx + 14, 427, 4.5, col);
+    txt(ctx, name, nx + 26, 423, "#eaf4ef", `600 11px ${MONO}`);
+    txt(ctx, st, nx + 26, 439, col, `600 10px ${MONO}`);
+  });
+
+  // Animated Lo-Fi Equalizer + Mini Terminal Prompt
+  txt(ctx, "$ arisu-mcp --status  ·  ready", 44, 480, "#ffb86b", `500 13px ${MONO}`);
+  for (let i = 0; i < 18; i++) {
+    const bh = Math.round(12 + (0.26 + 0.74 * Math.abs(Math.sin(tick * 0.65 + i * 0.64))) * 46);
+    fillRRect(ctx, 44 + i * 20, 554 - bh, 12, bh, 4, i % 4 === 0 ? "#ffb86b" : "#7fa67e");
   }
 
-  fillRRect(ctx, 214, 52, w - 230, h - 68, 12, "#0b1411", "rgba(127,166,126,0.16)");
-  fillRRect(ctx, 214, 52, w - 230, 30, 12, "#13221d");
-  ctx.fillRect(214, 70, w - 230, 12);
-  txt(ctx, "terminal  ·  arisu-flow/session.ts", 230, 71, "#9bc2b0", `600 11px ${MONO}`);
-  ([
-    ["$ arisu-mcp start --local", "#ffb86b"],
-    ["✓ bridge: unix://arisu.sock ready", "#7fa67e"],
-    ["✓ tools: screen · input · workflow", "#7fa67e"],
-    ["✓ guardrails: confirm-gate active", "#7fa67e"],
-    ["$ arisu flow run study-sync", "#ffb86b"],
-    ["  nodes: [computer-use] → [arisu-flow]", "#cde2d8"],
-    ["  note: calm craft · Jakarta ↔ Saitama", "#9fc2b2"],
-  ] as const).forEach(([line, c], i) => txt(ctx, line, 232, 114 + i * 30, c, `500 14px ${MONO}`));
-  txt(ctx, ">", 232, 332, "#ffb86b", `700 14px ${MONO}`);
-  if (tick % 4 < 2) { ctx.fillStyle = "#7fa67e"; ctx.fillRect(248, 319, 9, 16); }
+  // Right Column: Featured Projects Showcase Cards
+  txt(ctx, "01 / FEATURED SYSTEMS", 458, 92, "#8ec18d", `700 12.5px ${MONO}`);
+
+  // Card 1: CelenganKita
+  fillRRect(ctx, 456, 106, w - 480, 178, 16, "#111e19", "rgba(127,166,126,0.22)", 1.2);
+  fillRRect(ctx, 476, 126, 146, 24, 12, "rgba(127,166,126,0.18)");
+  txt(ctx, "FULL-STACK PWA · OCR", 488, 142, "#8ec18d", `700 10.5px ${MONO}`);
+  txt(ctx, "CelenganKita", 476, 180, "#ffffff", `700 26px ${SANS}`);
+  txt(ctx, "Shared household savings & receipt OCR tracker", 476, 208, "#aec4b8", `500 15px ${SANS}`);
+  txt(ctx, "with real-time balance sync for couples & families.", 476, 230, "#9ab2a5", `500 14px ${SANS}`);
+  ["Next.js", "TypeScript", "Supabase", "OCR"].forEach((tag, i) => {
+    const tx = 476 + i * 96;
+    fillRRect(ctx, tx, 246, 86, 24, 7, "rgba(255,255,255,0.06)");
+    txt(ctx, tag, tx + 43, 262, "#cde0d5", `600 11.5px ${MONO}`, "center");
+  });
+  ctx.textAlign = "left";
+
+  // Card 2: Arisu AI Ecosystem
+  fillRRect(ctx, 456, 300, w - 480, 178, 16, "#111e19", "rgba(255,184,107,0.24)", 1.2);
+  fillRRect(ctx, 476, 320, 152, 24, 12, "rgba(255,184,107,0.16)");
+  txt(ctx, "LOCAL-FIRST AI · MCP", 488, 336, "#ffb86b", `700 10.5px ${MONO}`);
+  txt(ctx, "Arisu AI Ecosystem", 476, 374, "#ffffff", `700 26px ${SANS}`);
+  txt(ctx, "Desktop automation MCP server, Arisu Lens zero-credit", 476, 402, "#aec4b8", `500 15px ${SANS}`);
+  txt(ctx, "reader, YAML DAG flows, and Amazfit Zepp OS bridge.", 476, 424, "#9ab2a5", `500 14px ${SANS}`);
+  ["Python", "MCP", "CDP", "Zepp OS"].forEach((tag, i) => {
+    const tx = 476 + i * 96;
+    fillRRect(ctx, tx, 440, 86, 24, 7, "rgba(255,255,255,0.06)");
+    txt(ctx, tag, tx + 43, 456, "#cde0d5", `600 11.5px ${MONO}`, "center");
+  });
+  ctx.textAlign = "left";
+
+  // Bottom-Right: Interactive Focus Prompt Banner
+  fillRRect(ctx, 456, 494, w - 480, 82, 16, "#162921", "rgba(127,166,126,0.45)", 1.5);
+  txt(ctx, "CLICK MONITOR TO EXPLORE FULL PORTFOLIO", 480, 528, "#edf7f2", `700 15px ${MONO}`);
+  txt(ctx, "Scrollable case studies · Live Arisu graph · Resume (A4) ↗", 480, 554, "#9cc7a1", `500 14px ${SANS}`);
+  if (tick % 4 < 2) {
+    dot(ctx, w - 52, 535, 7, "#ffb86b");
+  } else {
+    dot(ctx, w - 52, 535, 7, "#7fa67e");
+  }
+
   texture.needsUpdate = true;
 }
 
@@ -331,10 +401,11 @@ function drawCelenganScreen(
   tab: CelenganScreenTab,
   displayBonus: number,
   pulse: number,
+  isDark: boolean,
 ): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = "#faf7f0";
+  ctx.fillStyle = "#ebe6dc";
   ctx.fillRect(0, 0, w, h);
 
   const img = images[tab];
@@ -418,6 +489,12 @@ function drawCelenganScreen(
     }
   }
 
+  // Gentle anti-blowout luminance clamp for light tabs so ACES Filmic never washes out white UI
+  if (tab !== "savings") {
+    ctx.fillStyle = isDark ? "rgba(22, 20, 18, 0.22)" : "rgba(22, 24, 22, 0.08)";
+    ctx.fillRect(0, 0, w, h);
+  }
+
   texture.needsUpdate = true;
 }
 
@@ -458,7 +535,7 @@ export function createDeskScreenTextures(
   initialDark: boolean,
   initialLocale: Locale = "en",
 ): DeskScreenTextures {
-  const arisu = makeScreen(640, 384);
+  const arisu = makeScreen(1024, 600);
   const celengan = makeScreen(440, 860);
   const amazfit = makeScreen(512, 600);
   const handheld = makeScreen(640, 320);
@@ -518,7 +595,7 @@ export function createDeskScreenTextures(
   }
 
   drawArisuScreen(arisu, initialDark, 0);
-  drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse);
+  drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse, initialDark);
   drawAmazfitScreen(amazfit, watchImages, state.watchMode, prevWatchMode, watchBlend, new Date(), state.locale);
   drawHandheldScreen(handheld, handheldImages, state.handheldCartridge, handheldFlash);
 
@@ -595,9 +672,9 @@ export function createDeskScreenTextures(
       celenganPulse = Math.max(0, celenganPulse - dt / 1.05);
       celenganDirty = true;
     }
-    if (celenganDirty) {
+    if (celenganDirty || themeChanged) {
       celenganDirty = false;
-      drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse);
+      drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse, isDark);
     }
 
     // 4. Handheld console (4 actual cartridges + subtle swap flash)

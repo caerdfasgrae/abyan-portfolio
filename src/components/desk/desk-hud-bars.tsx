@@ -176,7 +176,7 @@ export function DeskUtilityRail(props: {
   const { copy, isDark, lampOn, rainEnabled, audioPlaying, showLegend, onToggleLamp, onToggleRain, onToggleTheme, onToggleAudio, onReset, onToggleLegend } = props;
 
   return (
-    <div className="pointer-events-auto absolute right-3 bottom-[84px] z-20 flex flex-col items-end gap-2 sm:right-4 sm:bottom-4">
+    <div className="pointer-events-auto absolute right-3 bottom-[92px] z-20 flex flex-col items-end gap-2 sm:right-4 sm:bottom-24">
       {showLegend ? (
         <div
           role="dialog" aria-label={copy.shortcutsTitle}

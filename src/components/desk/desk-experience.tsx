@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskPropDock, DeskTopBar, DeskUtilityRail, type DeskHudCopy } from "@/components/desk/desk-hud-bars";
 import { createDeskLofiAudio, type DeskLofiAudioController } from "@/components/desk/desk-lofi-audio";
+import { DeskMonitorPortal } from "@/components/desk/desk-monitor-portal";
 import { DeskPropDrawer } from "@/components/desk/desk-prop-drawer";
 import { DESK_PROP_LIST, DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import { type DeskCameraPreset, DeskSceneLoader } from "@/components/desk/desk-scene-loader";
@@ -28,7 +29,7 @@ const COPY: Record<Locale, DeskHudCopy & {
   tSayHi: string; tCelenganAdded: string; tCartridgePrefix: string; tWatchModePrefix: string;
 }> = {
   en: {
-    back: "Back to Lite Mode", resume: "Resume (A4)", resumeAria: "Open printable A4 Resume", presetGroup: "Camera presets",
+    back: "Lite Mode", resume: "Resume (A4)", resumeAria: "Open printable A4 Resume", presetGroup: "Camera presets",
     pOverview: "Overview", pWorkspace: "Workspace", pLofi: "Audio Corner", pWindow: "Window",
     tour: "Tour", tourAria: "Start 5-stop guided studio tour",
     lampOn: "Turn desk lamp off", lampOff: "Turn desk lamp on",
@@ -52,7 +53,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tWatchModePrefix: "Bip Max",
   },
   id: {
-    back: "Kembali ke Mode Ringan", resume: "Resume (A4)", resumeAria: "Buka Resume A4 siap cetak", presetGroup: "Preset kamera",
+    back: "Mode Ringan", resume: "Resume (A4)", resumeAria: "Buka Resume A4 siap cetak", presetGroup: "Preset kamera",
     pOverview: "Ikhtisar", pWorkspace: "Meja", pLofi: "Sudut Audio", pWindow: "Jendela",
     tour: "Tur", tourAria: "Mulai tur studio 5 tahap",
     lampOn: "Matikan lampu meja", lampOff: "Nyalakan lampu meja",
@@ -76,7 +77,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tWatchModePrefix: "Bip Max",
   },
   ja: {
-    back: "ライトモードへ戻る", resume: "レジュメ (A4)", resumeAria: "印刷用A4レジュメを開く", presetGroup: "カメラ視点",
+    back: "ライト版", resume: "レジュメ (A4)", resumeAria: "印刷用A4レジュメを開く", presetGroup: "カメラ視点",
     pOverview: "全体", pWorkspace: "作業台", pLofi: "オーディオ側", pWindow: "窓辺",
     tour: "ツアー", tourAria: "5ステップのガイドツアーを開始",
     lampOn: "デスクランプを消灯", lampOff: "デスクランプを点灯",
@@ -122,7 +123,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const [rainEnabled, setRainEnabled] = useState(true);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [selectedPropId, setSelectedPropId] = useState<DeskPropId | null>(null);
-  const [hoveredPropId, setHoveredPropId] = useState<DeskPropId | null>(null);
+  const [, setHoveredPropId] = useState<DeskPropId | null>(null);
   const [cameraPreset, setCameraPreset] = useState<DeskCameraPreset>("overview");
   const [resetToken, setResetToken] = useState(0);
   const [figurineNodToken, setFigurineNodToken] = useState(0);
@@ -149,17 +150,29 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   selectedPropRef.current = selectedPropId;
 
   useEffect(() => {
+    // Default /desk to Midnight Lo-Fi unless the user explicitly saved "light"
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem("abyan-theme");
+    } catch {
+      saved = null;
+    }
+    const wantDark = saved !== "light";
+    document.documentElement.classList.toggle("dark", wantDark);
+    setIsDark(wantDark);
+    setLampOn(wantDark);
+
     const syncTheme = () => {
       const dark = document.documentElement.classList.contains("dark");
       setIsDark(dark);
     };
-    syncTheme();
     const obs = new MutationObserver(syncTheme);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => obs.disconnect();
   }, []);
 
   useEffect(() => { audioRef.current?.setMode(isDark); }, [isDark]);
+  useEffect(() => { audioRef.current?.setSpatialFocus(cameraPreset); }, [cameraPreset]);
 
   // Auto-transition Bip Max from Awake -> Sleepy in Dark Mode after >20s idle
   useEffect(() => {
@@ -396,8 +409,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
 
   const activeTourStop = tourStep !== null ? DESK_TOUR_STOPS[tourStep] : null;
   const effectivePropId = activeTourStop ? activeTourStop.propId : selectedPropId;
-  const drawerProp = tourStep === null && selectedPropId ? DESK_PROPS[selectedPropId] : null;
-  const hoveredLabel = hoveredPropId ? DESK_PROPS[hoveredPropId].label[locale] : null;
+  const monitorPortalOpen = tourStep === null && selectedPropId === "DESK_MONITOR_ARISU";
+  const drawerProp = tourStep === null && selectedPropId && !monitorPortalOpen ? DESK_PROPS[selectedPropId] : null;
   const drawerIdx = selectedPropId ? DRAWER_PROPS.findIndex((p) => p.id === selectedPropId) : -1;
   const tourPosition = drawerIdx >= 0 ? `${String(drawerIdx + 1).padStart(2, "0")} / ${String(DRAWER_PROPS.length).padStart(2, "0")}` : undefined;
 
@@ -407,12 +420,13 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         <DeskSceneLoader
           locale={locale} isDark={isDark} lampOn={lampOn} rainEnabled={rainEnabled} audioPlaying={audioPlaying}
           selectedPropId={effectivePropId} cameraPreset={cameraPreset}
-          focusOffsetMode={tourStep !== null ? "center" : "drawer"}
+          focusOffsetMode={tourStep !== null || monitorPortalOpen ? "center" : "drawer"}
           resetToken={resetToken} figurineNodToken={figurineNodToken}
           watchMode={watchMode}
           celenganTab={celenganTab} celenganBonus={celenganBonus} celenganPulseToken={celenganPulseToken}
           handheldCartridge={handheldCartridge} handheldPressToken={handheldPressToken}
           onSelectProp={handleSelectProp} onHoverProp={setHoveredPropId}
+          onKeyThock={() => audioRef.current?.playKeyThock()}
           onModeFallback={setIsFallback} onFirstInteraction={() => setShowHint(false)}
         />
       </div>
@@ -429,7 +443,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         </div>
       ) : null}
 
-      {tourStep === null && drawerProp === null ? (
+      {tourStep === null && drawerProp === null && !monitorPortalOpen ? (
         <>
           <DeskUtilityRail
             copy={copy} isDark={isDark} lampOn={lampOn} rainEnabled={rainEnabled}
@@ -440,7 +454,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
           />
           <DeskPropDock
             locale={locale} copy={copy} selectedPropId={selectedPropId}
-            hoveredLabel={hoveredLabel} showHint={showHint || showLegend}
+            hoveredLabel={null} showHint={showHint || showLegend}
             onSelectProp={handleSelectProp}
           />
         </>
@@ -451,6 +465,14 @@ export function DeskExperience({ locale }: { locale: Locale }) {
           onInspect={handleTourInspect} onSkip={() => setTourStep(null)}
         />
       ) : null}
+
+      <DeskMonitorPortal
+        open={monitorPortalOpen}
+        locale={locale}
+        isDark={isDark}
+        onClose={() => setSelectedPropId(null)}
+        onSelectOtherProp={(id) => setSelectedPropId(id)}
+      />
 
       <DeskPropDrawer
         prop={drawerProp} locale={locale} onClose={() => setSelectedPropId(null)}

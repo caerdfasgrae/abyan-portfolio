@@ -1,9 +1,13 @@
+export type SpatialAudioFocus = "overview" | "workspace" | "lofi" | "window";
+
 export interface DeskLofiAudioController {
   start: () => Promise<boolean>;
   stop: () => void;
   setMode: (isDark: boolean) => void;
+  setSpatialFocus: (focus: SpatialAudioFocus) => void;
   isPlaying: () => boolean;
   playRetroBlip: () => void;
+  playKeyThock: () => void;
   dispose: () => void;
 }
 
@@ -17,6 +21,8 @@ interface AudioGraph {
   rainLowpass: BiquadFilterNode;
   breezeGain: GainNode;
   pianoGain: GainNode;
+  pianoPan: StereoPannerNode | null;
+  rainPan: StereoPannerNode | null;
   sources: AudioScheduledSourceNode[];
   nodes: AudioNode[];
 }
@@ -144,11 +150,17 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
       const masterGain = makeGain(ctx, CFG.silent, now);
       chain(masterGain, comp, ctx.destination);
 
-      // Midnight rain patter on window glass
+      // Midnight rain patter on window glass (subtle stereo pan toward window)
       const rainHp = makeFilter(ctx, "highpass", 140, 0.6, now);
       const rainLowpass = makeFilter(ctx, "lowpass", darkMode ? CFG.rainDarkHz : CFG.rainLightHz, 0.7, now);
       const rainGain = makeGain(ctx, darkMode ? CFG.rain : CFG.silent, now);
-      chain(rainHp, rainLowpass, rainGain, masterGain);
+      const rainPan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
+      if (rainPan) {
+        rainPan.pan.setValueAtTime(0.08, now);
+        chain(rainHp, rainLowpass, rainGain, rainPan, masterGain);
+      } else {
+        chain(rainHp, rainLowpass, rainGain, masterGain);
+      }
       const rainSrc = startNoiseLoop(ctx, "rain", now, rainHp);
 
       // Morning mist gentle breathing breeze
@@ -164,18 +176,26 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
       // Subtle vintage vinyl dust/crackle (~0.045 gain, 2400 Hz bandpass)
       const vinylBp = makeFilter(ctx, "bandpass", 2400, 1.1, now);
       const vinylGain = makeGain(ctx, CFG.vinyl, now);
-      chain(vinylBp, vinylGain, masterGain);
+      const pianoPan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
+      const pianoGain = makeGain(ctx, CFG.piano, now);
+      if (pianoPan) {
+        pianoPan.pan.setValueAtTime(-0.18, now);
+        chain(vinylBp, vinylGain, pianoPan);
+        chain(pianoGain, pianoPan, masterGain);
+      } else {
+        chain(vinylBp, vinylGain, masterGain);
+        pianoGain.connect(masterGain);
+      }
       const vinylSrc = startNoiseLoop(ctx, "vinyl", now, vinylBp);
 
-      const pianoGain = makeGain(ctx, CFG.piano, now);
-      pianoGain.connect(masterGain);
-
       graph = {
-        ctx, masterGain, rainGain, rainLowpass, breezeGain, pianoGain,
+        ctx, masterGain, rainGain, rainLowpass, breezeGain, pianoGain, pianoPan, rainPan,
         sources: [rainSrc, breezeSrc, breezeLfo, vinylSrc],
         nodes: [
           rainSrc, rainHp, rainLowpass, rainGain, breezeSrc, breezeBp, breezeLfo,
           breezeLfoG, breezeGain, vinylSrc, vinylBp, vinylGain, pianoGain, masterGain, comp,
+          ...(pianoPan ? [pianoPan] : []),
+          ...(rainPan ? [rainPan] : []),
         ],
       };
       return graph;
@@ -294,6 +314,42 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     }
   };
 
+  const setSpatialFocus = (focus: SpatialAudioFocus) => {
+    if (!graph || disposed) return;
+    const now = graph.ctx.currentTime;
+    const pianoPanTarget = focus === "lofi" ? 0.0 : focus === "window" ? -0.35 : -0.18;
+    const rainPanTarget = focus === "lofi" ? 0.32 : focus === "window" ? 0.0 : 0.08;
+    const rainBoost = focus === "window" ? 1.28 : focus === "lofi" ? 0.78 : 1.0;
+    try {
+      if (graph.pianoPan) ramp(graph.pianoPan.pan, pianoPanTarget, now, 0.5);
+      if (graph.rainPan) ramp(graph.rainPan.pan, rainPanTarget, now, 0.5);
+      if (darkMode) ramp(graph.rainGain.gain, CFG.rain * rainBoost, now, 0.5);
+    } catch {
+      // Ignore spatial scheduling errors
+    }
+  };
+
+  const playKeyThock = () => {
+    if (!graph || !playing || disposed || graph.ctx.state !== "running") return;
+    try {
+      const { ctx, masterGain } = graph;
+      const t = ctx.currentTime + 0.004;
+      const filt = makeFilter(ctx, "bandpass", 520, 1.6, t);
+      const env = makeEnv(ctx, t, 0.003, 0.09, 0.055);
+      chain(filt, env, masterGain);
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(240 + Math.random() * 28, t);
+      osc.frequency.exponentialRampToValueAtTime(92, t + 0.045);
+      osc.connect(filt);
+      osc.start(t);
+      osc.stop(t + 0.06);
+      osc.onended = () => drop([osc, filt, env]);
+    } catch {
+      // Ignore scheduling errors
+    }
+  };
+
   const dispose = () => {
     if (disposed) return;
     disposed = true; playing = false; clearTimers();
@@ -304,5 +360,5 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     if (active.ctx.state !== "closed") void active.ctx.close().catch(() => {});
   };
 
-  return { start, stop, setMode, isPlaying: () => playing, playRetroBlip, dispose };
+  return { start, stop, setMode, setSpatialFocus, isPlaying: () => playing, playRetroBlip, playKeyThock, dispose };
 }

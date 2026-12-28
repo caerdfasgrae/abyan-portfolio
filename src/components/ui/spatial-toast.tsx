@@ -47,13 +47,13 @@ export function SpatialToastViewport() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print pointer-events-none fixed right-5 bottom-5 z-50"
+      className="no-print pointer-events-none fixed top-20 left-1/2 z-50 -translate-x-1/2"
     >
       <div
         className={`inline-flex items-center gap-2.5 rounded-full border border-hairline bg-stage px-4 py-2.5 text-xs font-medium text-stage-ink shadow-xl transition-[transform,opacity] duration-200 ease-out ${
           toast.open
             ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-3 scale-95 opacity-0"
+            : "-translate-y-2 scale-95 opacity-0"
         }`}
       >
         <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-stage-matcha text-[#132322]">

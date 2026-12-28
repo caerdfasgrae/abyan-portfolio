@@ -2,21 +2,43 @@ import {
   type Group,
   LoadingManager,
   Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
   type Object3D,
   SRGBColorSpace,
   type Texture,
+  TextureLoader,
 } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { DESK_PROP_IDS, type DeskPropId } from "./desk-props";
 import type { DeskScreenTextures } from "./desk-screen-textures";
+import { applyDualLightmapPatch, applyFakeTranslucencyPatch } from "./desk-shaders";
 
 interface DeskManifest {
   bundles?: string[];
 }
 
+export interface DeskGlbDynamicRefs {
+  vinylDisc?: Object3D | null;
+  toneArm?: Object3D | null;
+  keyboardKeys?: Object3D | null;
+  handheldBtnA?: Mesh | null;
+  handheldBtnB?: Mesh | null;
+  lampBulbMaterial?: MeshStandardMaterial | null;
+  lampShadeInnerMat?: MeshStandardMaterial | null;
+  phoneScreenMaterial?: MeshBasicMaterial | null;
+  steamAnchor?: Object3D | null;
+}
+
 export interface LoadDeskGlbOptions {
+  darkBlendUniform?: { value: number };
+  sssLampUniform?: { value: number };
+  sssLanternUniform?: { value: number };
   onPropReplaced?: (propId: DeskPropId, nextObj: Object3D, prevObj: Object3D | null) => void;
+  onShellLoaded?: (shellRoot: Object3D) => void;
+  onDynamicRefs?: (refs: DeskGlbDynamicRefs) => void;
   onBundleLoaded?: (bundle: string) => void;
   onAllLoaded?: () => void;
 }
@@ -49,38 +71,48 @@ function bindScreenTextures(
   scene: Object3D,
   screens: DeskScreenTextures,
   protectedTextures: ReadonlySet<Texture>,
-): void {
+): MeshBasicMaterial | null {
   const screenMap: Record<string, Texture> = {
     SCREEN_ARISU: screens.arisu,
     SCREEN_CELENGAN: screens.celengan,
     SCREEN_AMAZFIT: screens.amazfit,
     SCREEN_HANDHELD: screens.handheld,
   };
+  let celenganMat: MeshBasicMaterial | null = null;
 
   scene.traverse((node) => {
     if (!(node instanceof Mesh)) return;
     const targetTex = screenMap[node.name];
     if (!targetTex) return;
 
-    // Ensure upright crisp orientation for CanvasTexture on GLB unlit screens (e.g. SCREEN_AMAZFIT)
     targetTex.flipY = true;
     targetTex.colorSpace = SRGBColorSpace;
     targetTex.needsUpdate = true;
 
     const mats = Array.isArray(node.material) ? node.material : [node.material];
-    for (const mat of mats) {
-      if (!mat || !("map" in mat)) continue;
+    const clonedMats = mats.map((rawMat) => {
+      if (!rawMat || !("map" in rawMat)) return rawMat;
+      const mat = typeof rawMat.clone === "function" ? rawMat.clone() : rawMat;
       const prevMap = mat.map as Texture | null | undefined;
       if (prevMap && prevMap !== targetTex && !protectedTextures.has(prevMap)) {
         prevMap.dispose();
       }
       mat.map = targetTex;
       if ("color" in mat && mat.color && typeof mat.color.setHex === "function") {
-        mat.color.setHex(0xffffff);
+        mat.color.setHex(node.name === "SCREEN_CELENGAN" ? 0xe0e2df : 0xffffff);
+      }
+      if ("toneMapped" in mat) {
+        mat.toneMapped = true;
       }
       mat.needsUpdate = true;
-    }
+      if (node.name === "SCREEN_CELENGAN" && mat instanceof MeshBasicMaterial) {
+        celenganMat = mat;
+      }
+      return mat;
+    });
+    node.material = Array.isArray(node.material) ? clonedMats : clonedMats[0];
   });
+  return celenganMat;
 }
 
 function applyPropContractToSubtree(obj: Object3D, propId: DeskPropId): void {
@@ -88,10 +120,66 @@ function applyPropContractToSubtree(obj: Object3D, propId: DeskPropId): void {
   obj.traverse((child) => {
     child.userData.propId = propId;
     if (child instanceof Mesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
+      const isScreen = child.name.startsWith("SCREEN_");
+      child.castShadow = !isScreen;
+      child.receiveShadow = !isScreen;
     }
   });
+}
+
+function patchCraftMaterials(
+  obj: Object3D,
+  nightLm: Texture | null,
+  dayLm: Texture | null,
+  darkBlendUniform: { value: number },
+  sssLampUniform: { value: number },
+  sssLanternUniform: { value: number },
+): void {
+  const patched = new Set<MeshStandardMaterial>();
+  obj.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    const mats = Array.isArray(node.material) ? node.material : [node.material];
+    for (const mat of mats) {
+      if (!(mat instanceof MeshStandardMaterial) || patched.has(mat)) continue;
+      if (
+        (node.name === "SHELL_TABLETOP" || node.name === "SHELL_FELT_MAT")
+        && node.geometry.getAttribute("uv1")
+        && nightLm
+        && dayLm
+      ) {
+        applyDualLightmapPatch(mat, nightLm, dayLm, darkBlendUniform);
+        patched.add(mat);
+      } else if (mat.name === "MAT_WASHI_LANTERN") {
+        applyFakeTranslucencyPatch(mat, 0xffaa52, sssLanternUniform);
+        patched.add(mat);
+      } else if (mat.name === "MAT_LAMP_SHADE_EMERALD") {
+        applyFakeTranslucencyPatch(mat, 0x3da86e, sssLampUniform);
+        patched.add(mat);
+      }
+    }
+  });
+}
+
+function extractDynamicRefs(obj: Object3D, phoneScreenMaterial: MeshBasicMaterial | null): DeskGlbDynamicRefs {
+  const refs: DeskGlbDynamicRefs = {};
+  if (phoneScreenMaterial) refs.phoneScreenMaterial = phoneScreenMaterial;
+
+  obj.traverse((node) => {
+    if (node.name === "DESK_VINYL_DISC") refs.vinylDisc = node;
+    else if (node.name === "DESK_TONEARM") refs.toneArm = node;
+    else if (node.name === "DESK_KEYBOARD_KEYS") refs.keyboardKeys = node;
+    else if (node.name === "ANCHOR_MATCHA_STEAM") refs.steamAnchor = node;
+    else if (node.name === "HANDHELD_BTN_A" && node instanceof Mesh) refs.handheldBtnA = node;
+    else if (node.name === "HANDHELD_BTN_B" && node instanceof Mesh) refs.handheldBtnB = node;
+    else if (node.name === "LAMP_BULB_EMISSIVE" && node instanceof Mesh) {
+      const m = Array.isArray(node.material) ? node.material[0] : node.material;
+      if (m instanceof MeshStandardMaterial) refs.lampBulbMaterial = m;
+    } else if (node.name === "LAMP_SHADE_INNER" && node instanceof Mesh) {
+      const m = Array.isArray(node.material) ? node.material[0] : node.material;
+      if (m instanceof MeshStandardMaterial) refs.lampShadeInnerMat = m;
+    }
+  });
+  return refs;
 }
 
 function replaceMatchingProceduralProps(
@@ -132,6 +220,10 @@ export function loadOptionalDeskGlbBundles(
   const opts: LoadDeskGlbOptions = typeof options === "function"
     ? { onBundleLoaded: options }
     : (options ?? {});
+  const darkBlendUniform = opts.darkBlendUniform ?? { value: 1 };
+  const sssLampUniform = opts.sssLampUniform ?? { value: 0.45 };
+  const sssLanternUniform = opts.sssLanternUniform ?? { value: 0.52 };
+
   const protectedTextures = new Set<Texture>([
     screens.arisu,
     screens.celengan,
@@ -143,8 +235,28 @@ export function loadOptionalDeskGlbBundles(
   const manager = new LoadingManager();
   const loadedProps: Object3D[] = [];
   const loadedScenes: Object3D[] = [];
+  const ownedTextures: Texture[] = [];
   let dracoLoader: DRACOLoader | null = null;
   let cancelled = false;
+
+  const loadLightmap = async (url: string): Promise<Texture | null> => {
+    try {
+      const tex = await new TextureLoader().loadAsync(url);
+      if (cancelled) {
+        tex.dispose();
+        return null;
+      }
+      tex.flipY = false;
+      tex.channel = 1;
+      tex.colorSpace = SRGBColorSpace;
+      tex.needsUpdate = true;
+      ownedTextures.push(tex);
+      protectedTextures.add(tex);
+      return tex;
+    } catch {
+      return null;
+    }
+  };
 
   const run = async (): Promise<void> => {
     let manifest: DeskManifest;
@@ -167,10 +279,16 @@ export function loadOptionalDeskGlbBundles(
       return;
     }
 
+    const [nightLm, dayLm] = await Promise.all([
+      loadLightmap("/textures/desk/lightmap-midnight.webp"),
+      loadLightmap("/textures/desk/lightmap-morning.webp"),
+    ]);
+
     const loader = new GLTFLoader(manager);
     dracoLoader = new DRACOLoader(manager);
     dracoLoader.setDecoderPath("/draco/");
     loader.setDRACOLoader(dracoLoader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
 
     await Promise.allSettled(
       bundles.map(async (bundle) => {
@@ -182,7 +300,29 @@ export function loadOptionalDeskGlbBundles(
             disposeObjectSubtree(gltf.scene, protectedTextures);
             return;
           }
-          bindScreenTextures(gltf.scene, screens, protectedTextures);
+          const phoneMat = bindScreenTextures(gltf.scene, screens, protectedTextures);
+          patchCraftMaterials(
+            gltf.scene,
+            nightLm,
+            dayLm,
+            darkBlendUniform,
+            sssLampUniform,
+            sssLanternUniform,
+          );
+
+          const shellNode = gltf.scene.getObjectByName("DESK_STUDIO_SHELL_V6");
+          if (shellNode) {
+            shellNode.traverse((c) => {
+              if (c instanceof Mesh) {
+                c.castShadow = c.name !== "SHELL_FELT_MAT";
+                c.receiveShadow = true;
+              }
+            });
+            root.add(shellNode);
+            loadedProps.push(shellNode);
+            opts.onShellLoaded?.(shellNode);
+          }
+
           replaceMatchingProceduralProps(
             root,
             gltf.scene,
@@ -190,6 +330,12 @@ export function loadOptionalDeskGlbBundles(
             loadedProps,
             opts.onPropReplaced,
           );
+
+          const refs = extractDynamicRefs(root, phoneMat);
+          if (Object.keys(refs).length > 0) {
+            opts.onDynamicRefs?.(refs);
+          }
+
           loadedScenes.push(gltf.scene);
           opts.onBundleLoaded?.(bundle);
         } catch {
@@ -219,5 +365,9 @@ export function loadOptionalDeskGlbBundles(
       disposeObjectSubtree(sceneObj, protectedTextures);
     }
     loadedScenes.length = 0;
+    for (const tex of ownedTextures) {
+      tex.dispose();
+    }
+    ownedTextures.length = 0;
   };
 }

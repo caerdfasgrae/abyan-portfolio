@@ -6,7 +6,7 @@ import {
 } from "three";
 import type { ResourceTracker } from "./desk-procedural-props";
 import {
-  createDustMotesSystem, createSkyBackdropMaterial,
+  applyFakeTranslucencyPatch, createDustMotesSystem, createSkyBackdropMaterial,
   createVolumetricShaftMaterial, createWindowRainGlassMaterial,
 } from "./desk-shaders";
 import type { DeskProceduralTextures } from "./desk-textures";
@@ -15,6 +15,7 @@ export interface StudioRoomDecorHandles {
   group: Group;
   windowGroup: Group;
   windowRainMesh: LineSegments;
+  hideProceduralPegboardAndLantern?: () => void;
   update: (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean) => void;
   setTheme: (isDark: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
@@ -119,17 +120,21 @@ export function buildStudioRoomDecor(
   addBox(group, t, 0.12, 0.032, 0.17, t.mat(new MeshStandardMaterial({ color: 0xd9cdb6, roughness: 0.84 })), -1.49, 0.588, 0.02, false, true);
   addBox(group, t, 0.11, 0.028, 0.16, t.mat(new MeshStandardMaterial({ color: 0x3b5949, roughness: 0.84 })), -1.49, 0.618, 0.03, false, true);
 
-  // 3. RIGHT WALL STORY CORNER (Birch pegboard, calendar, neatly hung headphones below Washi Andon Lantern — zero overlap)
-  addBox(group, t, 0.36, 0.32, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.03, 0.27, -0.35, false, true);
-  addBox(group, t, 0.13, 0.155, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.11, 0.295, -0.34, false, true);
-  addBox(group, t, 0.13, 0.022, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.11, 0.362, -0.339, false, false);
+  // 3. RIGHT WALL STORY CORNER (Fallback pegboard & lantern — replaced cleanly by studio-craft-shell.glb)
+  const procRightWall = new Group();
+  procRightWall.name = "DESK_PROC_RIGHT_WALL";
+  group.add(procRightWall);
+
+  addBox(procRightWall, t, 0.36, 0.32, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.03, 0.27, -0.35, false, true);
+  addBox(procRightWall, t, 0.13, 0.155, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.11, 0.295, -0.34, false, true);
+  addBox(procRightWall, t, 0.13, 0.022, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.11, 0.362, -0.339, false, false);
   const peg = new Mesh(t.geo(new CylinderGeometry(0.006, 0.006, 0.038, 10)), cedarMat);
-  peg.rotation.x = Math.PI / 2; peg.position.set(0.945, 0.325, -0.326); group.add(peg);
+  peg.rotation.x = Math.PI / 2; peg.position.set(0.945, 0.325, -0.326); procRightWall.add(peg);
   const hpBand = new Mesh(t.geo(new TorusGeometry(0.042, 0.0065, 8, 22, Math.PI)), hpMat);
-  hpBand.position.set(0.945, 0.282, -0.318); group.add(hpBand);
+  hpBand.position.set(0.945, 0.282, -0.318); procRightWall.add(hpBand);
   for (const hx of [0.903, 0.987]) {
     const cup = new Mesh(t.geo(new CylinderGeometry(0.02, 0.02, 0.016, 16)), hpMat);
-    cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.268, -0.318); group.add(cup);
+    cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.268, -0.318); procRightWall.add(cup);
   }
   const lanternPivot = new Group(); lanternPivot.position.set(0.84, 1.56, -0.14);
   const cord = new Mesh(t.geo(new CylinderGeometry(0.003, 0.003, 0.78, 8)), hpMat); cord.position.y = -0.39; lanternPivot.add(cord);
@@ -139,9 +144,11 @@ export function buildStudioRoomDecor(
   for (const ry of [-0.774, -1.026]) {
     const cap = new Mesh(t.geo(new CylinderGeometry(0.04, 0.04, 0.015, 18)), darkWoodMat); cap.position.y = ry; lanternPivot.add(cap);
   }
-  const lanternGlowMat = t.mat(new SpriteMaterial({ map: textures.softGlow, color: 0xffb363, transparent: true, opacity: initialDark ? 0.52 : 0.06, blending: AdditiveBlending, depthWrite: false }));
-  const lanternGlow = new Sprite(lanternGlowMat); lanternGlow.position.y = -0.9; lanternGlow.scale.set(0.4, 0.46, 1); lanternGlow.raycast = noopRay;
-  lanternPivot.add(lanternGlow); group.add(lanternPivot);
+  procRightWall.add(lanternPivot);
+  // Keep warm ambient lantern glow sprite on main group so GLB washi lantern gets the soft halo too
+  const lanternGlowMat = t.mat(new SpriteMaterial({ map: textures.softGlow, color: 0xffb363, transparent: true, opacity: initialDark ? 0.44 : 0.05, blending: AdditiveBlending, depthWrite: false }));
+  const lanternGlow = new Sprite(lanternGlowMat); lanternGlow.position.set(0.84, 0.66, -0.14); lanternGlow.scale.set(0.42, 0.48, 1); lanternGlow.raycast = noopRay;
+  group.add(lanternGlow);
 
   // 4. RECESSED WINDOW ALCOVE & 4-LAYER PARALLAX EXTERIOR (DESK_WINDOW_VALLEY)
   const windowGroup = new Group(); windowGroup.name = "DESK_WINDOW_VALLEY";
@@ -171,9 +178,12 @@ export function buildStudioRoomDecor(
   eaves.rotation.x = 0.24; eaves.raycast = noopRay;
 
   const bambooGroups: Group[] = [];
+  const bambooLeafSss = { value: initialDark ? 0.18 : 0.42 };
   const bambooMat = t.mat(new MeshStandardMaterial({ color: 0x3e6240, roughness: 0.62 }));
   const bambooLeafMatA = t.mat(new MeshStandardMaterial({ color: 0x31563b, roughness: 0.78, side: DoubleSide }));
   const bambooLeafMatB = t.mat(new MeshStandardMaterial({ color: 0x416d49, roughness: 0.76, side: DoubleSide }));
+  applyFakeTranslucencyPatch(bambooLeafMatA, 0x6ea862, bambooLeafSss);
+  applyFakeTranslucencyPatch(bambooLeafMatB, 0x8cc77a, bambooLeafSss);
   const bambooLeafGeo = createBambooLeafGeo(t);
   const nodeGeo = t.geo(new CylinderGeometry(0.0155, 0.0155, 0.007, 8));
   const frondSpecs: Array<[number, number, number, number]> = [
@@ -263,6 +273,7 @@ export function buildStudioRoomDecor(
   };
 
   const update = (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean): void => {
+    bambooLeafSss.value = 0.44 - darkBlend * 0.26;
     for (const mat of [rainGlassMat, skyMat, shaftMat, dust.material]) {
       if (mat.uniforms.uTime) mat.uniforms.uTime.value = elapsed;
       if (mat.uniforms.uDark) mat.uniforms.uDark.value = darkBlend;
@@ -291,5 +302,13 @@ export function buildStudioRoomDecor(
     }
   };
 
-  return { group, windowGroup, windowRainMesh, update, setTheme, dispose: () => { disposed = true; } };
+  return {
+    group,
+    windowGroup,
+    windowRainMesh,
+    hideProceduralPegboardAndLantern: () => { procRightWall.visible = false; },
+    update,
+    setTheme,
+    dispose: () => { disposed = true; },
+  };
 }

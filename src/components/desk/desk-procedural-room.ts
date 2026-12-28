@@ -13,6 +13,7 @@ export interface DeskSceneHandles {
   interactiveRoots: Object3D[];
   vinylDisc: Object3D | null;
   toneArm: Object3D | null;
+  keyboardKeys: Object3D | null;
   lampBulbMaterial: MeshStandardMaterial | null;
   lampHaloMesh: Object3D | null;
   lampConeMesh: Object3D | null;
@@ -21,6 +22,9 @@ export interface DeskSceneHandles {
   handheldButtons: HandheldButtonRefs | null;
   windowRainMesh: Object3D | null;
   hoverRing: Mesh | null;
+  hideProceduralShellForGlb: () => void;
+  rebindLampMaterials: (bulbMat: MeshStandardMaterial | null, shadeInnerMat: MeshStandardMaterial | null) => void;
+  rebindSteamAnchor: (anchor: Object3D | null) => void;
   update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean) => void;
   setTheme: (isDark: boolean, lampOn: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
@@ -38,6 +42,10 @@ export function createProceduralDeskScene(
   root.name = "DESK_SCENE_ROOT";
 
   // 1. MATTE WALNUT / ASH TABLETOP (1.40m x 0.70m, top surface Y = 0), BEVELED FRONT EDGE & TRESTLE LEGS
+  const procTableShell = new Group();
+  procTableShell.name = "DESK_PROC_TABLE_SHELL";
+  root.add(procTableShell);
+
   const woodTopMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x6f5a4a : 0xd8c3aa, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.82, metalness: 0.0 }));
   const darkWalnutMat = t.mat(new MeshStandardMaterial({ color: 0x2b241f, map: textures.woodMap, roughness: 0.86, metalness: 0.0 }));
   const feltMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x5c6864 : 0xd6d3cb, map: textures.feltMap, roughness: 0.92, metalness: 0.0 }));
@@ -47,49 +55,49 @@ export function createProceduralDeskScene(
   tabletop.name = "DESK_TABLETOP";
   tabletop.position.set(0, -0.019, 0);
   tabletop.receiveShadow = tabletop.castShadow = true;
-  root.add(tabletop);
+  procTableShell.add(tabletop);
 
   // Subtle chamfered front & side bevel strips to eliminate razor-sharp box edges
   const frontLip = new Mesh(t.geo(new CylinderGeometry(0.018, 0.018, 1.4, 12)), woodTopMat);
   frontLip.rotation.z = Math.PI / 2; frontLip.position.set(0, -0.019, 0.346);
-  frontLip.receiveShadow = frontLip.castShadow = true; root.add(frontLip);
+  frontLip.receiveShadow = frontLip.castShadow = true; procTableShell.add(frontLip);
   for (const sx of [-0.7, 0.7]) {
     const sideLip = new Mesh(t.geo(new CylinderGeometry(0.018, 0.018, 0.692, 12)), woodTopMat);
     sideLip.rotation.x = Math.PI / 2; sideLip.position.set(sx, -0.019, 0);
-    sideLip.receiveShadow = sideLip.castShadow = true; root.add(sideLip);
+    sideLip.receiveShadow = sideLip.castShadow = true; procTableShell.add(sideLip);
   }
 
   const apron = new Mesh(t.geo(new BoxGeometry(1.3, 0.036, 0.58)), darkWalnutMat);
   apron.position.set(0, -0.056, -0.01);
   apron.castShadow = apron.receiveShadow = true;
-  root.add(apron);
+  procTableShell.add(apron);
 
   const grommet = new Mesh(t.geo(new CylinderGeometry(0.024, 0.024, 0.003, 20)), brassMat);
   grommet.position.set(0, 0.0005, -0.295);
-  root.add(grommet);
+  procTableShell.add(grommet);
 
   const legGeo = t.geo(new CylinderGeometry(0.022, 0.014, 0.71, 14));
   const ferruleGeo = t.geo(new CylinderGeometry(0.016, 0.0145, 0.045, 14));
   for (const [lx, lz, rz, rx] of [[-0.59, -0.25, 0.06, -0.05], [0.59, -0.25, -0.06, -0.05], [-0.59, 0.25, 0.06, 0.05], [0.59, 0.25, -0.06, 0.05]] as const) {
     const leg = new Mesh(legGeo, darkWalnutMat);
     leg.position.set(lx, -0.39, lz); leg.rotation.set(rx, 0, rz); leg.castShadow = true;
-    root.add(leg);
+    procTableShell.add(leg);
     const ferrule = new Mesh(ferruleGeo, brassMat);
     ferrule.position.set(lx + (lx < 0 ? -0.02 : 0.02), -0.716, lz + (lz < 0 ? -0.018 : 0.018));
-    root.add(ferrule);
+    procTableShell.add(ferrule);
   }
   const sideBarGeo = t.geo(new BoxGeometry(0.026, 0.028, 0.48));
   for (const sx of [-0.6, 0.6]) {
-    const bar = new Mesh(sideBarGeo, darkWalnutMat); bar.position.set(sx, -0.52, 0); root.add(bar);
+    const bar = new Mesh(sideBarGeo, darkWalnutMat); bar.position.set(sx, -0.52, 0); procTableShell.add(bar);
   }
   const crossBar = new Mesh(t.geo(new BoxGeometry(1.22, 0.032, 0.028)), darkWalnutMat);
-  crossBar.position.set(0, -0.52, -0.24); root.add(crossBar);
+  crossBar.position.set(0, -0.52, -0.24); procTableShell.add(crossBar);
 
   const deskMat = new Mesh(t.geo(new BoxGeometry(0.86, 0.003, 0.38)), feltMat);
   deskMat.name = "DESK_FELT_MAT";
   deskMat.position.set(-0.04, 0.0015, 0.03);
   deskMat.receiveShadow = true;
-  root.add(deskMat);
+  procTableShell.add(deskMat);
 
   // 2. ARTICULATED BRASS BANKER'S DESK LAMP (DESK_LAMP_WARM at -0.58, 0, -0.24)
   const lamp = new Group();
@@ -202,6 +210,34 @@ export function createProceduralDeskScene(
     built.phoneScreenMaterial.color.setRGB(initPhoneGain, initPhoneGain * 0.99, initPhoneGain * 0.96);
   }
 
+  let activeLampBulbMat: MeshStandardMaterial = lampBulbMaterial;
+  let activeShadeInnerMat: MeshStandardMaterial = shadeInnerMat;
+  let activePhoneScreenMat: MeshBasicMaterial | null = built.phoneScreenMaterial;
+  let activeToneArm: Object3D | null = built.toneArm;
+
+  // Keep lampHaloMesh & lampConeMesh anchored on root at world coords so replacing DESK_LAMP_WARM with GLB keeps the volumetric glow alive!
+  lampHaloMesh.position.set(-0.46, 0.295, -0.22);
+  lampConeMesh.position.set(-0.41, 0.145, -0.21);
+  lampConeMesh.rotation.set(0, -0.16, 0.32);
+  root.add(lampHaloMesh, lampConeMesh);
+
+  const hideProceduralShellForGlb = (): void => {
+    procTableShell.visible = false;
+    roomDecor.hideProceduralPegboardAndLantern?.();
+  };
+
+  const rebindLampMaterials = (bulbMat: MeshStandardMaterial | null, innerMat: MeshStandardMaterial | null): void => {
+    if (bulbMat) activeLampBulbMat = bulbMat;
+    if (innerMat) activeShadeInnerMat = innerMat;
+  };
+
+  const rebindSteamAnchor = (anchor: Object3D | null): void => {
+    if (!anchor) return;
+    for (const plume of steamPlumes) {
+      anchor.add(plume.mesh);
+    }
+  };
+
   const setTheme = (isDark: boolean, _lampOn: boolean, rainEnabled: boolean): void => {
     woodTopMat.color.setHex(isDark ? 0x6f5a4a : 0xd8c3aa);
     feltMat.color.setHex(isDark ? 0x5c6864 : 0xd6d3cb);
@@ -213,17 +249,17 @@ export function createProceduralDeskScene(
     lampBlend += ((lampOn ? 1 : 0) - lampBlend) * (1 - Math.exp(-15 * dt)); // ~180ms incandescent ramp
     rainBlend += ((rainEnabled ? 1 : 0) - rainBlend) * (1 - Math.exp(-6.5 * dt));
 
-    lampBulbMaterial.emissiveIntensity = 0.04 + lampBlend * (isDark ? 2.16 : 1.05);
-    shadeInnerMat.emissiveIntensity = 0.02 + lampBlend * (isDark ? 0.84 : 0.28);
-    lampHaloMat.opacity = lampBlend * (isDark ? 0.38 : 0.14);
+    activeLampBulbMat.emissiveIntensity = 0.04 + lampBlend * (isDark ? 2.6 : 1.05);
+    activeShadeInnerMat.emissiveIntensity = 0.02 + lampBlend * (isDark ? 0.92 : 0.28);
+    lampHaloMat.opacity = lampBlend * (isDark ? 0.34 : 0.12);
     lampHaloMesh.visible = lampBlend > 0.01;
     lampConeMat.opacity = lampBlend * (isDark ? 0.042 : 0.014);
     lampConeMesh.visible = lampBlend > 0.01;
 
-    // Softly dim warm-cream CelenganKita phone screen in Dark Mode (~0.84) to harmonize with 2800K lamp
-    if (built.phoneScreenMaterial) {
-      const gain = 1.0 - darkBlend * 0.16;
-      built.phoneScreenMaterial.color.setRGB(gain, gain * (1 - darkBlend * 0.012), gain * (1 - darkBlend * 0.04));
+    // Softly dim warm-cream CelenganKita phone screen to prevent ACES Filmic blowout
+    if (activePhoneScreenMat) {
+      const gain = 0.92 - darkBlend * 0.16;
+      activePhoneScreenMat.color.setRGB(gain, gain * (1 - darkBlend * 0.012), gain * (1 - darkBlend * 0.04));
     }
 
     roomDecor.update(dt, elapsed, darkBlend, rainBlend, rainEnabled);
@@ -242,9 +278,9 @@ export function createProceduralDeskScene(
       plume.mat.opacity = Math.sin(p * Math.PI) * (isDark ? 0.2 : 0.15);
     }
 
-    if (built.toneArm) {
-      const targetArmY = audioPlaying ? 0.42 : 0.04;
-      built.toneArm.rotation.y += (targetArmY - built.toneArm.rotation.y) * (1 - Math.exp(-5.0 * dt));
+    if (activeToneArm) {
+      const targetArmY = audioPlaying ? 0.36 : 0.04;
+      activeToneArm.rotation.y += (targetArmY - activeToneArm.rotation.y) * (1 - Math.exp(-5.0 * dt));
     }
 
     if (lampBlend > 0.05) {
@@ -255,11 +291,12 @@ export function createProceduralDeskScene(
 
   const interactiveRoots: Object3D[] = [...built.interactiveRoots, lamp, roomDecor.windowGroup];
 
-  return {
+  const handles: DeskSceneHandles = {
     root,
     interactiveRoots,
     vinylDisc: built.vinylDisc,
     toneArm: built.toneArm,
+    keyboardKeys: null,
     lampBulbMaterial,
     lampHaloMesh,
     lampConeMesh,
@@ -268,7 +305,14 @@ export function createProceduralDeskScene(
     handheldButtons: built.handheldButtons,
     windowRainMesh: roomDecor.windowRainMesh,
     hoverRing,
-    update,
+    hideProceduralShellForGlb,
+    rebindLampMaterials,
+    rebindSteamAnchor,
+    update: (dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled) => {
+      activeToneArm = handles.toneArm;
+      activePhoneScreenMat = handles.phoneScreenMaterial;
+      update(dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled);
+    },
     setTheme,
     dispose: () => {
       roomDecor.dispose();
@@ -276,4 +320,5 @@ export function createProceduralDeskScene(
       t.disposeAll();
     },
   };
+  return handles;
 }

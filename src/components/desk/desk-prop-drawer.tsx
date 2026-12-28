@@ -281,6 +281,8 @@ export function DeskPropDrawer({
                       alt={copy.watchPhotoAlt}
                       width={560}
                       height={620}
+                      loading="eager"
+                      decoding="sync"
                       className="h-52 w-full object-contain"
                     />
                     <figcaption className="border-t border-[var(--desk-border)] px-3 py-2 text-[11px] leading-snug text-[var(--desk-muted)]">
@@ -384,6 +386,8 @@ export function DeskPropDrawer({
                     alt={copy.pedasPhotoAlt}
                     width={520}
                     height={620}
+                    loading="eager"
+                    decoding="sync"
                     className="h-56 w-full object-contain"
                   />
                   <figcaption className="border-t border-[var(--desk-border)] px-3.5 py-2.5 text-xs leading-snug text-[var(--desk-muted)]">

@@ -1,5 +1,7 @@
 {
   "bundles": [
+    "studio-craft-shell.glb",
+    "desk-hero-props-v6.glb",
     "pedas-marble-trophy.glb",
     "amazfit-bip-max.glb",
     "arisu-figurine.glb"

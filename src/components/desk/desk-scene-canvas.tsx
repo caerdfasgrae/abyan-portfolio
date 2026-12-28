@@ -3,11 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  ACESFilmicToneMapping, BoxGeometry, Clock, Color, DirectionalLight, FogExp2,
-  HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D,
+  ACESFilmicToneMapping, BoxGeometry, Clock, Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2,
+  HalfFloatType, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D,
   PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Raycaster,
-  Scene, SpotLight, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  Scene, SpotLight, SRGBColorSpace, type Texture, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from "three";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { Locale } from "@/i18n";
 import { loadOptionalDeskGlbBundles } from "./desk-glb-loader";
 import { createProceduralDeskScene } from "./desk-procedural-room";
@@ -32,6 +37,7 @@ export interface DeskSceneCanvasProps {
   handheldCartridge: HandheldCartridgeId;
   handheldPressToken: number;
   onSelectProp: (id: DeskPropId) => void; onHoverProp: (id: DeskPropId | null) => void;
+  onKeyThock?: () => void;
   onModeFallback?: (fallback: boolean) => void;
   onFirstInteraction?: () => void; onLoadProgress?: (pct: number) => void;
 }
@@ -169,8 +175,9 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
     const constrained = window.innerWidth < 768 || (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4);
     let renderer: WebGLRenderer;
-    try { renderer = new WebGLRenderer({ antialias: !constrained, alpha: false, powerPreference: "low-power" }); } catch { triggerFallback(); return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, constrained ? 1.25 : 1.5));
+    try { renderer = new WebGLRenderer({ antialias: !constrained, alpha: false, powerPreference: "high-performance" }); } catch { triggerFallback(); return; }
+    let activeDpr = Math.min(window.devicePixelRatio || 1, constrained ? 1.15 : 1.5);
+    renderer.setPixelRatio(activeDpr);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping;
     const canvas = renderer.domElement;
@@ -192,18 +199,77 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? THEME_LIGHT.dark.fog : THEME_LIGHT.light.fog);
     scene.fog = fog; scene.background = bgColor;
 
+    // Async real pre-baked studio HDRIs via Three.js r188 HDRLoader (fallback stays instant)
+    let envNightTex: Texture | null = null;
+    let envDayTex: Texture | null = null;
+    let envDisposed = false;
+    const hdrLoader = new HDRLoader();
+    const applyStudioEnv = (dark: boolean) => {
+      const target = dark ? envNightTex : envDayTex;
+      if (target) scene.environment = target;
+    };
+    void Promise.allSettled([
+      hdrLoader.loadAsync("/textures/desk/env-midnight.hdr"),
+      hdrLoader.loadAsync("/textures/desk/env-morning.hdr"),
+    ]).then(([nRes, dRes]) => {
+      if (envDisposed) {
+        if (nRes.status === "fulfilled") nRes.value.dispose();
+        if (dRes.status === "fulfilled") dRes.value.dispose();
+        return;
+      }
+      if (nRes.status === "fulfilled") {
+        nRes.value.mapping = EquirectangularReflectionMapping;
+        envNightTex = nRes.value;
+      }
+      if (dRes.status === "fulfilled") {
+        dRes.value.mapping = EquirectangularReflectionMapping;
+        envDayTex = dRes.value;
+      }
+      applyStudioEnv(propsRef.current.isDark);
+    });
+
     const initW = Math.max(1, container.clientWidth), initH = Math.max(1, container.clientHeight);
     const camera = new PerspectiveCamera(37, initW / initH, 0.08, 25);
+    let viewW = initW, viewH = initH, curViewOffsetX = 0;
+
+    // Selective Emissive Bloom via EffectComposer (HalfFloat + MSAA, auto-bypassed on weak GPUs)
+    let bloomEnabled = !constrained;
+    let composer: EffectComposer | null = null;
+    let bloomPass: UnrealBloomPass | null = null;
+    let composerRT: WebGLRenderTarget | null = null;
+    if (bloomEnabled) {
+      try {
+        composerRT = new WebGLRenderTarget(initW, initH, { type: HalfFloatType, samples: 4 });
+        composer = new EffectComposer(renderer, composerRT);
+        composer.setPixelRatio(activeDpr);
+        composer.setSize(initW, initH);
+        composer.addPass(new RenderPass(scene, camera));
+        bloomPass = new UnrealBloomPass(new Vector2(initW, initH), 0.15, 0.38, 1.28);
+        composer.addPass(bloomPass);
+        composer.addPass(new OutputPass());
+      } catch {
+        bloomEnabled = false;
+        composer = null;
+      }
+    }
+
     let portraitFactor = 0, portraitOrbitScale = 1, portraitFocusScale = 1;
     const syncResponsiveCamera = (w: number, h: number) => {
+      viewW = w; viewH = h;
       const aspect = Math.max(0.35, w / Math.max(1, h));
       portraitFactor = aspect < 1.0 ? MathUtils.clamp((1.0 - aspect) / 0.54, 0, 1) : 0;
       camera.aspect = aspect;
       camera.fov = MathUtils.lerp(37, 54, portraitFactor);
       portraitOrbitScale = MathUtils.lerp(1.0, 1.48, portraitFactor);
       portraitFocusScale = MathUtils.lerp(1.0, 1.32, portraitFactor);
+      if (Math.abs(curViewOffsetX) > 0.5) {
+        camera.setViewOffset(viewW, viewH, curViewOffsetX, 0, viewW, viewH);
+      } else {
+        camera.clearViewOffset();
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      composer?.setSize(w, h);
     };
     syncResponsiveCamera(initW, initH);
 
@@ -220,8 +286,14 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     scene.add(handles.root);
     propsRef.current.onLoadProgress?.(70);
 
+    const darkBlendUniform = { value: propsRef.current.isDark ? 1 : 0 };
+    const sssLampUniform = { value: propsRef.current.lampOn ? (propsRef.current.isDark ? 0.42 : 0.14) : 0.0 };
+    const sssLanternUniform = { value: propsRef.current.isDark ? 0.48 : 0.08 };
+    let keyPressTimer = 0;
+
     let figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
     let figBaseRotX = handles.figurineGroup ? handles.figurineGroup.rotation.x : 0;
+    let figBaseRotY = handles.figurineGroup ? handles.figurineGroup.rotation.y : -0.35;
     const figBaseScale = handles.figurineGroup ? handles.figurineGroup.scale.clone() : new Vector3(1, 1, 1);
     let pedestalGlowMats = collectPedestalGlowMaterials(handles.figurineGroup);
     const baseTransforms = new Map<DeskPropId, { y: number; sx: number; sy: number; sz: number }>();
@@ -233,6 +305,12 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     }
 
     const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens, {
+      darkBlendUniform,
+      sssLampUniform,
+      sssLanternUniform,
+      onShellLoaded: () => {
+        handles.hideProceduralShellForGlb();
+      },
       onPropReplaced: (propId, nextObj, prevObj) => {
         const idx = handles.interactiveRoots.findIndex((r) => r === prevObj || findPropId(r) === propId);
         if (idx >= 0) handles.interactiveRoots[idx] = nextObj;
@@ -250,12 +328,31 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
           handles.figurineGroup = nextObj;
           figBaseY = nextObj.position.y;
           figBaseRotX = nextObj.rotation.x;
+          figBaseRotY = nextObj.rotation.y;
           figBaseScale.copy(nextObj.scale);
           pedestalGlowMats = collectPedestalGlowMaterials(nextObj);
         }
       },
+      onDynamicRefs: (refs) => {
+        if (refs.vinylDisc) handles.vinylDisc = refs.vinylDisc;
+        if (refs.toneArm) handles.toneArm = refs.toneArm;
+        if (refs.keyboardKeys) handles.keyboardKeys = refs.keyboardKeys;
+        if (refs.phoneScreenMaterial) handles.phoneScreenMaterial = refs.phoneScreenMaterial;
+        if (refs.handheldBtnA && refs.handheldBtnB) {
+          handles.handheldButtons = {
+            a: refs.handheldBtnA,
+            b: refs.handheldBtnB,
+            baseY: refs.handheldBtnA.position.y,
+          };
+        }
+        if (refs.lampBulbMaterial || refs.lampShadeInnerMat) {
+          handles.rebindLampMaterials(refs.lampBulbMaterial ?? null, refs.lampShadeInnerMat ?? null);
+        }
+        if (refs.steamAnchor) handles.rebindSteamAnchor(refs.steamAnchor);
+      },
       onAllLoaded: () => {
         container.dataset.glbsReady = "true";
+        container.dataset.v6Ready = "true";
       },
     });
 
@@ -277,7 +374,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     let az = initP.az, pol = initP.pol, rad = initP.rad, mode: "orbit" | "focus" = "orbit";
     const presetTarget = new Vector3(initP.tgt[0], initP.tgt[1], initP.tgt[2]);
     const goalTarget = presetTarget.clone(), goalCam = new Vector3(), curTarget = presetTarget.clone(), curCam = new Vector3();
-    const orbitTarget = new Vector3(), fwd = new Vector3(), right = new Vector3(), worldUp = new Vector3(0, 1, 0);
+    const orbitTarget = new Vector3(), fwd = new Vector3();
     orbitTarget.copy(presetTarget);
     orbitTarget.y -= 0.04 * portraitFactor;
     writeOrbitPos(az, pol, (rad + 0.34) * portraitOrbitScale, orbitTarget, curCam);
@@ -304,12 +401,12 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         fwd.subVectors(goalCam, goalTarget);
         goalCam.copy(goalTarget).addScaledVector(fwd, portraitFocusScale);
       }
-      if (offsetMode === "drawer") {
-        fwd.subVectors(goalTarget, goalCam); const d = Math.max(0.35, fwd.length()); fwd.normalize();
-        if (window.innerWidth >= 768) {
-          right.crossVectors(fwd, worldUp).normalize();
-          goalTarget.addScaledVector(right, d * 0.25); goalCam.addScaledVector(right, d * 0.08);
-        } else { goalTarget.y -= d * 0.16; }
+      // On desktop, camera.setViewOffset handles exact horizontal drawer framing without distorting camera angle;
+      // on mobile portrait (< 768px) shift target slightly upward so bottom sheet leaves prop unobstructed.
+      if (offsetMode === "drawer" && viewW < 768) {
+        fwd.subVectors(goalTarget, goalCam);
+        const d = Math.max(0.35, fwd.length());
+        goalTarget.y -= d * 0.16;
       }
     };
     const updateNdc = (cx: number, cy: number) => {
@@ -344,7 +441,18 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const clicked = dragging && e.pointerId === ptrId && travel < 6;
       if (ptrId !== null) { try { canvas.releasePointerCapture?.(ptrId); } catch { /* noop */ } }
       dragging = false; ptrId = null;
-      if (clicked) { updateNdc(e.clientX, e.clientY); const p = pick(); if (p) { markInteracted(); propsRef.current.onSelectProp(p); } }
+      if (clicked) {
+        updateNdc(e.clientX, e.clientY);
+        const p = pick();
+        if (p) {
+          markInteracted();
+          if (p === "DESK_MONITOR_ARISU") {
+            keyPressTimer = 0.22;
+            propsRef.current.onKeyThock?.();
+          }
+          propsRef.current.onSelectProp(p);
+        }
+      }
       setHover(pointerIsMouse ? pick() : null);
     };
     canvas.addEventListener("pointerup", onUp, sig); canvas.addEventListener("pointercancel", onUp, sig);
@@ -363,15 +471,34 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     resizeObs.observe(container);
 
     let inView = true, visible = document.visibilityState === "visible", rafId: number | null = null, elapsed = 0;
+    let govFrames = 0, govAccumDt = 0, avgFps = 60;
     const clock = new Clock();
     const frame = () => {
       if (!inView || !visible) { rafId = null; return; }
       const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
+
+      // Adaptive Performance Governor: keep >= 50-60 FPS by stepping DPR or bypassing bloom on weak GPUs
+      govFrames += 1;
+      govAccumDt += dt;
+      if (govFrames >= 60) {
+        avgFps = govFrames / Math.max(0.001, govAccumDt);
+        if (avgFps < 46 && activeDpr > 1.05) {
+          activeDpr = Math.max(1.0, activeDpr - 0.25);
+          renderer.setPixelRatio(activeDpr);
+          composer?.setPixelRatio(activeDpr);
+        } else if (avgFps < 40 && bloomEnabled) {
+          bloomEnabled = false;
+        }
+        govFrames = 0;
+        govAccumDt = 0;
+      }
+
       const latest = propsRef.current;
       const curOffset = latest.focusOffsetMode ?? "drawer";
       if (latest.isDark !== lastDark || latest.lampOn !== lastLamp || latest.rainEnabled !== lastRain) {
         lastDark = latest.isDark; lastLamp = latest.lampOn; lastRain = latest.rainEnabled;
         handles.setTheme(lastDark, lastLamp, lastRain);
+        applyStudioEnv(lastDark);
       }
       if (latest.resetToken !== lastReset || latest.cameraPreset !== lastPreset) {
         lastReset = latest.resetToken; lastPreset = latest.cameraPreset;
@@ -415,6 +542,13 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       }
 
       lerpLights(lastDark, lastLamp, 1 - Math.exp(-4.2 * dt), 1 - Math.exp(-15 * dt));
+      darkBlendUniform.value = MathUtils.lerp(darkBlendUniform.value, lastDark ? 1 : 0, 1 - Math.exp(-3.8 * dt));
+      sssLampUniform.value = MathUtils.lerp(sssLampUniform.value, lastLamp ? (lastDark ? 0.22 : 0.06) : 0.0, 1 - Math.exp(-12 * dt));
+      sssLanternUniform.value = MathUtils.lerp(sssLanternUniform.value, lastDark ? 0.24 : 0.04, 1 - Math.exp(-4.5 * dt));
+      if (bloomPass) {
+        bloomPass.strength = MathUtils.lerp(bloomPass.strength, lastDark ? 0.14 : 0.03, 1 - Math.exp(-4.0 * dt));
+      }
+
       const idlePar = mode === "orbit" && !dragging && pointerIsMouse, pd = 1 - Math.exp(-4.5 * dt);
       parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.022 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.014 : 0, pd);
       if (mode === "orbit") {
@@ -431,6 +565,24 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const damp = 1 - Math.exp(-5.0 * dt);
       curTarget.lerp(mode === "orbit" ? orbitTarget : goalTarget, damp);
       curCam.lerp(goalCam, damp);
+
+      // Exact geometric frustum shift when right inspector drawer is open (desktop >= 768px):
+      // shifts projection center cleanly into the unobstructed left viewport region!
+      const drawerVisible = mode === "focus" && lastSelected !== null && lastSelected !== "DESK_MONITOR_ARISU" && curOffset === "drawer" && viewW >= 768;
+      const drawerWidthPx = Math.min(420, Math.round(viewW * 0.36));
+      const targetOffsetX = drawerVisible ? Math.round(drawerWidthPx * 0.5) : 0;
+      const nextOffsetX = MathUtils.lerp(curViewOffsetX, targetOffsetX, damp);
+      if (Math.abs(nextOffsetX - curViewOffsetX) > 0.15) {
+        curViewOffsetX = nextOffsetX;
+        if (Math.abs(curViewOffsetX) > 0.5) {
+          camera.setViewOffset(viewW, viewH, curViewOffsetX, 0, viewW, viewH);
+        } else {
+          curViewOffsetX = 0;
+          camera.clearViewOffset();
+        }
+        camera.updateProjectionMatrix();
+      }
+
       camera.position.copy(curCam); camera.lookAt(curTarget);
 
       const liftDamp = 1 - Math.exp(-12 * dt);
@@ -486,6 +638,17 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         }
       }
 
+      // Subtle mechanical keyboard spring press micro-physics
+      if (handles.keyboardKeys) {
+        if (keyPressTimer > 0) {
+          keyPressTimer = Math.max(0, keyPressTimer - dt);
+          const kp = 1 - keyPressTimer / 0.22;
+          handles.keyboardKeys.position.y = -Math.sin(kp * Math.PI) * 0.0022;
+        } else {
+          handles.keyboardKeys.position.y = MathUtils.lerp(handles.keyboardKeys.position.y, 0, Math.min(1, dt * 16));
+        }
+      }
+
       if (latest.audioPlaying && handles.vinylDisc) handles.vinylDisc.rotation.y += dt * 1.65;
 
       // Subtle breathing & micro-nod planted above base.y = 0 without tilting/sliding off Moonlit Crescent pedestal
@@ -514,6 +677,8 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
             figBaseScale.z * (1 - b * 0.0035),
           );
           handles.figurineGroup.rotation.x = MathUtils.lerp(handles.figurineGroup.rotation.x, figBaseRotX, Math.min(1, dt * 8));
+          const gazeYaw = pointerIsMouse && !dragging ? MathUtils.clamp(ptrNormX * 0.085, -0.09, 0.09) : 0;
+          handles.figurineGroup.rotation.y = MathUtils.lerp(handles.figurineGroup.rotation.y, figBaseRotY + gazeYaw, Math.min(1, dt * 4.5));
           handles.figurineGroup.position.y = MathUtils.lerp(handles.figurineGroup.position.y, figBaseY, Math.min(1, dt * 10));
           for (const entry of pedestalGlowMats) {
             entry.mat.emissiveIntensity = MathUtils.lerp(entry.mat.emissiveIntensity, entry.base, Math.min(1, dt * 6));
@@ -523,19 +688,46 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
       handles.update(dt, elapsed, latest.isDark, latest.lampOn, latest.audioPlaying, latest.rainEnabled);
       screens.update(elapsed, dt, latest.isDark);
-      renderer.render(scene, camera);
+      if (bloomEnabled && composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
       if (!firstFrameDone) { firstFrameDone = true; propsRef.current.onLoadProgress?.(100); }
+
+      // Expose lightweight live QA telemetry for automated performance & framing assertions
+      if (typeof window !== "undefined") {
+        let focusedScreenX: number | null = null;
+        if (lastSelected) {
+          const ft = DESK_PROPS[lastSelected].focusTarget;
+          projVec.set(ft[0], ft[1], ft[2]).project(camera);
+          focusedScreenX = Math.round((projVec.x * 0.5 + 0.5) * viewW);
+        }
+        (window as Window & { __DESK_V6_TELEMETRY__?: Record<string, unknown> }).__DESK_V6_TELEMETRY__ = {
+          calls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+          avgFps: Math.round(avgFps),
+          dpr: activeDpr,
+          bloomEnabled,
+          viewOffsetX: Math.round(curViewOffsetX),
+          focusedPropId: lastSelected,
+          focusedScreenX,
+        };
+      }
 
       const tipEl = tooltipRef.current, tipTextEl = tooltipTextRef.current;
       if (tipEl && tipTextEl) {
         let showTip = false;
-        if (hovered && pointerIsMouse && !dragging) {
+        // Never display duplicate floating tooltip while a prop drawer or monitor portal is open
+        if (hovered && pointerIsMouse && !dragging && lastSelected === null) {
           const ft = DESK_PROPS[hovered].focusTarget; projVec.set(ft[0], ft[1] + 0.11, ft[2]).project(camera);
           if (projVec.z >= -1 && projVec.z <= 1) {
             showTip = true;
             const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight), td = tipOp < 0.02 ? 1 : 1 - Math.exp(-16 * dt);
             tipX = MathUtils.lerp(tipX, MathUtils.clamp((projVec.x * 0.5 + 0.5) * w, 88, Math.max(88, w - 88)), td);
-            tipY = MathUtils.lerp(tipY, MathUtils.clamp((-projVec.y * 0.5 + 0.5) * h, 68, Math.max(68, h - 96)), td);
+            tipY = MathUtils.lerp(tipY, MathUtils.clamp((-projVec.y * 0.5 + 0.5) * h, 68, Math.max(68, h - 110)), td);
             const txt = DESK_PROPS[hovered].label[latest.locale]; if (txt !== lastTipText) { lastTipText = txt; tipTextEl.textContent = txt; }
           }
         }
@@ -553,8 +745,11 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     startLoop();
 
     return () => {
+      envDisposed = true;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       ac.abort(); io.disconnect(); resizeObs.disconnect(); scene.environment = null;
+      envNightTex?.dispose(); envDayTex?.dispose();
+      bloomPass?.dispose(); composer?.dispose(); composerRT?.dispose();
       cleanupGlb(); handles.dispose(); screens.dispose(); studioEnv.dispose(); renderer.dispose();
       if (canvas.parentNode === container) container.removeChild(canvas);
     };

@@ -194,8 +194,8 @@ void main() {
   if (d > 0.5) discard;
   float glow = 1.0 - smoothstep(0.08, 0.5, d);
   glow *= glow;
-  vec3 col = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.84, 0.60), uDark);
-  float baseOpacity = mix(0.42, 0.36, uDark);
+  vec3 col = mix(vec3(0.94, 0.88, 0.74), vec3(1.0, 0.84, 0.60), uDark);
+  float baseOpacity = mix(0.11, 0.30, uDark);
   gl_FragColor = vec4(col, glow * vAlpha * baseOpacity);
 }
 `;

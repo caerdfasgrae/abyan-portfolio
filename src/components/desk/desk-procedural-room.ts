@@ -1,9 +1,9 @@
 import {
   AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group,
   Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry,
-  RingGeometry, SphereGeometry, Sprite, SpriteMaterial,
+  SphereGeometry, Sprite, SpriteMaterial,
 } from "three";
-import { buildDeskProps, createResourceTracker } from "./desk-procedural-props";
+import { buildDeskProps, createResourceTracker, type HandheldButtonRefs } from "./desk-procedural-props";
 import { buildStudioRoomDecor } from "./desk-room-decor";
 import type { DeskScreenTextures } from "./desk-screen-textures";
 import { createDeskProceduralTextures } from "./desk-textures";
@@ -17,6 +17,8 @@ export interface DeskSceneHandles {
   lampHaloMesh: Object3D | null;
   lampConeMesh: Object3D | null;
   figurineGroup: Object3D | null;
+  phoneScreenMaterial: MeshBasicMaterial | null;
+  handheldButtons: HandheldButtonRefs | null;
   windowRainMesh: Object3D | null;
   hoverRing: Mesh | null;
   update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean) => void;
@@ -168,21 +170,37 @@ export function createProceduralDeskScene(
     steamPlumes.push({ mesh, mat: sm, phase: i / 6, yaw: (i * Math.PI) / 3 });
   }
 
-  // 5. SUBTLE GLOWING DESK HOVER RING (#7FA67E Matcha)
+  // 5. NON-CLIPPING RADIAL FLOOR SELECTION HALO (#7FA67E Matcha, proportional per prop)
   const hoverRing = new Mesh(
-    t.geo(new RingGeometry(0.058, 0.072, 36)),
-    t.mat(new MeshBasicMaterial({ color: 0x7fa67e, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })),
+    t.geo(new PlaneGeometry(1, 1)),
+    t.mat(new MeshBasicMaterial({
+      map: textures.selectionHalo,
+      color: 0x90c68f,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      side: DoubleSide,
+    })),
   );
   hoverRing.name = "DESK_HOVER_RING";
   hoverRing.rotation.x = -Math.PI / 2;
-  hoverRing.position.set(0, 0.004, 0);
-  hoverRing.renderOrder = 3;
+  hoverRing.position.set(0, 0.0022, 0);
+  hoverRing.scale.set(0.18, 0.18, 1);
+  hoverRing.renderOrder = 1;
   hoverRing.raycast = noopRay;
   root.add(hoverRing);
 
   let darkBlend = initialDark ? 1 : 0;
   let lampBlend = initialDark ? 1 : 0;
   let rainBlend = initialDark ? 1 : 0;
+
+  if (built.phoneScreenMaterial) {
+    const initPhoneGain = initialDark ? 0.84 : 1.0;
+    built.phoneScreenMaterial.color.setRGB(initPhoneGain, initPhoneGain * 0.99, initPhoneGain * 0.96);
+  }
 
   const setTheme = (isDark: boolean, _lampOn: boolean, rainEnabled: boolean): void => {
     woodTopMat.color.setHex(isDark ? 0x6f5a4a : 0xd8c3aa);
@@ -201,6 +219,12 @@ export function createProceduralDeskScene(
     lampHaloMesh.visible = lampBlend > 0.01;
     lampConeMat.opacity = lampBlend * (isDark ? 0.042 : 0.014);
     lampConeMesh.visible = lampBlend > 0.01;
+
+    // Softly dim warm-cream CelenganKita phone screen in Dark Mode (~0.84) to harmonize with 2800K lamp
+    if (built.phoneScreenMaterial) {
+      const gain = 1.0 - darkBlend * 0.16;
+      built.phoneScreenMaterial.color.setRGB(gain, gain * (1 - darkBlend * 0.012), gain * (1 - darkBlend * 0.04));
+    }
 
     roomDecor.update(dt, elapsed, darkBlend, rainBlend, rainEnabled);
 
@@ -240,6 +264,8 @@ export function createProceduralDeskScene(
     lampHaloMesh,
     lampConeMesh,
     figurineGroup: built.figurineGroup,
+    phoneScreenMaterial: built.phoneScreenMaterial,
+    handheldButtons: built.handheldButtons,
     windowRainMesh: roomDecor.windowRainMesh,
     hoverRing,
     update,

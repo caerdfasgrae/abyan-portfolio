@@ -1,11 +1,31 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
+import type { Locale } from "@/i18n";
+
+export type WatchScreenMode = "awake" | "sleepy" | "app" | "mic";
+export type CelenganScreenTab = "dashboard" | "savings" | "record";
+export type HandheldCartridgeId = "changhong" | "celengan" | "arisu" | "pedas";
+
+export const WATCH_SCREEN_MODES: readonly WatchScreenMode[] = ["awake", "sleepy", "app", "mic"];
+export const CELENGAN_SCREEN_TABS: readonly CelenganScreenTab[] = ["dashboard", "savings", "record"];
+export const HANDHELD_CARTRIDGES: readonly HandheldCartridgeId[] = ["changhong", "celengan", "arisu", "pedas"];
+
+export interface DeskScreenState {
+  watchMode: WatchScreenMode;
+  celenganTab: CelenganScreenTab;
+  celenganBonus: number;
+  handheldCartridge: HandheldCartridgeId;
+  locale: Locale;
+}
 
 export interface DeskScreenTextures {
   arisu: CanvasTexture;
   celengan: CanvasTexture;
   amazfit: CanvasTexture;
   handheld: CanvasTexture;
-  update: (elapsed: number, isDark: boolean) => void;
+  setState: (next: Partial<DeskScreenState>) => void;
+  triggerCelenganPulse: () => void;
+  triggerHandheldSwap: () => void;
+  update: (elapsed: number, dt: number, isDark: boolean) => void;
   dispose: () => void;
 }
 
@@ -16,9 +36,39 @@ interface ScreenCanvas {
 }
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
-const SANS = "system-ui, -apple-system, sans-serif";
-const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as const;
+const SANS = "system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const DAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"] as const;
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"] as const;
+
+const WATCH_URLS: Record<WatchScreenMode, string> = {
+  awake: "/textures/desk/watch-awake.webp",
+  sleepy: "/textures/desk/watch-sleepy.webp",
+  app: "/textures/desk/watch-app.webp",
+  mic: "/textures/desk/watch-mic-wip.webp",
+};
+
+const CELENGAN_URLS: Record<CelenganScreenTab, string> = {
+  dashboard: "/textures/desk/celengan-dashboard.webp",
+  savings: "/textures/desk/celengan-savings.webp",
+  record: "/textures/desk/celengan-record.webp",
+};
+
+const HANDHELD_URLS: Record<HandheldCartridgeId, string> = {
+  changhong: "/textures/desk/console-changhong-ar.webp",
+  celengan: "/textures/desk/console-celengan-quest.webp",
+  arisu: "/textures/desk/console-arisu-link.webp",
+  pedas: "/textures/desk/console-pedas-arcade.webp",
+};
+
+const CELENGAN_BASE_BALANCE = 2_100_000;
+const CELENGAN_SAVINGS_TARGET = 2_500_000;
+
+function formatRupiah(amount: number): string {
+  const rounded = Math.max(0, Math.round(amount));
+  return `Rp ${rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}
 
 function makeScreen(width: number, height: number): ScreenCanvas {
   const canvas = document.createElement("canvas");
@@ -28,6 +78,7 @@ function makeScreen(width: number, height: number): ScreenCanvas {
   if (!ctx) throw new Error("Could not initialize 2D canvas context for desk screen texture");
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  texture.flipY = true;
   texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
   texture.anisotropy = 4;
@@ -83,7 +134,6 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   ctx.fillStyle = isDark ? "#08100d" : "#0e1915";
   ctx.fillRect(0, 0, w, h);
 
-  // macOS window header bar
   ctx.fillStyle = isDark ? "#12201b" : "#182922";
   ctx.fillRect(0, 0, w, 38);
   ctx.fillStyle = "rgba(130,212,168,0.14)";
@@ -93,7 +143,6 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   fillRRect(ctx, w - 122, 9, 106, 20, 10, "rgba(127,166,126,0.18)");
   txt(ctx, "● LOCAL MCP", w - 110, 22, "#7fa67e", `700 10px ${MONO}`);
 
-  // Left MCP node graph sidebar
   fillRRect(ctx, 16, 52, 184, h - 68, 12, "#101c18", "rgba(127,166,126,0.18)");
   txt(ctx, "MCP NODE GRAPH", 30, 74, "#7fa67e", `700 11px ${MONO}`);
   ctx.strokeStyle = "rgba(127,166,126,0.35)";
@@ -115,14 +164,12 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
     txt(ctx, status, 58, y + 33, c, `600 10px ${MONO}`);
   });
 
-  // Animated activity equalizer bars
   txt(ctx, "LO-FI / ACTIVITY", 30, 274, "#7a9e8d", `600 10px ${MONO}`);
   for (let i = 0; i < 12; i++) {
     const bh = Math.round(10 + (0.28 + 0.72 * Math.abs(Math.sin(tick * 0.65 + i * 0.72))) * 34);
     fillRRect(ctx, 30 + i * 13, 326 - bh, 8, bh, 3, i % 3 === 0 ? "#ffb86b" : "#7fa67e");
   }
 
-  // Right terminal / IDE pane
   fillRRect(ctx, 214, 52, w - 230, h - 68, 12, "#0b1411", "rgba(127,166,126,0.16)");
   fillRRect(ctx, 214, 52, w - 230, 30, 12, "#13221d");
   ctx.fillRect(214, 70, w - 230, 12);
@@ -141,161 +188,451 @@ function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   texture.needsUpdate = true;
 }
 
-function drawCelenganScreen(s: ScreenCanvas): void {
-  const { ctx, canvas, texture } = s;
-  const { width: w, height: h } = canvas;
-  ctx.fillStyle = "#FFFDF8";
-  ctx.fillRect(0, 0, w, h);
+function drawWatchClockOverlay(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  now: Date,
+  locale: Locale,
+  alpha: number,
+): void {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
 
-  txt(ctx, "09:41", 24, 34, "#1d2e26", `700 13px ${SANS}`);
-  fillRRect(ctx, w / 2 - 46, 14, 92, 24, 12, "#111614");
-  dot(ctx, w / 2 + 26, 26, 4.5, "#24352d");
-  fillRRect(ctx, w - 44, 24, 20, 10, 3, "#1d2e26");
-  txt(ctx, "CelenganKita", 22, 74, "#1a4231", `800 22px ${SANS}`);
-  txt(ctx, "Shared household vault", 22, 94, "#697a70", `500 13px ${SANS}`);
+  // Soft dark lower backdrop blend so digits remain razor-sharp over starry bottom band
+  const fade = ctx.createLinearGradient(0, 384, 0, 442);
+  fade.addColorStop(0, "rgba(14, 18, 30, 0)");
+  fade.addColorStop(1, "rgba(14, 18, 30, 0.88)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 384, w, 216);
 
-  const grad = ctx.createLinearGradient(20, 112, w - 20, 272);
-  grad.addColorStop(0, "#173c2e");
-  grad.addColorStop(1, "#235440");
-  fillRRect(ctx, 20, 112, w - 40, 158, 22, grad);
-  txt(ctx, "SHARED BALANCE", 38, 142, "#a8d2bf", `600 11px ${SANS}`);
-  fillRRect(ctx, w - 92, 126, 54, 24, 12, "rgba(240,138,60,0.24)");
-  txt(ctx, "76%", w - 77, 143, "#ffbc78", `700 13px ${MONO}`);
-  txt(ctx, "Rp 6.450.000", 38, 186, "#fffdf8", `800 30px ${SANS}`);
-  txt(ctx, "Monthly goal · Rp 8.500.000", 38, 212, "#b9dbc9", `500 12px ${SANS}`);
-  fillRRect(ctx, 38, 230, w - 76, 12, 6, "rgba(255,255,255,0.18)");
-  fillRRect(ctx, 38, 230, Math.round((w - 76) * 0.76), 12, 6, "#ef8a3c");
-
-  txt(ctx, "RECENT OCR RECEIPTS", 24, 304, "#5f7067", `700 12px ${SANS}`);
-  ([
-    ["Grocery Receipt", "OCR · Verified today", "-48rb", "#c85630", "#f4dfd4"],
-    ["Dream Savings", "Shared auto-transfer", "+500rb", "#1d734b", "#d9efe3"],
-    ["Matcha & Bento", "OCR · Split 50/50", "-62rb", "#c85630", "#f4dfd4"],
-  ] as const).forEach(([title, sub, amt, c, bg], i) => {
-    const y = 320 + i * 82;
-    fillRRect(ctx, 20, y, w - 40, 68, 16, "#f5f0e5");
-    dot(ctx, 48, y + 34, 13, bg);
-    dot(ctx, 48, y + 34, 4.5, c);
-    txt(ctx, title, 72, y + 30, "#1c2c24", `700 14px ${SANS}`);
-    txt(ctx, sub, 72, y + 49, "#6e7e75", `500 12px ${SANS}`);
-    txt(ctx, amt, w - 34, y + 40, c, `700 15px ${MONO}`, "right");
-  });
-  ctx.textAlign = "left";
-  fillRRect(ctx, w / 2 - 48, h - 20, 96, 5, 2.5, "#d5cfc1");
-  texture.needsUpdate = true;
-}
-
-function fmtOffsetClock(now: Date, offsetHours: number): string {
-  const shifted = new Date(now.getTime() + offsetHours * 3600000);
-  const hh = String(shifted.getUTCHours()).padStart(2, "0");
-  const mm = String(shifted.getUTCMinutes()).padStart(2, "0");
-  return `${hh}:${mm}`;
-}
-
-function drawAmazfitScreen(s: ScreenCanvas, now: Date): void {
-  const { ctx, canvas, texture } = s;
-  const { width: w, height: h } = canvas;
-  const cx = w / 2, cy = h / 2 - 6, r = 116;
-  ctx.fillStyle = "#080b0a";
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#1c2e24";
-  ctx.lineWidth = 3;
-  rrect(ctx, 8, 8, w - 16, h - 16, 40);
-  ctx.stroke();
-
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
   const sec = now.getSeconds();
-  const start = -Math.PI / 2, end = start + (sec / 60) * Math.PI * 2;
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = "#17241d";
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = "#7fa67e";
-  ctx.lineCap = "round";
-  ctx.beginPath(); ctx.arc(cx, cy, r, start, Math.max(start + 0.06, end)); ctx.stroke();
-  dot(ctx, cx + Math.cos(end) * r, cy + Math.sin(end) * r, 4.5, "#ece9e2");
+  const cx = w / 2;
 
-  const wib = fmtOffsetClock(now, 7);
-  const jst = fmtOffsetClock(now, 9);
-  const ss = String(sec).padStart(2, "0");
-  const dateStr = `${DAYS[now.getDay()] ?? "MON"} · ${String(now.getDate()).padStart(2, "0")} ${MONTHS[now.getMonth()] ?? "DEC"}`;
-
-  txt(ctx, "ARISU · WIB", cx, 86, "#9ab698", `600 13px ${MONO}`, "center");
-  txt(ctx, wib, cx, 152, "#ece9e2", `700 54px ${MONO}`, "center");
-  txt(ctx, `:${ss}  ·  JST ${jst}`, cx, 186, "#7fa67e", `600 16px ${MONO}`, "center");
-  txt(ctx, dateStr, cx, 214, "#8a9490", `600 11px ${MONO}`, "center");
-  fillRRect(ctx, cx - 72, 236, 144, 28, 14, "rgba(217,102,76,0.22)", "#c9624c", 1.5);
-  txt(ctx, "WIP · ZEPP OS", cx, 254, "#f4cfc4", `700 12px ${MONO}`, "center");
+  // Live ticking HH:MM centered in the dark lower watchface matching watch-actual-wrist.webp
+  const timeY = 474;
+  ctx.font = `700 84px ${SANS}`;
+  ctx.fillStyle = "#f4f2f8";
+  ctx.textAlign = "right";
+  ctx.fillText(hh, cx - 18, timeY);
   ctx.textAlign = "left";
-  texture.needsUpdate = true;
+  ctx.fillText(mm, cx + 18, timeY);
+
+  // Crisp glowing periwinkle colon dots pulsing gently every second
+  const colonAlpha = sec % 2 === 0 ? 0.96 : 0.48;
+  ctx.fillStyle = `rgba(122, 152, 245, ${colonAlpha})`;
+  dot(ctx, cx, timeY - 40, 5.5, `rgba(122, 152, 245, ${colonAlpha})`);
+  dot(ctx, cx, timeY - 16, 5.5, `rgba(122, 152, 245, ${colonAlpha})`);
+
+  // Localized today's date line
+  const dayList = locale === "id" ? DAYS_ID : DAYS_EN;
+  const monList = locale === "id" ? MONTHS_ID : MONTHS_EN;
+  const dateStr = locale === "ja"
+    ? `${now.getMonth() + 1}月${now.getDate()}日 · ${DAYS_EN[now.getDay()] ?? "Mon"}`
+    : `${dayList[now.getDay()] ?? "Mon"} · ${String(now.getDate()).padStart(2, "0")} ${monList[now.getMonth()] ?? "Dec"}`;
+  txt(ctx, dateStr, cx, 509, "#b8c3df", `600 22px ${SANS}`, "center");
+
+  // 3 compact telemetry pills: steps · HR · 85%
+  const pillY = 526;
+  const pillH = 50;
+  const pillW = 146;
+  const gap = 12;
+  const startX = Math.round((w - (pillW * 3 + gap * 2)) / 2);
+  const pillFill = "rgba(24, 32, 54, 0.9)";
+  const pillStroke = "rgba(145, 168, 224, 0.24)";
+
+  // Pill 1: Steps
+  const x0 = startX;
+  fillRRect(ctx, x0, pillY, pillW, pillH, 16, pillFill, pillStroke, 1.5);
+  dot(ctx, x0 + 28, pillY + 28, 6.5, "#67c3ff");
+  dot(ctx, x0 + 21, pillY + 19, 3, "#67c3ff");
+  dot(ctx, x0 + 28, pillY + 16, 3, "#67c3ff");
+  dot(ctx, x0 + 35, pillY + 19, 3, "#67c3ff");
+  txt(ctx, "1469", x0 + 48, pillY + 33, "#e9eefc", `700 22px ${SANS}`);
+
+  // Pill 2: Heart Rate
+  const x1 = x0 + pillW + gap;
+  fillRRect(ctx, x1, pillY, pillW, pillH, 16, pillFill, pillStroke, 1.5);
+  ctx.fillStyle = "#ef6688";
+  const hx = x1 + 36, hy = pillY + 25;
+  ctx.beginPath();
+  ctx.moveTo(hx, hy + 8);
+  ctx.bezierCurveTo(hx - 12, hy, hx - 11, hy - 10, hx - 5, hy - 10);
+  ctx.bezierCurveTo(hx - 1.5, hy - 10, hx, hy - 7, hx, hy - 5);
+  ctx.bezierCurveTo(hx, hy - 7, hx + 1.5, hy - 10, hx + 5, hy - 10);
+  ctx.bezierCurveTo(hx + 11, hy - 10, hx + 12, hy, hx, hy + 8);
+  ctx.fill();
+  txt(ctx, "77", x1 + 60, pillY + 33, "#e9eefc", `700 22px ${SANS}`);
+
+  // Pill 3: Battery 85%
+  const x2 = x1 + pillW + gap;
+  fillRRect(ctx, x2, pillY, pillW, pillH, 16, pillFill, pillStroke, 1.5);
+  ctx.strokeStyle = "#7ad89a";
+  ctx.lineWidth = 2.2;
+  rrect(ctx, x2 + 20, pillY + 17, 26, 16, 4);
+  ctx.stroke();
+  ctx.fillStyle = "#7ad89a";
+  ctx.fillRect(x2 + 23, pillY + 20, 17, 10);
+  ctx.fillRect(x2 + 47, pillY + 21, 3, 8);
+  txt(ctx, "85%", x2 + 60, pillY + 33, "#e9eefc", `700 22px ${SANS}`);
+
+  ctx.textAlign = "left";
+  ctx.restore();
 }
 
-function drawHandheldScreen(s: ScreenCanvas, isDark: boolean): void {
+function drawAmazfitScreen(
+  s: ScreenCanvas,
+  images: Partial<Record<WatchScreenMode, HTMLImageElement>>,
+  mode: WatchScreenMode,
+  prevMode: WatchScreenMode,
+  blend: number,
+  now: Date,
+  locale: Locale,
+): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  const px = 6, sunX = 258, sunY = 74;
-  // Strictly zero purple/violet — warm slate, deep pine, and tungsten amber bands
-  const bands = isDark
-    ? ["#12181c", "#1a252a", "#2f3f3a", "#5c4a39", "#9b6b42", "#d9a45f"]
-    : ["#2e4d45", "#476c60", "#769482", "#b4ad84", "#d6b07c", "#ecd2a0"];
-  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 18, w, 20); });
+  ctx.fillStyle = "#0e121e";
+  ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = isDark ? "#f7d794" : "#fff4d6";
-  for (let dy = -24; dy <= 24; dy += px) {
-    const span = Math.floor(Math.sqrt(Math.max(0, 576 - dy * dy)) / px) * px;
-    ctx.fillRect(sunX - span, sunY + dy, span * 2, px);
-  }
-  ctx.fillStyle = isDark ? "#1a2422" : "#2f4d43";
-  ctx.fillRect(0, 108, w, 30);
-  ctx.fillStyle = isDark ? "#e5aa60" : "#f7dfa4";
-  for (let row = 0; row < 4; row++) ctx.fillRect(sunX - (22 - row * 4) + (row % 2) * 4, 112 + row * 6, 44 - row * 8, 4);
+  const curImg = images[mode];
+  const prevImg = images[prevMode];
+  const showCrossfade = blend < 0.99 && prevMode !== mode;
 
-  const hill = (baseY: number, amp: number, freq: number, phase: number, color: string) => {
-    ctx.fillStyle = color;
-    for (let x = 0; x < w; x += px) {
-      const y = Math.round((baseY - Math.sin(x * freq + phase) * amp) / px) * px;
-      ctx.fillRect(x, y, px, h - y);
+  if (showCrossfade && prevImg?.complete && prevImg.naturalWidth > 0) {
+    ctx.drawImage(prevImg, 0, 0, w, h);
+    if (curImg?.complete && curImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = blend;
+      ctx.drawImage(curImg, 0, 0, w, h);
+      ctx.restore();
     }
-  };
-  hill(114, 22, 0.014, 0.4, isDark ? "#28393a" : "#3a6354");
-  hill(138, 16, 0.019, 2.2, isDark ? "#1a2b27" : "#274d3e");
-  hill(156, 10, 0.026, 4.1, "#101e1a");
-  ctx.fillStyle = "#0a1411";
-  [44, 72, 116, 314, 344].forEach((tx, i) => {
-    const th = 24 + (i % 3) * 8;
-    ctx.fillRect(tx, 152 - th, 6, th);
-    ctx.fillRect(tx - 6, 158 - th, 18, 12);
-    ctx.fillRect(tx - 12, 166 - th, 30, 10);
-  });
+  } else if (curImg?.complete && curImg.naturalWidth > 0) {
+    ctx.drawImage(curImg, 0, 0, w, h);
+  }
 
-  fillRRect(ctx, 12, 10, 224, 28, 7, "rgba(8,16,13,0.74)");
-  txt(ctx, "CHANGHONG AR · UNITY", 24, 29, "#ffd98a", `700 12px ${MONO}`);
-  fillRRect(ctx, 12, h - 32, 174, 22, 6, "rgba(8,16,13,0.74)");
-  txt(ctx, "▶ INSPECT 3D BUILD", 22, h - 17, "#8ce0b2", `700 11px ${MONO}`);
+  const prevHasClock = prevMode === "awake" || prevMode === "sleepy";
+  const curHasClock = mode === "awake" || mode === "sleepy";
+  const clockAlpha = showCrossfade
+    ? (prevHasClock ? (1 - blend) : 0) + (curHasClock ? blend : 0)
+    : (curHasClock ? 1 : 0);
+
+  if (clockAlpha > 0.01) {
+    drawWatchClockOverlay(ctx, w, now, locale, Math.min(1, clockAlpha));
+  }
+
   texture.needsUpdate = true;
 }
 
-export function createDeskScreenTextures(initialDark: boolean): DeskScreenTextures {
-  const arisu = makeScreen(640, 384), celengan = makeScreen(320, 600);
-  const amazfit = makeScreen(288, 320), handheld = makeScreen(384, 192);
-  let lastDark = initialDark, lastSecond = -1, lastTick = -1;
+function drawCelenganScreen(
+  s: ScreenCanvas,
+  images: Partial<Record<CelenganScreenTab, HTMLImageElement>>,
+  tab: CelenganScreenTab,
+  displayBonus: number,
+  pulse: number,
+): void {
+  const { ctx, canvas, texture } = s;
+  const { width: w, height: h } = canvas;
+  ctx.fillStyle = "#faf7f0";
+  ctx.fillRect(0, 0, w, h);
+
+  const img = images[tab];
+  if (img?.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, 0, 0, w, h);
+  }
+
+  const bonus = Math.round(displayBonus);
+  if (bonus > 0 || pulse > 0.01) {
+    const balance = CELENGAN_BASE_BALANCE + bonus;
+    const saved = bonus;
+    const pct = Math.min(100, Math.round((saved / CELENGAN_SAVINGS_TARGET) * 100));
+
+    if (tab === "dashboard") {
+      // Live balance card updates aligned with celengan-dashboard.webp (440x860)
+      fillRRect(ctx, 56, 118, 224, 24, 6, "#fef8e9");
+      txt(ctx, `+${formatRupiah(balance)} bulan ini`, 58, 135, "#1f6142", `700 13.5px ${SANS}`);
+
+      fillRRect(ctx, 36, 146, 260, 44, 8, "#fef6e2");
+      txt(ctx, formatRupiah(balance), 40, 179, "#11100e", `800 32px ${SANS}`);
+
+      fillRRect(ctx, 98, 241, 110, 22, 4, "#fbfbf8");
+      txt(ctx, `+ ${formatRupiah(balance)}`, 100, 257, "#1e7a4e", `700 12.5px ${SANS}`);
+
+      // Tabungan Bersama card live progress & value
+      fillRRect(ctx, 32, 400, 140, 24, 6, "#ffffff");
+      txt(ctx, formatRupiah(saved), 36, 418, "#161412", `800 15px ${SANS}`);
+
+      fillRRect(ctx, 226, 400, 180, 24, 6, "#ffffff");
+      txt(ctx, `Target ${formatRupiah(CELENGAN_SAVINGS_TARGET)} (${pct}%)`, 404, 418, "#5d5852", `600 12px ${SANS}`, "right");
+      ctx.textAlign = "left";
+
+      fillRRect(ctx, 36, 430, 368, 11, 5.5, "#efeae1");
+      if (pct > 0) {
+        fillRRect(ctx, 36, 430, Math.max(14, Math.round(368 * (pct / 100))), 11, 5.5, "#f09349");
+      }
+    } else if (tab === "savings") {
+      // Dark espresso shared pot card aligned with celengan-savings.webp (440x860)
+      fillRRect(ctx, 38, 266, 290, 46, 8, "#211712");
+      txt(ctx, formatRupiah(saved), 41, 302, "#fffdf9", `800 34px ${SANS}`);
+
+      fillRRect(ctx, 38, 314, 270, 24, 6, "#211712");
+      txt(ctx, `dari target total ${formatRupiah(CELENGAN_SAVINGS_TARGET)}`, 41, 331, "#a9988c", `500 14px ${SANS}`);
+
+      // Animated espresso progress track
+      fillRRect(ctx, 40, 360, 360, 12, 6, "#3b2c24");
+      if (pct > 0) {
+        fillRRect(ctx, 40, 360, Math.max(16, Math.round(360 * (pct / 100))), 12, 6, "#f49c54");
+      }
+
+      fillRRect(ctx, 38, 380, 150, 24, 6, "#211712");
+      txt(ctx, `${pct}% terkumpul`, 41, 397, "#d9cfc6", `600 13.5px ${SANS}`);
+
+      // Saldo Celengan inner dark pill
+      fillRRect(ctx, 50, 465, 148, 24, 6, "#2d211b");
+      txt(ctx, formatRupiah(balance), 54, 483, "#fffdf8", `700 16px ${SANS}`);
+    } else if (tab === "record") {
+      // Catat Belanja Baru screen aligned with celengan-record.webp (440x860)
+      fillRRect(ctx, 64, 344, 240, 36, 8, "#fcfbf9");
+      txt(ctx, formatRupiah(saved).replace(/^Rp\s*/, ""), 68, 370, "#1c1917", `800 22px ${SANS}`);
+
+      if (pulse > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pulse * 1.4);
+        fillRRect(ctx, 90, 398, 72, 46, 12, "rgba(244, 156, 84, 0.24)", "#e67f35", 2.5);
+        txt(ctx, "+50rb", 126, 426, "#b84e14", `800 14px ${SANS}`, "center");
+        ctx.textAlign = "left";
+        ctx.restore();
+      }
+    }
+
+    // Crisp floating +Rp 50rb feedback badge while animating
+    if (pulse > 0.02) {
+      ctx.save();
+      const lift = (1 - pulse) * 18;
+      ctx.globalAlpha = Math.min(1, pulse * 1.5);
+      fillRRect(ctx, w - 134, 96 - lift, 114, 32, 16, "#1f6e49", "#8fe0b5", 1.5);
+      txt(ctx, "+Rp 50rb", w - 77, 117 - lift, "#ffffff", `700 13px ${MONO}`, "center");
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+  }
+
+  texture.needsUpdate = true;
+}
+
+function drawHandheldScreen(
+  s: ScreenCanvas,
+  images: Partial<Record<HandheldCartridgeId, HTMLImageElement>>,
+  cartridge: HandheldCartridgeId,
+  swapFlash: number,
+): void {
+  const { ctx, canvas, texture } = s;
+  const { width: w, height: h } = canvas;
+  ctx.fillStyle = "#0e1513";
+  ctx.fillRect(0, 0, w, h);
+
+  const img = images[cartridge];
+  if (img?.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, 0, 0, w, h);
+  }
+
+  // Subtle retro LCD scanline sheen
+  ctx.fillStyle = "rgba(8, 14, 12, 0.08)";
+  for (let y = 0; y < h; y += 4) {
+    ctx.fillRect(0, y, w, 1);
+  }
+
+  if (swapFlash > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = swapFlash * 0.45;
+    ctx.fillStyle = "#d8f5e3";
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  texture.needsUpdate = true;
+}
+
+export function createDeskScreenTextures(
+  initialDark: boolean,
+  initialLocale: Locale = "en",
+): DeskScreenTextures {
+  const arisu = makeScreen(640, 384);
+  const celengan = makeScreen(440, 860);
+  const amazfit = makeScreen(512, 600);
+  const handheld = makeScreen(640, 320);
+
+  const state: DeskScreenState = {
+    watchMode: "awake",
+    celenganTab: "dashboard",
+    celenganBonus: 0,
+    handheldCartridge: "changhong",
+    locale: initialLocale,
+  };
+
+  let prevWatchMode: WatchScreenMode = "awake";
+  let watchBlend = 1;
+  let displayBonus = 0;
+  let celenganPulse = 0;
+  let handheldFlash = 0;
+
+  let watchDirty = true;
+  let celenganDirty = true;
+  let handheldDirty = true;
+  let lastDark = initialDark;
+  let lastSecond = -1;
+  let lastTick = -1;
+  let disposed = false;
+
+  const watchImages: Partial<Record<WatchScreenMode, HTMLImageElement>> = {};
+  const celenganImages: Partial<Record<CelenganScreenTab, HTMLImageElement>> = {};
+  const handheldImages: Partial<Record<HandheldCartridgeId, HTMLImageElement>> = {};
+  const allImages: HTMLImageElement[] = [];
+
+  const loadImage = <K extends string>(
+    target: Partial<Record<K, HTMLImageElement>>,
+    key: K,
+    url: string,
+    onReady: () => void,
+  ): void => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (disposed) return;
+      onReady();
+    };
+    img.src = url;
+    target[key] = img;
+    allImages.push(img);
+  };
+
+  for (const mode of WATCH_SCREEN_MODES) {
+    loadImage(watchImages, mode, WATCH_URLS[mode], () => { watchDirty = true; });
+  }
+  for (const tab of CELENGAN_SCREEN_TABS) {
+    loadImage(celenganImages, tab, CELENGAN_URLS[tab], () => { celenganDirty = true; });
+  }
+  for (const cart of HANDHELD_CARTRIDGES) {
+    loadImage(handheldImages, cart, HANDHELD_URLS[cart], () => { handheldDirty = true; });
+  }
 
   drawArisuScreen(arisu, initialDark, 0);
-  drawCelenganScreen(celengan);
-  drawAmazfitScreen(amazfit, new Date());
-  drawHandheldScreen(handheld, initialDark);
+  drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse);
+  drawAmazfitScreen(amazfit, watchImages, state.watchMode, prevWatchMode, watchBlend, new Date(), state.locale);
+  drawHandheldScreen(handheld, handheldImages, state.handheldCartridge, handheldFlash);
 
-  const update = (elapsed: number, isDark: boolean): void => {
+  const setState = (next: Partial<DeskScreenState>): void => {
+    if (next.watchMode && next.watchMode !== state.watchMode) {
+      const isSleepToggle = (state.watchMode === "awake" && next.watchMode === "sleepy")
+        || (state.watchMode === "sleepy" && next.watchMode === "awake");
+      prevWatchMode = state.watchMode;
+      state.watchMode = next.watchMode;
+      watchBlend = isSleepToggle ? 0 : 1;
+      watchDirty = true;
+    }
+    if (next.celenganTab && next.celenganTab !== state.celenganTab) {
+      state.celenganTab = next.celenganTab;
+      celenganDirty = true;
+    }
+    if (typeof next.celenganBonus === "number" && next.celenganBonus !== state.celenganBonus) {
+      state.celenganBonus = next.celenganBonus;
+      celenganDirty = true;
+    }
+    if (next.handheldCartridge && next.handheldCartridge !== state.handheldCartridge) {
+      state.handheldCartridge = next.handheldCartridge;
+      handheldDirty = true;
+    }
+    if (next.locale && next.locale !== state.locale) {
+      state.locale = next.locale;
+      watchDirty = true;
+    }
+  };
+
+  const triggerCelenganPulse = (): void => {
+    celenganPulse = 1;
+    celenganDirty = true;
+  };
+
+  const triggerHandheldSwap = (): void => {
+    handheldFlash = 1;
+    handheldDirty = true;
+  };
+
+  const update = (elapsed: number, dt: number, isDark: boolean): void => {
     const themeChanged = isDark !== lastDark;
-    if (themeChanged) { lastDark = isDark; drawHandheldScreen(handheld, isDark); }
+    if (themeChanged) lastDark = isDark;
+
+    // 1. Arisu monitor (4 Hz equalizer + cursor)
     const tick = Math.floor(elapsed * 4);
-    if (themeChanged || tick !== lastTick) { lastTick = tick; drawArisuScreen(arisu, isDark, tick); }
-    const now = new Date(), sec = now.getSeconds();
-    if (themeChanged || sec !== lastSecond) { lastSecond = sec; drawAmazfitScreen(amazfit, now); }
+    if (themeChanged || tick !== lastTick) {
+      lastTick = tick;
+      drawArisuScreen(arisu, isDark, tick);
+    }
+
+    // 2. Amazfit Bip Max (1 Hz live clock + smooth crossfade between awake & sleepy)
+    if (watchBlend < 1) {
+      watchBlend = Math.min(1, watchBlend + dt / 0.28);
+      watchDirty = true;
+    }
+    const now = new Date();
+    const sec = now.getSeconds();
+    if (watchDirty || ((state.watchMode === "awake" || state.watchMode === "sleepy") && sec !== lastSecond)) {
+      lastSecond = sec;
+      watchDirty = false;
+      drawAmazfitScreen(amazfit, watchImages, state.watchMode, prevWatchMode, watchBlend, now, state.locale);
+    }
+
+    // 3. CelenganKita phone (smoothly animated balance, progress bar & +Rp 50rb pulse)
+    if (Math.abs(state.celenganBonus - displayBonus) > 250) {
+      displayBonus += (state.celenganBonus - displayBonus) * (1 - Math.exp(-9 * dt));
+      celenganDirty = true;
+    } else if (displayBonus !== state.celenganBonus) {
+      displayBonus = state.celenganBonus;
+      celenganDirty = true;
+    }
+    if (celenganPulse > 0) {
+      celenganPulse = Math.max(0, celenganPulse - dt / 1.05);
+      celenganDirty = true;
+    }
+    if (celenganDirty) {
+      celenganDirty = false;
+      drawCelenganScreen(celengan, celenganImages, state.celenganTab, displayBonus, celenganPulse);
+    }
+
+    // 4. Handheld console (4 actual cartridges + subtle swap flash)
+    if (handheldFlash > 0) {
+      handheldFlash = Math.max(0, handheldFlash - dt / 0.24);
+      handheldDirty = true;
+    }
+    if (handheldDirty) {
+      handheldDirty = false;
+      drawHandheldScreen(handheld, handheldImages, state.handheldCartridge, handheldFlash);
+    }
   };
 
   const dispose = (): void => {
-    arisu.texture.dispose(); celengan.texture.dispose();
-    amazfit.texture.dispose(); handheld.texture.dispose();
+    disposed = true;
+    for (const img of allImages) {
+      img.onload = null;
+      img.onerror = null;
+    }
+    allImages.length = 0;
+    arisu.texture.dispose();
+    celengan.texture.dispose();
+    amazfit.texture.dispose();
+    handheld.texture.dispose();
   };
 
-  return { arisu: arisu.texture, celengan: celengan.texture, amazfit: amazfit.texture, handheld: handheld.texture, update, dispose };
+  return {
+    arisu: arisu.texture,
+    celengan: celengan.texture,
+    amazfit: amazfit.texture,
+    handheld: handheld.texture,
+    setState,
+    triggerCelenganPulse,
+    triggerHandheldSwap,
+    update,
+    dispose,
+  };
 }

@@ -12,3 +12,4 @@ tests/
 *.log
 qa-screenshots/
 qa-screenshots-desk.zip
+.agents/

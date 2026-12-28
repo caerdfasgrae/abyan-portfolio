@@ -1,9 +1,18 @@
 "use client";
 
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Mail, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Gamepad2, Hand, Mail, PlusCircle, Watch, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { DeskPropSpec } from "@/components/desk/desk-props";
+import {
+  CELENGAN_SCREEN_TABS,
+  type CelenganScreenTab,
+  HANDHELD_CARTRIDGES,
+  type HandheldCartridgeId,
+  WATCH_SCREEN_MODES,
+  type WatchScreenMode,
+} from "@/components/desk/desk-screen-textures";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
 import type { Locale } from "@/i18n";
 
@@ -14,9 +23,44 @@ export interface DeskPropDrawerProps {
   onPrev?: () => void;
   onNext?: () => void;
   tourPosition?: string;
+  watchMode: WatchScreenMode;
+  onChangeWatchMode: (mode: WatchScreenMode) => void;
+  celenganTab: CelenganScreenTab;
+  celenganBonus: number;
+  onChangeCelenganTab: (tab: CelenganScreenTab) => void;
+  onSimulateCelenganAdd: () => void;
+  handheldCartridge: HandheldCartridgeId;
+  onChangeHandheldCartridge: (cartridge: HandheldCartridgeId) => void;
+  onTriggerSayHi: () => void;
 }
 
 const CONTACT_EMAIL = "abyannz2003@gmail.com";
+const CELENGAN_BASE_BALANCE = 2_100_000;
+const CELENGAN_SAVINGS_TARGET = 2_500_000;
+
+function formatRupiah(amount: number): string {
+  return `Rp ${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}
+
+const WATCH_MODE_LABELS: Record<WatchScreenMode, Record<Locale, string>> = {
+  awake: { en: "Awake", id: "Awake", ja: "Awake" },
+  sleepy: { en: "Sleepy", id: "Sleepy", ja: "Sleepy" },
+  app: { en: "Zepp OS App", id: "Zepp OS App", ja: "Zepp OS App" },
+  mic: { en: "Uji Mic (WIP raw Opus)", id: "Uji Mic (WIP raw Opus)", ja: "Uji Mic (WIP raw Opus)" },
+};
+
+const CELENGAN_TAB_LABELS: Record<CelenganScreenTab, Record<Locale, string>> = {
+  dashboard: { en: "Dashboard", id: "Dasbor", ja: "ダッシュボード" },
+  savings: { en: "Savings", id: "Tabungan", ja: "貯金" },
+  record: { en: "Quick Log", id: "Catat Cepat", ja: "クイック記録" },
+};
+
+const HANDHELD_LABELS: Record<HandheldCartridgeId, { title: string; sub: Record<Locale, string> }> = {
+  changhong: { title: "Changhong AR", sub: { en: "Unity AR appliance viewer", id: "Unity AR inspeksi perangkat", ja: "Unity AR 家電ビューア" } },
+  celengan: { title: "Celengan Quest", sub: { en: "Co-op savings mini-cart", id: "Kartrid tabungan bersama", ja: "共同貯金ミニカート" } },
+  arisu: { title: "Arisu Link", sub: { en: "Local MCP bridge HUD", id: "HUD lokal MCP bridge", ja: "ローカルMCP連携HUD" } },
+  pedas: { title: "PeDaS Arcade", sub: { en: "National #1 data sprint", id: "Sprint data Juara 1 Nasional", ja: "全国1位データスプリント" } },
+};
 
 const DRAWER_COPY: Record<
   Locale,
@@ -25,6 +69,10 @@ const DRAWER_COPY: Record<
     wipLabel: string; prev: string; next: string; tourLabel: string;
     proofHeading: string; challenge: string; architecture: string; outcome: string;
     copyEmail: string; copied: string; copyToast: string; openResume: string;
+    watchModeHeading: string; watchPhotoTitle: string; watchPhotoAlt: string; watchPhotoCaption: string;
+    celenganScreenHeading: string; celenganAddLabel: string; celenganSimulated: string;
+    handheldHeading: string; sayHiBtn: string;
+    pedasPhotoTitle: string; pedasPhotoAlt: string; pedasPhotoCaption: string;
   }
 > = {
   en: {
@@ -34,6 +82,18 @@ const DRAWER_COPY: Record<
     challenge: "Challenge", architecture: "Architecture / Stack", outcome: "Outcome / Artifact",
     copyEmail: "Copy email", copied: "Copied", copyToast: "abyannz2003@gmail.com copied",
     openResume: "Open A4 Resume",
+    watchModeHeading: "Live 3D Watch Screen Mode",
+    watchPhotoTitle: "Actual Hardware Proof",
+    watchPhotoAlt: "Amazfit Bip Max running custom Arisu watchface on Abyan's wrist",
+    watchPhotoCaption: "Actual Amazfit Bip Max wrist build running the live Arisu watchface.",
+    celenganScreenHeading: "Live 3D Phone Preview",
+    celenganAddLabel: "+Rp 50rb",
+    celenganSimulated: "Simulated balance",
+    handheldHeading: "Switch 3D Console Cartridge",
+    sayHiBtn: "Say Hi to Arisu",
+    pedasPhotoTitle: "Actual Trophy Proof",
+    pedasPhotoAlt: "Marble/ceramic stone plaque trophy for 1st Place National PeDaS 2026 APTIKOMFEST x PANDI",
+    pedasPhotoCaption: "Actual marble/ceramic stone plaque — 1st Place National PeDaS 2026 (APTIKOMFEST × PANDI).",
   },
   id: {
     closeLabel: "Tutup panel inspeksi", detailsHeading: "Catatan Utama", linksHeading: "Tautan Publik",
@@ -42,6 +102,18 @@ const DRAWER_COPY: Record<
     challenge: "Tantangan", architecture: "Arsitektur / Stack", outcome: "Hasil / Artefak",
     copyEmail: "Salin email", copied: "Tersalin", copyToast: "abyannz2003@gmail.com disalin",
     openResume: "Buka Resume A4",
+    watchModeHeading: "Mode Layar Jam 3D",
+    watchPhotoTitle: "Foto Bukti Perangkat Asli",
+    watchPhotoAlt: "Foto nyata Amazfit Bip Max menjalankan watchface Arisu di pergelangan tangan",
+    watchPhotoCaption: "Foto bukti nyata Amazfit Bip Max menjalankan watchface Arisu di pergelangan tangan.",
+    celenganScreenHeading: "Pratinjau Layar HP 3D",
+    celenganAddLabel: "+Rp 50rb",
+    celenganSimulated: "Saldo simulasi",
+    handheldHeading: "Ganti Kartrid Konsol 3D",
+    sayHiBtn: "Sapa Arisu",
+    pedasPhotoTitle: "Foto Bukti Plakat Asli",
+    pedasPhotoAlt: "Plakat batu marmer/keramik Juara 1 Nasional PeDaS 2026 APTIKOMFEST x PANDI",
+    pedasPhotoCaption: "Plakat batu marmer/keramik asli Juara 1 Nasional PeDaS 2026 (APTIKOMFEST × PANDI).",
   },
   ja: {
     closeLabel: "詳細パネルを閉じる", detailsHeading: "主なポイント", linksHeading: "公開リンク",
@@ -50,10 +122,28 @@ const DRAWER_COPY: Record<
     challenge: "課題", architecture: "構成・技術スタック", outcome: "成果物",
     copyEmail: "メールをコピー", copied: "コピー済", copyToast: "abyannz2003@gmail.com をコピーしました",
     openResume: "A4 レジュメを開く",
+    watchModeHeading: "3Dウォッチ画面モード切替",
+    watchPhotoTitle: "実機ハードウェア写真",
+    watchPhotoAlt: "手首でカスタムArisuウォッチフェイスを表示しているAmazfit Bip Maxの実機写真",
+    watchPhotoCaption: "手首で実際に動作するAmazfit Bip Maxのカスタム文字盤ビルド。",
+    celenganScreenHeading: "3Dスマホ画面プレビュー",
+    celenganAddLabel: "+Rp 50rb",
+    celenganSimulated: "シミュレーション残高",
+    handheldHeading: "3Dコンソール・カートリッジ切替",
+    sayHiBtn: "Arisuに挨拶する",
+    pedasPhotoTitle: "実物トロフィー写真",
+    pedasPhotoAlt: "PeDaS 2026 全国大会1位 APTIKOMFEST x PANDI の大理石・セラミック製記念盾",
+    pedasPhotoCaption: "実物の大理石・セラミック製記念盾 — PeDaS 2026 全国1位（APTIKOMFEST × PANDI）。",
   },
 };
 
-export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosition }: DeskPropDrawerProps) {
+export function DeskPropDrawer({
+  prop, locale, onClose, onPrev, onNext, tourPosition,
+  watchMode, onChangeWatchMode,
+  celenganTab, celenganBonus, onChangeCelenganTab, onSimulateCelenganAdd,
+  handheldCartridge, onChangeHandheldCartridge,
+  onTriggerSayHi,
+}: DeskPropDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [copied, setCopied] = useState(false);
   const isOpen = prop !== null;
@@ -101,6 +191,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
   const externalLinks = prop?.externalLinks ?? [];
   const showContactUtility = prop?.id === "DESK_FIGURINE_ARISU" || prop?.id === "DESK_NOTEBOOK_CV";
   const hasFooterNav = Boolean(onPrev && onNext);
+  const celenganPct = Math.min(100, Math.round((celenganBonus / CELENGAN_SAVINGS_TARGET) * 100));
 
   return (
     <div
@@ -113,6 +204,8 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
       <button
         type="button"
         onClick={onClose}
+        disabled={!isOpen}
+        aria-hidden={!isOpen}
         tabIndex={isOpen ? 0 : -1}
         aria-label={copy.closeLabel}
         className={`absolute inset-0 cursor-default bg-transparent transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0"}`}
@@ -123,7 +216,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
         aria-modal="true"
         aria-labelledby="desk-prop-drawer-title"
         style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
-        className={`relative z-10 flex max-h-[54dvh] w-full flex-col rounded-t-2xl border-t border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] backdrop-blur-md transition-transform duration-300 md:h-dvh md:max-h-dvh md:max-w-[440px] md:rounded-none md:border-t-0 md:border-l ${
+        className={`relative z-10 flex max-h-[56dvh] w-full flex-col rounded-t-2xl border-t border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] backdrop-blur-md transition-transform duration-300 md:h-dvh md:max-h-dvh md:max-w-[440px] md:rounded-none md:border-t-0 md:border-l ${
           isOpen ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-x-full md:translate-y-0"
         }`}
       >
@@ -155,6 +248,151 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
             <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
               <p className="text-sm leading-relaxed text-[var(--desk-ink)]/92">{prop.description[locale]}</p>
 
+              {/* AMAZFIT BIP MAX: 4-Mode Screen Switcher + Actual Wrist Photo Proof */}
+              {prop.id === "DESK_WATCH_AMAZFIT" ? (
+                <section className="mt-4 space-y-3 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 p-3.5">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
+                    <Watch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{copy.watchModeHeading}</span>
+                  </div>
+                  <div role="group" aria-label={copy.watchModeHeading} className="grid grid-cols-2 gap-1.5">
+                    {WATCH_SCREEN_MODES.map((mode) => {
+                      const active = watchMode === mode;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => onChangeWatchMode(mode)}
+                          aria-pressed={active}
+                          className={`inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2.5 text-center font-mono text-[11px] leading-tight transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
+                            active
+                              ? "border-[var(--desk-matcha)] bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]"
+                              : "border-[var(--desk-border)] bg-[var(--desk-panel)]/70 text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]"
+                          }`}
+                        >
+                          {WATCH_MODE_LABELS[mode][locale]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <figure className="overflow-hidden rounded-lg border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
+                    <Image
+                      src="/textures/desk/watch-actual-wrist.webp"
+                      alt={copy.watchPhotoAlt}
+                      width={560}
+                      height={620}
+                      className="h-52 w-full object-contain"
+                    />
+                    <figcaption className="border-t border-[var(--desk-border)] px-3 py-2 text-[11px] leading-snug text-[var(--desk-muted)]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-matcha)]">{copy.watchPhotoTitle} · </span>
+                      {copy.watchPhotoCaption}
+                    </figcaption>
+                  </figure>
+                </section>
+              ) : null}
+
+              {/* CELENGANKITA: 3-Screen Tab Switcher + Interactive +Rp 50rb Quick Log Simulation */}
+              {prop.id === "DESK_PHONE_CELENGAN" ? (
+                <section className="mt-4 space-y-3 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
+                      {copy.celenganScreenHeading}
+                    </span>
+                    <span className="font-mono text-[11px] font-tabular text-[var(--desk-ink)]">
+                      {formatRupiah(CELENGAN_BASE_BALANCE + celenganBonus)}
+                    </span>
+                  </div>
+                  <div role="tablist" aria-label={copy.celenganScreenHeading} className="grid grid-cols-3 gap-1.5">
+                    {CELENGAN_SCREEN_TABS.map((tab) => {
+                      const active = celenganTab === tab;
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => onChangeCelenganTab(tab)}
+                          className={`inline-flex min-h-[44px] items-center justify-center rounded-lg border px-2 text-center font-mono text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
+                            active
+                              ? "border-[var(--desk-matcha)] bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]"
+                              : "border-[var(--desk-border)] bg-[var(--desk-panel)]/70 text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]"
+                          }`}
+                        >
+                          {CELENGAN_TAB_LABELS[tab][locale]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--desk-border)] bg-[var(--desk-panel)]/65 px-3 py-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-muted)]">{copy.celenganSimulated}</p>
+                      <p className="font-mono text-xs font-medium font-tabular text-[var(--desk-ink)]">
+                        {formatRupiah(celenganBonus)} / {formatRupiah(CELENGAN_SAVINGS_TARGET)} ({celenganPct}%)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onSimulateCelenganAdd}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-xs font-semibold text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+                    >
+                      <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{copy.celenganAddLabel}</span>
+                    </button>
+                  </div>
+                </section>
+              ) : null}
+
+              {/* HANDHELD CONSOLE: 4 Actual Gamified Cartridges */}
+              {prop.id === "DESK_HANDHELD_GAME" ? (
+                <section className="mt-4 space-y-2.5 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 p-3.5">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
+                    <Gamepad2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{copy.handheldHeading}</span>
+                  </div>
+                  <div role="group" aria-label={copy.handheldHeading} className="grid grid-cols-2 gap-1.5">
+                    {HANDHELD_CARTRIDGES.map((cart, idx) => {
+                      const active = handheldCartridge === cart;
+                      const meta = HANDHELD_LABELS[cart];
+                      return (
+                        <button
+                          key={cart}
+                          type="button"
+                          onClick={() => onChangeHandheldCartridge(cart)}
+                          aria-pressed={active}
+                          className={`flex min-h-[44px] flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
+                            active
+                              ? "border-[var(--desk-matcha)] bg-[var(--desk-matcha)] text-[var(--desk-on-matcha)]"
+                              : "border-[var(--desk-border)] bg-[var(--desk-panel)]/70 text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]"
+                          }`}
+                        >
+                          <span className="font-mono text-[11px] font-semibold">0{idx + 1} · {meta.title}</span>
+                          <span className={`text-[10px] leading-tight ${active ? "opacity-90" : "text-[var(--desk-muted)]"}`}>
+                            {meta.sub[locale]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* PEDAS 2026 MARBLE TROPHY: Real Photo Proof */}
+              {prop.id === "DESK_PLAQUE_PEDAS" ? (
+                <figure className="mt-4 overflow-hidden rounded-xl border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
+                  <Image
+                    src="/textures/desk/pedas-trophy-actual.webp"
+                    alt={copy.pedasPhotoAlt}
+                    width={520}
+                    height={620}
+                    className="h-56 w-full object-contain"
+                  />
+                  <figcaption className="border-t border-[var(--desk-border)] px-3.5 py-2.5 text-xs leading-snug text-[var(--desk-muted)]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-matcha)]">{copy.pedasPhotoTitle} · </span>
+                    {copy.pedasPhotoCaption}
+                  </figcaption>
+                </figure>
+              ) : null}
+
               {wipNotice ? (
                 <div className="mt-4 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/55 px-4 py-3">
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--desk-matcha)]">{copy.wipLabel}</p>
@@ -184,6 +422,16 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
 
               {showContactUtility ? (
                 <section className="mt-5 flex flex-col gap-2">
+                  {prop.id === "DESK_FIGURINE_ARISU" ? (
+                    <button
+                      type="button"
+                      onClick={onTriggerSayHi}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--desk-matcha)] px-4 text-xs font-semibold text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+                    >
+                      <Hand className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{copy.sayHiBtn}</span>
+                    </button>
+                  ) : null}
                   <button
                     type="button" onClick={() => void handleCopyEmail()}
                     className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 px-4 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
@@ -228,7 +476,7 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                           key={link.url}
                           href={link.url}
                           {...(isInternal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
                         >
                           <span>{link.label}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </a>
@@ -251,11 +499,11 @@ export function DeskPropDrawer({ prop, locale, onClose, onPrev, onNext, tourPosi
                 ) : null}
                 {hasFooterNav ? (
                   <nav aria-label={copy.tourLabel} className="flex items-center justify-between gap-2">
-                    <button type="button" onClick={onPrev} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
+                    <button type="button" onClick={onPrev} className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3.5 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
                       <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{copy.prev}</span>
                     </button>
                     {tourPosition ? <span className="font-mono font-tabular text-[11px] text-[var(--desk-muted)]">{tourPosition}</span> : null}
-                    <button type="button" onClick={onNext} className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
+                    <button type="button" onClick={onNext} className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--desk-border)] px-3.5 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">
                       <span>{copy.next}</span><ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </button>
                   </nav>

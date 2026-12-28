@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, CloudRain, Compass, FileText, HelpCircle, LampDesk, Moon, RotateCcw, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, CloudRain, Compass, FileText, HelpCircle, LampDesk, Moon, RotateCcw, Sun, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DeskCameraPreset } from "@/components/desk/desk-scene-canvas";
 import { DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import type { Locale } from "@/i18n";
@@ -92,13 +92,13 @@ export function DeskTopBar(props: {
       </div>
 
       <div className={`pointer-events-auto flex items-center gap-1.5 transition-opacity duration-200 sm:gap-2 ${selectedPropId !== null && !tourActive ? "md:pointer-events-none md:opacity-0" : "opacity-100"}`}>
-        <div role="group" aria-label={copy.presetGroup} className={`hidden min-h-[44px] items-center rounded-full p-1 md:inline-flex ${pill}`}>
+        <div role="group" aria-label={copy.presetGroup} className={`hidden min-h-[44px] items-center rounded-full p-0.5 md:inline-flex ${pill}`}>
           {CAMERA_PRESETS.map((preset) => {
             const active = !tourActive && selectedPropId === null && cameraPreset === preset;
             return (
               <button
                 key={preset} type="button" onClick={() => onSelectPreset(preset)} aria-pressed={active}
-                className={`inline-flex min-h-[34px] items-center rounded-full px-2.5 font-mono text-[11px] transition-colors duration-150 ${FOCUS_RING} ${
+                className={`inline-flex min-h-[44px] items-center rounded-full px-3 font-mono text-[11px] transition-colors duration-150 ${FOCUS_RING} ${
                   active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
                 }`}
               >
@@ -120,13 +120,13 @@ export function DeskTopBar(props: {
           <span className="hidden sm:inline">{copy.tour}</span>
         </button>
 
-        <nav aria-label={locale === "ja" ? "言語切替" : locale === "id" ? "Pilihan bahasa" : "Language switcher"} className={`inline-flex min-h-[44px] items-center rounded-full p-1 ${pill}`}>
+        <nav aria-label={locale === "ja" ? "言語切替" : locale === "id" ? "Pilihan bahasa" : "Language switcher"} className={`inline-flex min-h-[44px] items-center rounded-full p-0.5 ${pill}`}>
           {LOCALES.map((loc) => {
             const active = locale === loc.id;
             return (
               <Link
                 key={loc.id} href={`/${loc.id}/desk`} aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[34px] min-w-[30px] items-center justify-center rounded-full px-2 font-mono text-[11px] transition-colors duration-150 ${FOCUS_RING} ${
+                className={`inline-flex min-h-[44px] min-w-[38px] items-center justify-center rounded-full px-2.5 font-mono text-[11px] transition-colors duration-150 ${FOCUS_RING} ${
                   active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
                 }`}
               >
@@ -230,6 +230,23 @@ export function DeskPropDock(props: {
   hoveredLabel: string | null; showHint: boolean; onSelectProp: (id: DeskPropId) => void;
 }) {
   const { locale, copy, selectedPropId, hoveredLabel, showHint, onSelectProp } = props;
+  const navRef = useRef<HTMLElement | null>(null);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const syncOverflow = () => {
+      setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 8);
+    };
+    syncOverflow();
+    el.addEventListener("scroll", syncOverflow, { passive: true });
+    window.addEventListener("resize", syncOverflow);
+    return () => {
+      el.removeEventListener("scroll", syncOverflow);
+      window.removeEventListener("resize", syncOverflow);
+    };
+  }, [locale]);
 
   const renderBtn = (id: DeskPropId, featured: boolean) => {
     const spec = DESK_PROPS[id];
@@ -264,18 +281,29 @@ export function DeskPropDock(props: {
         </div>
       ) : null}
 
-      <nav
-        aria-label={copy.dockAria}
-        className="pointer-events-auto flex max-w-[calc(100vw-24px)] items-center gap-1 overflow-x-auto rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] p-1 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-w-[calc(100vw-116px)]"
-      >
-        <div role="group" aria-label={copy.featuredLabel} className="flex shrink-0 items-center gap-0.5">
-          {FEATURED_IDS.map((id) => renderBtn(id, true))}
-        </div>
-        <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-[var(--desk-border)]" />
-        <div role="group" aria-label={copy.profileLabel} className="flex shrink-0 items-center gap-0.5">
-          {PROFILE_IDS.map((id) => renderBtn(id, false))}
-        </div>
-      </nav>
+      <div className="pointer-events-auto relative max-w-[calc(100vw-24px)] overflow-hidden rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] backdrop-blur-md sm:max-w-[calc(100vw-116px)]">
+        <nav
+          ref={navRef}
+          aria-label={copy.dockAria}
+          className="flex items-center gap-1 overflow-x-auto p-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:pr-1"
+        >
+          <div role="group" aria-label={copy.featuredLabel} className="flex shrink-0 items-center gap-0.5">
+            {FEATURED_IDS.map((id) => renderBtn(id, true))}
+          </div>
+          <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-[var(--desk-border)]" />
+          <div role="group" aria-label={copy.profileLabel} className="flex shrink-0 items-center gap-0.5">
+            {PROFILE_IDS.map((id) => renderBtn(id, false))}
+          </div>
+        </nav>
+        {canScrollRight ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-[var(--desk-bg)] via-[var(--desk-panel)]/90 to-transparent pr-1.5 text-[var(--desk-muted)]"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

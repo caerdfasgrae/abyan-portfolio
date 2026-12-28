@@ -3,6 +3,7 @@ export interface DeskLofiAudioController {
   stop: () => void;
   setMode: (isDark: boolean) => void;
   isPlaying: () => boolean;
+  playRetroBlip: () => void;
   dispose: () => void;
 }
 
@@ -272,6 +273,27 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     else if (playing) scheduleNextChime();
   };
 
+  const playRetroBlip = () => {
+    if (!graph || !playing || disposed || graph.ctx.state !== "running") return;
+    try {
+      const { ctx, masterGain } = graph;
+      const t = ctx.currentTime + 0.005;
+      const filt = makeFilter(ctx, "lowpass", 1850, 0.9, t);
+      const env = makeEnv(ctx, t, 0.006, 0.055, 0.11);
+      chain(filt, env, masterGain);
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, t);
+      osc.frequency.setValueAtTime(783.99, t + 0.045);
+      osc.connect(filt);
+      osc.start(t);
+      osc.stop(t + 0.125);
+      osc.onended = () => drop([osc, filt, env]);
+    } catch {
+      // Ignore Web Audio scheduling errors safely
+    }
+  };
+
   const dispose = () => {
     if (disposed) return;
     disposed = true; playing = false; clearTimers();
@@ -282,5 +304,5 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     if (active.ctx.state !== "closed") void active.ctx.close().catch(() => {});
   };
 
-  return { start, stop, setMode, isPlaying: () => playing, dispose };
+  return { start, stop, setMode, isPlaying: () => playing, playRetroBlip, dispose };
 }

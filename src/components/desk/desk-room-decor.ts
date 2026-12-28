@@ -81,17 +81,17 @@ export function buildStudioRoomDecor(
   const shell: Array<[number, number, number, Material, number, number, number, boolean, boolean]> = [
     [1.95, 2.8, 0.18, wallMat, -1.625, 0.55, -0.45, true, true], [1.95, 2.8, 0.18, wallMat, 1.625, 0.55, -0.45, true, true],
     [1.3, 0.865, 0.18, wallMat, 0, -0.4175, -0.45, false, true], [1.3, 1.085, 0.18, wallMat, 0, 1.4075, -0.45, false, true],
-    [0.1, 2.5, 3.06, wallMat, -1.65, 0.45, 1.04, false, true], [0.1, 2.5, 3.06, wallMat, 1.65, 0.45, 1.04, false, true],
-    [3.4, 2.5, 0.1, wallMat, 0, 0.45, 2.56, false, false], [3.5, 0.08, 3.16, ceilingMat, 0, 1.64, 1.04, false, false],
+    [0.1, 2.5, 4.16, wallMat, -1.65, 0.45, 1.59, false, true], [0.1, 2.5, 4.16, wallMat, 1.65, 0.45, 1.59, false, true],
+    [3.4, 2.5, 0.1, wallMat, 0, 0.45, 3.66, false, false], [3.5, 0.08, 4.26, ceilingMat, 0, 1.64, 1.59, false, false],
     [0.96, 0.76, 0.025, darkWoodMat, -1.14, -0.36, -0.352, false, true], [0.96, 0.76, 0.025, darkWoodMat, 1.14, -0.36, -0.352, false, true],
-    [0.025, 0.76, 2.95, darkWoodMat, -1.59, -0.36, 1.02, false, true], [0.025, 0.76, 2.95, darkWoodMat, 1.59, -0.36, 1.02, false, true],
+    [0.025, 0.76, 4.05, darkWoodMat, -1.59, -0.36, 1.56, false, true], [0.025, 0.76, 4.05, darkWoodMat, 1.59, -0.36, 1.56, false, true],
     [0.09, 2.4, 0.09, cedarMat, -1.61, 0.45, -0.36, false, true], [0.09, 2.4, 0.09, cedarMat, 1.61, 0.45, -0.36, false, true],
   ];
   for (const [w, h, d, m, x, y, z, c, r] of shell) addBox(group, t, w, h, d, m, x, y, z, c, r);
   for (const rz of [-0.18, 0.42, 1.02, 1.62]) addBox(group, t, 3.26, 0.075, 0.075, cedarMat, 0, 1.56, rz, false, false);
 
-  const floor = new Mesh(t.geo(new PlaneGeometry(3.6, 3.2)), floorMat);
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.74, 1.02); floor.receiveShadow = true; group.add(floor);
+  const floor = new Mesh(t.geo(new PlaneGeometry(3.6, 4.3)), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.74, 1.56); floor.receiveShadow = true; group.add(floor);
   addBox(group, t, 1.82, 0.008, 1.24, t.mat(new MeshStandardMaterial({ color: 0x1d2b28, roughness: 0.88 })), 0, -0.736, 0.06, false, true);
   addBox(group, t, 1.72, 0.01, 1.14, t.mat(new MeshStandardMaterial({ color: 0x9fa37c, roughness: 0.92 })), 0, -0.734, 0.06, false, true);
 
@@ -119,25 +119,28 @@ export function buildStudioRoomDecor(
   addBox(group, t, 0.12, 0.032, 0.17, t.mat(new MeshStandardMaterial({ color: 0xd9cdb6, roughness: 0.84 })), -1.49, 0.588, 0.02, false, true);
   addBox(group, t, 0.11, 0.028, 0.16, t.mat(new MeshStandardMaterial({ color: 0x3b5949, roughness: 0.84 })), -1.49, 0.618, 0.03, false, true);
 
-  // 3. RIGHT WALL STORY CORNER (Birch pegboard, calendar, hanging headphones, Washi Andon Lantern)
-  addBox(group, t, 0.36, 0.44, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.0, 0.56, -0.35, false, true);
-  addBox(group, t, 0.14, 0.17, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.06, 0.62, -0.34, false, true);
-  addBox(group, t, 0.14, 0.026, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.06, 0.695, -0.339, false, false);
-  const peg = new Mesh(t.geo(new CylinderGeometry(0.008, 0.008, 0.05, 10)), cedarMat); peg.rotation.x = Math.PI / 2; peg.position.set(0.9, 0.54, -0.325); group.add(peg);
-  const hpBand = new Mesh(t.geo(new TorusGeometry(0.052, 0.008, 8, 20, Math.PI)), hpMat); hpBand.position.set(0.9, 0.505, -0.31); group.add(hpBand);
-  for (const hx of [0.848, 0.952]) {
-    const cup = new Mesh(t.geo(new CylinderGeometry(0.024, 0.024, 0.02, 16)), hpMat); cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.495, -0.31); group.add(cup);
+  // 3. RIGHT WALL STORY CORNER (Birch pegboard, calendar, neatly hung headphones below Washi Andon Lantern — zero overlap)
+  addBox(group, t, 0.36, 0.32, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.03, 0.27, -0.35, false, true);
+  addBox(group, t, 0.13, 0.155, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.11, 0.295, -0.34, false, true);
+  addBox(group, t, 0.13, 0.022, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.11, 0.362, -0.339, false, false);
+  const peg = new Mesh(t.geo(new CylinderGeometry(0.006, 0.006, 0.038, 10)), cedarMat);
+  peg.rotation.x = Math.PI / 2; peg.position.set(0.945, 0.325, -0.326); group.add(peg);
+  const hpBand = new Mesh(t.geo(new TorusGeometry(0.042, 0.0065, 8, 22, Math.PI)), hpMat);
+  hpBand.position.set(0.945, 0.282, -0.318); group.add(hpBand);
+  for (const hx of [0.903, 0.987]) {
+    const cup = new Mesh(t.geo(new CylinderGeometry(0.02, 0.02, 0.016, 16)), hpMat);
+    cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.268, -0.318); group.add(cup);
   }
-  const lanternPivot = new Group(); lanternPivot.position.set(0.76, 1.56, -0.18);
-  const cord = new Mesh(t.geo(new CylinderGeometry(0.003, 0.003, 0.66, 8)), hpMat); cord.position.y = -0.33; lanternPivot.add(cord);
+  const lanternPivot = new Group(); lanternPivot.position.set(0.84, 1.56, -0.14);
+  const cord = new Mesh(t.geo(new CylinderGeometry(0.003, 0.003, 0.78, 8)), hpMat); cord.position.y = -0.39; lanternPivot.add(cord);
   const lanternShadeMat = t.mat(new MeshStandardMaterial({ color: 0xf7ecd8, emissive: 0xffa654, emissiveIntensity: initialDark ? 1.55 : 0.16, roughness: 0.85 }));
-  const lanternBody = new Mesh(t.geo(new SphereGeometry(0.105, 22, 16)), lanternShadeMat);
-  lanternBody.scale.set(0.9, 1.38, 0.9); lanternBody.position.y = -0.78; lanternPivot.add(lanternBody);
-  for (const ry of [-0.638, -0.922]) {
-    const cap = new Mesh(t.geo(new CylinderGeometry(0.044, 0.044, 0.016, 18)), darkWoodMat); cap.position.y = ry; lanternPivot.add(cap);
+  const lanternBody = new Mesh(t.geo(new SphereGeometry(0.095, 22, 16)), lanternShadeMat);
+  lanternBody.scale.set(0.9, 1.32, 0.9); lanternBody.position.y = -0.9; lanternPivot.add(lanternBody);
+  for (const ry of [-0.774, -1.026]) {
+    const cap = new Mesh(t.geo(new CylinderGeometry(0.04, 0.04, 0.015, 18)), darkWoodMat); cap.position.y = ry; lanternPivot.add(cap);
   }
   const lanternGlowMat = t.mat(new SpriteMaterial({ map: textures.softGlow, color: 0xffb363, transparent: true, opacity: initialDark ? 0.52 : 0.06, blending: AdditiveBlending, depthWrite: false }));
-  const lanternGlow = new Sprite(lanternGlowMat); lanternGlow.position.y = -0.78; lanternGlow.scale.set(0.46, 0.52, 1); lanternGlow.raycast = noopRay;
+  const lanternGlow = new Sprite(lanternGlowMat); lanternGlow.position.y = -0.9; lanternGlow.scale.set(0.4, 0.46, 1); lanternGlow.raycast = noopRay;
   lanternPivot.add(lanternGlow); group.add(lanternPivot);
 
   // 4. RECESSED WINDOW ALCOVE & 4-LAYER PARALLAX EXTERIOR (DESK_WINDOW_VALLEY)

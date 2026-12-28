@@ -4,15 +4,20 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ACESFilmicToneMapping, BoxGeometry, Clock, Color, DirectionalLight, FogExp2,
-  HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, type Object3D,
+  HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, type MeshStandardMaterial, type Object3D,
   PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Raycaster,
   Scene, SpotLight, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import type { Locale } from "@/i18n";
-import { DESK_PROPS, type DeskPropId } from "./desk-props";
-import { createDeskScreenTextures } from "./desk-screen-textures";
-import { createProceduralDeskScene } from "./desk-procedural-room";
 import { loadOptionalDeskGlbBundles } from "./desk-glb-loader";
+import { createProceduralDeskScene } from "./desk-procedural-room";
+import { DESK_PROPS, type DeskPropId } from "./desk-props";
+import {
+  type CelenganScreenTab,
+  createDeskScreenTextures,
+  type HandheldCartridgeId,
+  type WatchScreenMode,
+} from "./desk-screen-textures";
 
 export type DeskCameraPreset = "overview" | "workspace" | "lofi" | "window";
 export interface DeskSceneCanvasProps {
@@ -20,6 +25,12 @@ export interface DeskSceneCanvasProps {
   selectedPropId: DeskPropId | null; cameraPreset: DeskCameraPreset;
   focusOffsetMode?: "drawer" | "center";
   resetToken: number; figurineNodToken: number;
+  watchMode: WatchScreenMode;
+  celenganTab: CelenganScreenTab;
+  celenganBonus: number;
+  celenganPulseToken: number;
+  handheldCartridge: HandheldCartridgeId;
+  handheldPressToken: number;
   onSelectProp: (id: DeskPropId) => void; onHoverProp: (id: DeskPropId | null) => void;
   onModeFallback?: (fallback: boolean) => void;
   onFirstInteraction?: () => void; onLoadProgress?: (pct: number) => void;
@@ -49,16 +60,63 @@ const ENV_PANELS = [
 ] as const;
 const NO_LIFT_IDS = new Set<DeskPropId>(["DESK_WINDOW_VALLEY", "DESK_LAMP_WARM", "DESK_FIGURINE_ARISU"]);
 
+// Proportional outer floor-halo radius per prop so the thin radial glow never cuts through book/stand meshes
+const PROP_HALO_RADIUS: Record<DeskPropId, number> = {
+  DESK_MONITOR_ARISU: 0.24,
+  DESK_PHONE_CELENGAN: 0.105,
+  DESK_WATCH_AMAZFIT: 0.085,
+  DESK_MATCHA_CHAWAN: 0.125,
+  DESK_TURNTABLE_LOFI: 0.245,
+  DESK_HANDHELD_GAME: 0.185,
+  DESK_FIGURINE_ARISU: 0.105,
+  DESK_PLAQUE_PEDAS: 0.12,
+  DESK_NOTEBOOK_CV: 0.225,
+  DESK_LAMP_WARM: 0.145,
+  DESK_WINDOW_VALLEY: 0.18,
+};
+
+const PEDESTAL_SHIMMER_NAMES = new Set([
+  "MAT_PEDESTAL_ICY_GLOW",
+  "MAT_PEDESTAL_CONSTELLATION_DISC",
+  "MAT_ARISU_HALO_CRYSTAL_ICE",
+]);
+
 function findPropId(obj: Object3D | null): DeskPropId | null {
-  for (let cur = obj; cur; cur = cur.parent) { const id = cur.userData?.propId; if (typeof id === "string" && id in DESK_PROPS) return id as DeskPropId; }
+  for (let cur = obj; cur; cur = cur.parent) {
+    const id = cur.userData?.propId;
+    if (typeof id === "string" && id in DESK_PROPS) return id as DeskPropId;
+  }
   return null;
 }
+
 function findPropRoot(roots: Object3D[], id: DeskPropId | null): Object3D | null {
   return id ? (roots.find((r) => r.userData?.propId === id) ?? null) : null;
 }
-function writeOrbitPos(az: number, pol: number, rad: number, tgt: Vector3, out: Vector3) {
-  const s = Math.sin(pol); out.set(tgt.x + rad * s * Math.sin(az), tgt.y + rad * Math.cos(pol), tgt.z + rad * s * Math.cos(az));
+
+function collectPedestalGlowMaterials(obj: Object3D | null): Array<{ mat: MeshStandardMaterial; base: number }> {
+  if (!obj) return [];
+  const seen = new Set<MeshStandardMaterial>();
+  const out: Array<{ mat: MeshStandardMaterial; base: number }> = [];
+  obj.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    const mats = Array.isArray(node.material) ? node.material : [node.material];
+    for (const mat of mats) {
+      if (!mat || !("emissiveIntensity" in mat)) continue;
+      const stdMat = mat as MeshStandardMaterial;
+      if (PEDESTAL_SHIMMER_NAMES.has(stdMat.name) && !seen.has(stdMat)) {
+        seen.add(stdMat);
+        out.push({ mat: stdMat, base: stdMat.emissiveIntensity ?? 1 });
+      }
+    }
+  });
+  return out;
 }
+
+function writeOrbitPos(az: number, pol: number, rad: number, tgt: Vector3, out: Vector3) {
+  const s = Math.sin(pol);
+  out.set(tgt.x + rad * s * Math.sin(az), tgt.y + rad * Math.cos(pol), tgt.z + rad * s * Math.cos(az));
+}
+
 function bakeStudioEnvironment(renderer: WebGLRenderer) {
   const pmrem = new PMREMGenerator(renderer), envScene = new Scene();
   envScene.background = new Color("#121518");
@@ -68,8 +126,12 @@ function bakeStudioEnvironment(renderer: WebGLRenderer) {
     mesh.position.set(x, y, z); envScene.add(mesh); geos.push(g); mats.push(m);
   }
   const envRT = pmrem.fromScene(envScene, 0.04);
-  return { texture: envRT.texture, dispose: () => { envRT.dispose(); pmrem.dispose(); geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); } };
+  return {
+    texture: envRT.texture,
+    dispose: () => { envRT.dispose(); pmrem.dispose(); geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
+  };
 }
+
 function createCinemaRig(scene: Scene, res: number) {
   const lamp = new SpotLight("#FFB86B", 4.35, 2.8, Math.PI * 0.36, 0.72, 1.6);
   lamp.position.set(-0.46, 0.29, -0.22); lamp.target.position.set(-0.2, 0, 0.02);
@@ -82,7 +144,7 @@ function createCinemaRig(scene: Scene, res: number) {
   const rim = new DirectionalLight("#8ea4bc", 0.42);
   rim.position.set(-1.6, 1.35, 1.4); rim.target.position.set(0, 0.12, -0.08);
   const monitor = new PointLight("#7fa67e", 0.46, 1.0, 2); monitor.position.set(-0.08, 0.24, 0.06);
-  const lantern = new PointLight("#ffb86b", 0.95, 2.3, 1.8); lantern.position.set(0.76, 0.78, -0.18);
+  const lantern = new PointLight("#ffb86b", 0.95, 2.3, 1.8); lantern.position.set(0.84, 0.66, -0.14);
   const hemi = new HemisphereLight("#7A99C2", "#26221e", 0.56);
   scene.add(hemi, key, key.target, rim, rim.target, lamp, lamp.target, monitor, lantern);
   return { lamp, key, rim, monitor, lantern, hemi };
@@ -129,21 +191,73 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const bgColor = (propsRef.current.isDark ? THEME_LIGHT.dark.bg : THEME_LIGHT.light.bg).clone();
     const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? THEME_LIGHT.dark.fog : THEME_LIGHT.light.fog);
     scene.fog = fog; scene.background = bgColor;
-    const camera = new PerspectiveCamera(37, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.08, 25);
-    renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
+
+    const initW = Math.max(1, container.clientWidth), initH = Math.max(1, container.clientHeight);
+    const camera = new PerspectiveCamera(37, initW / initH, 0.08, 25);
+    let portraitFactor = 0, portraitOrbitScale = 1, portraitFocusScale = 1;
+    const syncResponsiveCamera = (w: number, h: number) => {
+      const aspect = Math.max(0.35, w / Math.max(1, h));
+      portraitFactor = aspect < 1.0 ? MathUtils.clamp((1.0 - aspect) / 0.54, 0, 1) : 0;
+      camera.aspect = aspect;
+      camera.fov = MathUtils.lerp(37, 54, portraitFactor);
+      portraitOrbitScale = MathUtils.lerp(1.0, 1.48, portraitFactor);
+      portraitFocusScale = MathUtils.lerp(1.0, 1.32, portraitFactor);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    };
+    syncResponsiveCamera(initW, initH);
 
     const rig = createCinemaRig(scene, constrained ? 512 : 1024);
-    const screens = createDeskScreenTextures(propsRef.current.isDark);
+    const screens = createDeskScreenTextures(propsRef.current.isDark, propsRef.current.locale);
+    screens.setState({
+      watchMode: propsRef.current.watchMode,
+      celenganTab: propsRef.current.celenganTab,
+      celenganBonus: propsRef.current.celenganBonus,
+      handheldCartridge: propsRef.current.handheldCartridge,
+      locale: propsRef.current.locale,
+    });
     const handles = createProceduralDeskScene(screens, propsRef.current.isDark);
     scene.add(handles.root);
     propsRef.current.onLoadProgress?.(70);
-    const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens);
-    const figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
+
+    let figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
+    let figBaseRotX = handles.figurineGroup ? handles.figurineGroup.rotation.x : 0;
+    const figBaseScale = handles.figurineGroup ? handles.figurineGroup.scale.clone() : new Vector3(1, 1, 1);
+    let pedestalGlowMats = collectPedestalGlowMaterials(handles.figurineGroup);
     const baseTransforms = new Map<DeskPropId, { y: number; sx: number; sy: number; sz: number }>();
     for (const r of handles.interactiveRoots) {
       const id = findPropId(r);
-      if (id && !NO_LIFT_IDS.has(id)) baseTransforms.set(id, { y: r.position.y, sx: r.scale.x, sy: r.scale.y, sz: r.scale.z });
+      if (id && !NO_LIFT_IDS.has(id)) {
+        baseTransforms.set(id, { y: r.position.y, sx: r.scale.x, sy: r.scale.y, sz: r.scale.z });
+      }
     }
+
+    const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens, {
+      onPropReplaced: (propId, nextObj, prevObj) => {
+        const idx = handles.interactiveRoots.findIndex((r) => r === prevObj || findPropId(r) === propId);
+        if (idx >= 0) handles.interactiveRoots[idx] = nextObj;
+        else handles.interactiveRoots.push(nextObj);
+
+        if (!NO_LIFT_IDS.has(propId)) {
+          baseTransforms.set(propId, {
+            y: nextObj.position.y,
+            sx: nextObj.scale.x,
+            sy: nextObj.scale.y,
+            sz: nextObj.scale.z,
+          });
+        }
+        if (propId === "DESK_FIGURINE_ARISU") {
+          handles.figurineGroup = nextObj;
+          figBaseY = nextObj.position.y;
+          figBaseRotX = nextObj.rotation.x;
+          figBaseScale.copy(nextObj.scale);
+          pedestalGlowMats = collectPedestalGlowMaterials(nextObj);
+        }
+      },
+      onAllLoaded: () => {
+        container.dataset.glbsReady = "true";
+      },
+    });
 
     const lerpLights = (dark: boolean, lampOn: boolean, a: number, aLamp: number) => {
       const t = dark ? THEME_LIGHT.dark : THEME_LIGHT.light;
@@ -163,37 +277,54 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     let az = initP.az, pol = initP.pol, rad = initP.rad, mode: "orbit" | "focus" = "orbit";
     const presetTarget = new Vector3(initP.tgt[0], initP.tgt[1], initP.tgt[2]);
     const goalTarget = presetTarget.clone(), goalCam = new Vector3(), curTarget = presetTarget.clone(), curCam = new Vector3();
-    const fwd = new Vector3(), right = new Vector3(), worldUp = new Vector3(0, 1, 0);
-    writeOrbitPos(az, pol, rad + 0.34, presetTarget, curCam);
+    const orbitTarget = new Vector3(), fwd = new Vector3(), right = new Vector3(), worldUp = new Vector3(0, 1, 0);
+    orbitTarget.copy(presetTarget);
+    orbitTarget.y -= 0.04 * portraitFactor;
+    writeOrbitPos(az, pol, (rad + 0.34) * portraitOrbitScale, orbitTarget, curCam);
     camera.position.copy(curCam); camera.lookAt(curTarget);
     propsRef.current.onLoadProgress?.(90);
 
     let lastDark = propsRef.current.isDark, lastLamp = propsRef.current.lampOn, lastRain = propsRef.current.rainEnabled;
     let lastPreset = propsRef.current.cameraPreset, lastSelected: DeskPropId | null = null, lastOffsetMode = propsRef.current.focusOffsetMode ?? "drawer";
     let lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken, nodTimer = 0, interacted = false;
+    let lastWatchMode = propsRef.current.watchMode, lastCelenganTab = propsRef.current.celenganTab, lastCelenganBonus = propsRef.current.celenganBonus;
+    let lastCelenganPulse = propsRef.current.celenganPulseToken, lastCartridge = propsRef.current.handheldCartridge;
+    let lastHandheldPress = propsRef.current.handheldPressToken, pressTimer = 0, pressBtnIndex = 0, lastLocale = propsRef.current.locale;
     const raycaster = new Raycaster(), ndc = new Vector2(-10, -10), projVec = new Vector3();
     let dragging = false, ptrId: number | null = null, prevX = 0, prevY = 0, travel = 0, hovered: DeskPropId | null = null;
     let pointerIsMouse = false, ptrNormX = 0, ptrNormY = 0, parAz = 0, parPol = 0;
-    let ringOp = 0, tipOp = 0, tipX = -999, tipY = -999, lastTipText = "", firstFrameDone = false;
+    let ringOp = 0, ringScale = 0.24, tipOp = 0, tipX = -999, tipY = -999, lastTipText = "", firstFrameDone = false;
 
     const markInteracted = () => { if (!interacted) { interacted = true; propsRef.current.onFirstInteraction?.(); } };
     const applyFocusGoal = (id: DeskPropId, offsetMode: "drawer" | "center") => {
       const s = DESK_PROPS[id]; mode = "focus";
       goalTarget.set(s.focusTarget[0], s.focusTarget[1], s.focusTarget[2]);
       goalCam.set(s.cameraPosition[0], s.cameraPosition[1], s.cameraPosition[2]);
+      if (portraitFocusScale > 1.01) {
+        fwd.subVectors(goalCam, goalTarget);
+        goalCam.copy(goalTarget).addScaledVector(fwd, portraitFocusScale);
+      }
       if (offsetMode === "drawer") {
         fwd.subVectors(goalTarget, goalCam); const d = Math.max(0.35, fwd.length()); fwd.normalize();
         if (window.innerWidth >= 768) {
           right.crossVectors(fwd, worldUp).normalize();
-          goalTarget.addScaledVector(right, d * 0.22); goalCam.addScaledVector(right, d * 0.08);
-        } else { goalTarget.y -= d * 0.14; }
+          goalTarget.addScaledVector(right, d * 0.25); goalCam.addScaledVector(right, d * 0.08);
+        } else { goalTarget.y -= d * 0.16; }
       }
     };
     const updateNdc = (cx: number, cy: number) => {
-      const r = canvas.getBoundingClientRect(); if (r.width && r.height) ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      const r = canvas.getBoundingClientRect();
+      if (r.width && r.height) ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     };
-    const pick = () => { raycaster.setFromCamera(ndc, camera); const hit = raycaster.intersectObjects(handles.interactiveRoots, true)[0]; return hit ? findPropId(hit.object) : null; };
-    const setHover = (next: DeskPropId | null) => { if (next !== hovered) { hovered = next; propsRef.current.onHoverProp(next); } if (!dragging) canvas.style.cursor = next ? "pointer" : "grab"; };
+    const pick = () => {
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObjects(handles.interactiveRoots, true)[0];
+      return hit ? findPropId(hit.object) : null;
+    };
+    const setHover = (next: DeskPropId | null) => {
+      if (next !== hovered) { hovered = next; propsRef.current.onHoverProp(next); }
+      if (!dragging) canvas.style.cursor = next ? "pointer" : "grab";
+    };
     const ac = new AbortController(), sig = { signal: ac.signal };
     canvas.addEventListener("pointerdown", (e) => {
       pointerIsMouse = e.pointerType === "mouse"; dragging = true; ptrId = e.pointerId; prevX = e.clientX; prevY = e.clientY; travel = 0;
@@ -218,11 +349,15 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     };
     canvas.addEventListener("pointerup", onUp, sig); canvas.addEventListener("pointercancel", onUp, sig);
     canvas.addEventListener("pointerleave", () => { ptrNormX = 0; ptrNormY = 0; if (!dragging) setHover(null); }, sig);
-    canvas.addEventListener("wheel", (e) => { e.preventDefault(); mode = "orbit"; goalTarget.copy(presetTarget); markInteracted(); rad = MathUtils.clamp(rad + e.deltaY * 0.0014, 0.85, 2.35); }, { passive: false, signal: ac.signal });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault(); mode = "orbit"; goalTarget.copy(presetTarget); markInteracted();
+      rad = MathUtils.clamp(rad + e.deltaY * 0.0014, 0.85, 2.35);
+    }, { passive: false, signal: ac.signal });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); triggerFallback(); }, sig);
     const resizeObs = new ResizeObserver(() => {
       const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
-      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+      if (w <= 1 || h <= 1) return;
+      syncResponsiveCamera(w, h);
       if (lastSelected) applyFocusGoal(lastSelected, lastOffsetMode);
     });
     resizeObs.observe(container);
@@ -247,46 +382,147 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         if (lastSelected) applyFocusGoal(lastSelected, curOffset);
         else { mode = "orbit"; goalTarget.copy(presetTarget); }
       }
-      if (latest.figurineNodToken !== lastNod) { lastNod = latest.figurineNodToken; nodTimer = 0.9; }
+      if (latest.figurineNodToken !== lastNod) { lastNod = latest.figurineNodToken; nodTimer = 1.1; }
+      if (
+        latest.watchMode !== lastWatchMode
+        || latest.celenganTab !== lastCelenganTab
+        || latest.celenganBonus !== lastCelenganBonus
+        || latest.handheldCartridge !== lastCartridge
+        || latest.locale !== lastLocale
+      ) {
+        lastWatchMode = latest.watchMode;
+        lastCelenganTab = latest.celenganTab;
+        lastCelenganBonus = latest.celenganBonus;
+        lastCartridge = latest.handheldCartridge;
+        lastLocale = latest.locale;
+        screens.setState({
+          watchMode: lastWatchMode,
+          celenganTab: lastCelenganTab,
+          celenganBonus: lastCelenganBonus,
+          handheldCartridge: lastCartridge,
+          locale: lastLocale,
+        });
+      }
+      if (latest.celenganPulseToken !== lastCelenganPulse) {
+        lastCelenganPulse = latest.celenganPulseToken;
+        screens.triggerCelenganPulse();
+      }
+      if (latest.handheldPressToken !== lastHandheldPress) {
+        lastHandheldPress = latest.handheldPressToken;
+        pressTimer = 0.24;
+        pressBtnIndex = 1 - pressBtnIndex;
+        screens.triggerHandheldSwap();
+      }
 
       lerpLights(lastDark, lastLamp, 1 - Math.exp(-4.2 * dt), 1 - Math.exp(-15 * dt));
       const idlePar = mode === "orbit" && !dragging && pointerIsMouse, pd = 1 - Math.exp(-4.5 * dt);
       parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.022 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.014 : 0, pd);
-      if (mode === "orbit") writeOrbitPos(az + parAz, MathUtils.clamp(pol + parPol, MIN_POL - 0.02, MAX_POL + 0.02), rad, goalTarget, goalCam);
+      if (mode === "orbit") {
+        orbitTarget.copy(goalTarget);
+        orbitTarget.y -= 0.04 * portraitFactor;
+        writeOrbitPos(
+          az + parAz,
+          MathUtils.clamp(pol + parPol, MIN_POL - 0.02, MAX_POL + 0.02),
+          rad * portraitOrbitScale,
+          orbitTarget,
+          goalCam,
+        );
+      }
       const damp = 1 - Math.exp(-5.0 * dt);
-      curTarget.lerp(goalTarget, damp); curCam.lerp(goalCam, damp); camera.position.copy(curCam); camera.lookAt(curTarget);
+      curTarget.lerp(mode === "orbit" ? orbitTarget : goalTarget, damp);
+      curCam.lerp(goalCam, damp);
+      camera.position.copy(curCam); camera.lookAt(curTarget);
 
       const liftDamp = 1 - Math.exp(-12 * dt);
       for (const [id, base] of baseTransforms) {
         const obj = findPropRoot(handles.interactiveRoots, id); if (!obj) continue;
         const active = hovered === id && !dragging;
         obj.position.y = MathUtils.lerp(obj.position.y, base.y + (active ? 0.004 : 0), liftDamp);
-        const s = active ? 1.025 : 1;
-        obj.scale.set(MathUtils.lerp(obj.scale.x, base.sx * s, liftDamp), MathUtils.lerp(obj.scale.y, base.sy * s, liftDamp), MathUtils.lerp(obj.scale.z, base.sz * s, liftDamp));
+        const s = active ? 1.022 : 1;
+        obj.scale.set(
+          MathUtils.lerp(obj.scale.x, base.sx * s, liftDamp),
+          MathUtils.lerp(obj.scale.y, base.sy * s, liftDamp),
+          MathUtils.lerp(obj.scale.z, base.sz * s, liftDamp),
+        );
       }
 
       if (handles.hoverRing) {
-        const ringId = hovered ?? latest.selectedPropId, showRing = ringId !== null && ringId !== "DESK_WINDOW_VALLEY";
+        const ringId = hovered ?? latest.selectedPropId;
+        const showRing = ringId !== null && ringId !== "DESK_WINDOW_VALLEY";
         if (showRing) {
-          const ft = DESK_PROPS[ringId].focusTarget, rd = ringOp < 0.02 ? 1 : 1 - Math.exp(-12 * dt);
-          handles.hoverRing.position.set(MathUtils.lerp(handles.hoverRing.position.x, ft[0], rd), 0.004, MathUtils.lerp(handles.hoverRing.position.z, ft[2], rd));
+          const propObj = findPropRoot(handles.interactiveRoots, ringId);
+          const ft = DESK_PROPS[ringId].focusTarget;
+          const targetX = propObj ? propObj.position.x : ft[0];
+          const targetZ = propObj ? propObj.position.z : ft[2];
+          const targetDiam = (PROP_HALO_RADIUS[ringId] ?? 0.14) * 2;
+          const rd = ringOp < 0.02 ? 1 : 1 - Math.exp(-12 * dt);
+          handles.hoverRing.position.set(
+            MathUtils.lerp(handles.hoverRing.position.x, targetX, rd),
+            0.0022,
+            MathUtils.lerp(handles.hoverRing.position.z, targetZ, rd),
+          );
+          ringScale = MathUtils.lerp(ringScale, targetDiam, rd);
+          const pulse = 1 + Math.sin(elapsed * 2.4) * 0.025;
+          handles.hoverRing.scale.set(ringScale * pulse, ringScale * pulse, 1);
         }
-        ringOp = MathUtils.lerp(ringOp, showRing ? 0.72 : 0, 1 - Math.exp(-10 * dt));
+        ringOp = MathUtils.lerp(ringOp, showRing ? (lastDark ? 0.66 : 0.42) : 0, 1 - Math.exp(-10 * dt));
         handles.hoverRing.visible = ringOp > 0.01;
-        if (handles.hoverRing.visible) { handles.hoverRing.rotation.z += dt * 0.55; if (!Array.isArray(handles.hoverRing.material)) handles.hoverRing.material.opacity = ringOp; }
+        if (handles.hoverRing.visible && !Array.isArray(handles.hoverRing.material)) {
+          handles.hoverRing.material.opacity = ringOp;
+        }
       }
+
+      if (handles.handheldButtons) {
+        const { a, b, baseY } = handles.handheldButtons;
+        if (pressTimer > 0) {
+          pressTimer = Math.max(0, pressTimer - dt);
+          const p = 1 - pressTimer / 0.24;
+          const depth = Math.sin(p * Math.PI) * 0.0024;
+          a.position.y = pressBtnIndex === 0 ? baseY - depth : baseY;
+          b.position.y = pressBtnIndex === 1 ? baseY - depth : baseY;
+        } else {
+          a.position.y = baseY;
+          b.position.y = baseY;
+        }
+      }
+
       if (latest.audioPlaying && handles.vinylDisc) handles.vinylDisc.rotation.y += dt * 1.65;
+
+      // Subtle breathing & micro-nod planted above base.y = 0 without tilting/sliding off Moonlit Crescent pedestal
       if (handles.figurineGroup) {
-        const b = Math.sin(elapsed * 2.1); handles.figurineGroup.scale.set(1 - b * 0.01, 1 + b * 0.018, 1 - b * 0.01);
+        const b = Math.sin(elapsed * 2.0);
         if (nodTimer > 0) {
-          nodTimer = Math.max(0, nodTimer - dt); const p = 1 - nodTimer / 0.9;
-          handles.figurineGroup.rotation.x = Math.sin(p * Math.PI * 3) * 0.18 * (1 - p);
-          handles.figurineGroup.position.y = figBaseY + Math.abs(Math.sin(p * Math.PI * 2)) * 0.012 * (1 - p);
-        } else { handles.figurineGroup.rotation.x = MathUtils.lerp(handles.figurineGroup.rotation.x, 0, Math.min(1, dt * 8)); handles.figurineGroup.position.y = figBaseY + Math.max(0, b) * 0.0025; }
+          nodTimer = Math.max(0, nodTimer - dt);
+          const p = 1 - nodTimer / 1.1;
+          const decay = 1 - p;
+          const bounce = Math.sin(p * Math.PI * 2.5) * decay;
+          handles.figurineGroup.scale.set(
+            figBaseScale.x * (1 - bounce * 0.01),
+            figBaseScale.y * (1 + Math.abs(bounce) * 0.022),
+            figBaseScale.z * (1 - bounce * 0.01),
+          );
+          handles.figurineGroup.rotation.x = figBaseRotX + Math.sin(p * Math.PI * 2) * 0.018 * decay;
+          handles.figurineGroup.position.y = figBaseY + Math.max(0, Math.sin(p * Math.PI * 2)) * 0.0025 * decay;
+          const shimmer = Math.sin(p * Math.PI) * 1.25;
+          for (const entry of pedestalGlowMats) {
+            entry.mat.emissiveIntensity = entry.base + shimmer;
+          }
+        } else {
+          handles.figurineGroup.scale.set(
+            figBaseScale.x * (1 - b * 0.0035),
+            figBaseScale.y * (1 + b * 0.0065),
+            figBaseScale.z * (1 - b * 0.0035),
+          );
+          handles.figurineGroup.rotation.x = MathUtils.lerp(handles.figurineGroup.rotation.x, figBaseRotX, Math.min(1, dt * 8));
+          handles.figurineGroup.position.y = MathUtils.lerp(handles.figurineGroup.position.y, figBaseY, Math.min(1, dt * 10));
+          for (const entry of pedestalGlowMats) {
+            entry.mat.emissiveIntensity = MathUtils.lerp(entry.mat.emissiveIntensity, entry.base, Math.min(1, dt * 6));
+          }
+        }
       }
 
       handles.update(dt, elapsed, latest.isDark, latest.lampOn, latest.audioPlaying, latest.rainEnabled);
-      screens.update(elapsed, latest.isDark);
+      screens.update(elapsed, dt, latest.isDark);
       renderer.render(scene, camera);
       if (!firstFrameDone) { firstFrameDone = true; propsRef.current.onLoadProgress?.(100); }
 
@@ -342,10 +578,10 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
             >
               {props.locale === "ja" ? "ライトモードへ切替" : props.locale === "id" ? "Pindah ke Mode Ringan" : "Switch to Lite Mode"}
             </Link>
-            <a href="mailto:abyannz2003@gmail.com" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">abyannz2003@gmail.com</a>
-            <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">GitHub</a>
-            <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">LinkedIn</a>
-            <a href="/llms.txt" className="inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">/llms.txt</a>
+            <a href="mailto:abyannz2003@gmail.com" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">abyannz2003@gmail.com</a>
+            <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">GitHub</a>
+            <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">LinkedIn</a>
+            <a href="/llms.txt" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">/llms.txt</a>
           </div>
         </div>
       ) : null}

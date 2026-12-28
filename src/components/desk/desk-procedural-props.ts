@@ -4,6 +4,7 @@ import {
   CylinderGeometry,
   Group,
   type Material,
+  type Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   type Object3D,
@@ -52,17 +53,29 @@ export function createResourceTracker(): ResourceTracker {
   };
 }
 
+export interface HandheldButtonRefs {
+  a: Mesh;
+  b: Mesh;
+  baseY: number;
+}
+
 export interface DeskPropsBuildResult {
   group: Group;
   interactiveRoots: Object3D[];
   vinylDisc: Object3D | null;
   toneArm: Object3D | null;
   figurineGroup: Object3D | null;
+  phoneScreenMaterial: MeshBasicMaterial | null;
+  handheldButtons: HandheldButtonRefs | null;
   steamAnchor: Object3D;
 }
 
 // 2. DESK_PHONE_CELENGAN (+0.30, +0.02) — Brushed brass L-stand + rounded titanium frame + camera bump
-function buildPhone(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTracker): Group {
+function buildPhone(
+  screens: DeskScreenTextures,
+  m: PropMaterials,
+  t: ResourceTracker,
+): { group: Group; screenMat: MeshBasicMaterial } {
   const g = tagProp("DESK_PHONE_CELENGAN", 0.3, 0.02);
   g.rotation.y = -0.22;
   addShadow(g, t, m.shadowMat, 0.115, 0.115, 0, 0, 0.0036);
@@ -89,10 +102,11 @@ function buildPhone(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTr
     lens.rotation.x = Math.PI / 2;
   }
 
-  const screen = place(unit, t, new PlaneGeometry(0.07, 0.144), t.mat(new MeshBasicMaterial({ map: screens.celengan })), 0, 0, 0.0046, false);
+  const screenMat = t.mat(new MeshBasicMaterial({ map: screens.celengan }));
+  const screen = place(unit, t, new PlaneGeometry(0.07, 0.144), screenMat, 0, 0, 0.0046, false);
   screen.name = "SCREEN_CELENGAN";
   g.add(unit);
-  return g;
+  return { group: g, screenMat };
 }
 
 // 3. DESK_WATCH_AMAZFIT (+0.18, +0.12) — Angled walnut dock + fluoroelastomer strap + chamfered bezel + brass crown
@@ -136,7 +150,11 @@ function buildWatch(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTr
 }
 
 // 6. DESK_HANDHELD_GAME (-0.24, +0.18) — Sculpted sage shell + charcoal grip wings + dual sticks + D-pad + ABXY + triggers
-function buildHandheld(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTracker): Group {
+function buildHandheld(
+  screens: DeskScreenTextures,
+  m: PropMaterials,
+  t: ResourceTracker,
+): { group: Group; buttons: HandheldButtonRefs } {
   const g = tagProp("DESK_HANDHELD_GAME", -0.24, 0.18);
   g.rotation.y = 0.18;
   addShadow(g, t, m.shadowMat, 0.265, 0.135, 0, 0, 0.0036);
@@ -159,21 +177,21 @@ function buildHandheld(screens: DeskScreenTextures, m: PropMaterials, t: Resourc
   addBox(g, t, 0.022, 0.005, 0.0068, m.charcoal, -0.088, 0.025, -0.014);
   addBox(g, t, 0.0068, 0.005, 0.022, m.charcoal, -0.088, 0.025, -0.014);
 
-  // 4 tactile ABXY buttons (right)
-  const btns: Array<[number, number, Material]> = [
-    [0, -0.0095, m.charcoal], [0, 0.0095, m.matcha],
-    [-0.0095, 0, m.charcoal], [0.0095, 0, m.camellia],
-  ];
-  for (const [bx, bz, mat] of btns) {
-    place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), mat, 0.088 + bx, 0.025, -0.014 + bz);
-  }
+  // 4 tactile ABXY buttons (right) — keep A (camellia) & B (matcha) refs for physical press feedback
+  const btnBaseY = 0.025;
+  place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), m.charcoal, 0.088, btnBaseY, -0.014 - 0.0095);
+  const btnB = place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), m.matcha, 0.088, btnBaseY, -0.014 + 0.0095);
+  place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), m.charcoal, 0.088 - 0.0095, btnBaseY, -0.014);
+  const btnA = place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), m.camellia, 0.088 + 0.0095, btnBaseY, -0.014);
+  btnA.name = "HANDHELD_BTN_A";
+  btnB.name = "HANDHELD_BTN_B";
 
   // Recessed dark bezel & SCREEN_HANDHELD
   addBox(g, t, 0.138, 0.002, 0.074, m.charcoal, 0, 0.0232, 0, false);
   const screen = place(g, t, new PlaneGeometry(0.13, 0.066), t.mat(new MeshBasicMaterial({ map: screens.handheld })), 0, 0.0246, 0, false);
   screen.name = "SCREEN_HANDHELD";
   screen.rotation.x = -Math.PI / 2;
-  return g;
+  return { group: g, buttons: { a: btnA, b: btnB, baseY: btnBaseY } };
 }
 
 // 8. DESK_PLAQUE_PEDAS (+0.36, -0.22) — Solid beveled walnut frame + rear brass kickstand + textures.plaquePlate
@@ -259,11 +277,11 @@ export function buildDeskProps(
   const m = createPropMaterials(textures, t);
 
   const monitor = buildMonitorRig(screens, m, t);
-  const phone = buildPhone(screens, m, t);
+  const { group: phone, screenMat: phoneScreenMaterial } = buildPhone(screens, m, t);
   const watch = buildWatch(screens, m, t);
   const { group: matcha, steamAnchor } = buildMatchaSet(textures, m, t);
   const { group: turntable, vinylDisc, toneArm } = buildTurntable(m, t);
-  const handheld = buildHandheld(screens, m, t);
+  const { group: handheld, buttons: handheldButtons } = buildHandheld(screens, m, t);
   const figurine = buildFigurine(textures, m, t);
   const plaque = buildPlaque(textures, m, t);
   const notebook = buildNotebook(textures, m, t);
@@ -273,5 +291,14 @@ export function buildDeskProps(
   ];
   group.add(...interactiveRoots);
 
-  return { group, interactiveRoots, vinylDisc, toneArm, figurineGroup: figurine, steamAnchor };
+  return {
+    group,
+    interactiveRoots,
+    vinylDisc,
+    toneArm,
+    figurineGroup: figurine,
+    phoneScreenMaterial,
+    handheldButtons,
+    steamAnchor,
+  };
 }

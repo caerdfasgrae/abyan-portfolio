@@ -7,6 +7,7 @@ export interface DeskProceduralTextures {
   feltMap: CanvasTexture;
   contactShadow: CanvasTexture;
   softGlow: CanvasTexture;
+  selectionHalo: CanvasTexture;
   matchaFoam: CanvasTexture;
   plaquePlate: CanvasTexture;
   notebookPages: CanvasTexture;
@@ -155,6 +156,20 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
     ctx.fillRect(0, 0, 128, 128);
   });
 
+  // Soft hollow radial floor halo that frames a prop's perimeter without slicing across meshes
+  const selectionHalo = makeTex(256, 256, true, false, (ctx) => {
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, "rgba(127,166,126,0)");
+    g.addColorStop(0.56, "rgba(127,166,126,0)");
+    g.addColorStop(0.72, "rgba(148,198,146,0.22)");
+    g.addColorStop(0.81, "rgba(162,214,160,0.82)");
+    g.addColorStop(0.86, "rgba(148,198,146,0.34)");
+    g.addColorStop(0.95, "rgba(127,166,126,0.06)");
+    g.addColorStop(1, "rgba(127,166,126,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  });
+
   const matchaFoam = makeTex(256, 256, true, false, (ctx) => {
     const g = ctx.createRadialGradient(118, 118, 10, 128, 128, 128);
     g.addColorStop(0, "#a8cf82"); g.addColorStop(0.45, "#6ea04f");
@@ -273,11 +288,11 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
 
   const all = [
     woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
+    softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
   ];
   return {
     woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
+    softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
     dispose: () => { for (const tex of all) tex.dispose(); },
   };
 }

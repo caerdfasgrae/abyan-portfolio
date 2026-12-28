@@ -82,7 +82,11 @@ async function safeClick(page, selector, description, waitMs = 600) {
   try {
     const loc = page.locator(selector).first();
     await loc.waitFor({ state: "visible", timeout: 10000 });
-    await loc.click({ force: true, timeout: 15000 });
+    try {
+      await loc.click({ force: true, timeout: 10000 });
+    } catch {
+      await loc.evaluate((el) => { if (el instanceof HTMLElement) el.click(); });
+    }
     if (waitMs > 0) await page.waitForTimeout(waitMs);
     return true;
   } catch (err) {
@@ -101,7 +105,10 @@ async function waitForDeskReady(page) {
   } catch {
     notes.push("Preloader did not hide within 12s on one navigation; proceeded after canvas visibility.");
   }
-  await page.waitForTimeout(1400);
+  await page.locator('[data-glbs-ready="true"]').first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {
+    notes.push("GLB hero bundles did not signal data-glbs-ready within 15s on one navigation.");
+  });
+  await page.waitForTimeout(1000);
 }
 
 async function resetToMidnightOverview(page) {
@@ -255,246 +262,369 @@ function createZipBundle() {
   }
 }
 
+function resolveChromeExecutable() {
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  try {
+    const def = chromium.executablePath();
+    if (def && fs.existsSync(def)) return def;
+  } catch { /* fallback below */ }
+  const candidates = [
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ];
+  try {
+    for (const dir of fs.readdirSync("/opt/ms-playwright")) {
+      if (dir.startsWith("chromium-")) {
+        candidates.unshift(path.join("/opt/ms-playwright", dir, "chrome-linux64", "chrome"));
+        candidates.unshift(path.join("/opt/ms-playwright", dir, "chrome-linux", "chrome"));
+      }
+    }
+  } catch { /* ignore */ }
+  return candidates.find((p) => fs.existsSync(p));
+}
+
 async function run() {
   fs.rmSync(OUT_ROOT, { recursive: true, force: true });
   ensureDir(OUT_ROOT);
 
-  const browser = await chromium.launch({ headless: true, args: WEBGL_ARGS });
+  const groupsRaw = (process.env.QA_GROUPS ?? "01,02,03,04,05,06,07,08").trim();
+  const enabledGroups = new Set(groupsRaw.split(",").map((s) => s.trim()).filter(Boolean));
+  const hasGroup = (g) => enabledGroups.has(g);
+
+  const executablePath = resolveChromeExecutable();
+  const browser = await chromium.launch({ headless: true, executablePath, args: WEBGL_ARGS });
   try {
     // ── DESKTOP 1440×900 ──────────────────────────────────────────────────────
-    const desktopCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: DSF });
-    const page = await desktopCtx.newPage();
-    attachTelemetry(page, "desktop-en");
+    if (hasGroup("01") || hasGroup("02") || hasGroup("03") || hasGroup("04") || hasGroup("05") || hasGroup("06")) {
+      const desktopCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: DSF });
+      const page = await desktopCtx.newPage();
+      attachTelemetry(page, "desktop-en");
 
-    // 01-core-states/01-preloader.png (throttle desk-scene-canvas chunk briefly)
-    let delayedOnce = false;
-    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
-      if (!delayedOnce && /desk|scene|three/i.test(route.request().url())) {
-        delayedOnce = true;
-        await new Promise((r) => setTimeout(r, 900));
-      }
-      await route.continue().catch(() => {});
-    });
-    await page.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
-    try {
-      await page.locator('[role="status"]:has-text("%")').first().waitFor({ state: "visible", timeout: 4000 });
-    } catch {
-      notes.push("Preloader resolved faster than interception window; captured earliest post-navigation frame.");
-    }
-    await capture(page, "01-core-states", "01-preloader.png", "Initial progressive monograph preloader state", "1440x900");
-    await page.unrouteAll({ behavior: "ignoreErrors" });
-
-    await waitForDeskReady(page);
-    await capture(page, "01-core-states", "02-midnight-lofi-default.png", "Default Midnight Lo-Fi resting state", "1440x900");
-
-    // Morning Mist
-    if (await safeClick(page, 'button[aria-label="Switch to Morning Mist"]', "Theme toggle to Morning Mist", 1250)) {
-      await capture(page, "01-core-states", "03-morning-mist.png", "Morning Mist overcast daylight mode", "1440x900");
-      await safeClick(page, 'button[aria-label="Switch to Midnight Lo-Fi"]', "Theme toggle back to Midnight Lo-Fi", 1100);
-    }
-
-    // Sidebar note (intentionally hidden on /desk for >=80% Ma)
-    notes.push("01-core-states/04-sidebar-expanded.png: Skipped intentionally — MonographRail sidebar returns null on /desk to preserve >=80% Ma negative space and prevent scroll-trapping.");
-
-    // Shortcuts legend
-    if (await safeClick(page, 'button[aria-label="Toggle keyboard shortcuts"]', "Open shortcuts legend", 350)) {
-      await capture(page, "01-core-states", "05-shortcuts-legend.png", "Keyboard shortcuts legend popover open", "1440x900");
-      await safeClick(page, 'button[aria-label="Close keyboard shortcuts"]', "Close shortcuts legend", 250);
-    }
-
-    // Hover prop tooltip (try 3D raycast around Arisu AI monitor first, fallback to dock chip)
-    let hovered3D = false;
-    for (const [hx, hy] of [[680, 390], [640, 360], [720, 410], [660, 430], [700, 340]]) {
-      await page.mouse.move(hx, hy);
-      await page.waitForTimeout(180);
-      const tipText = await page.locator('div[aria-hidden="true"] span').last().textContent().catch(() => "");
-      if (tipText && /Arisu|Monitor|Matcha|Watch|Celengan|PeDaS|Notebook|Console|Lamp|Figurine/i.test(tipText)) {
-        hovered3D = true;
-        break;
-      }
-    }
-    if (!hovered3D) {
-      await page.locator('nav[aria-label="Studio object explorer"] button', { hasText: "Arisu AI" }).first().hover();
-      notes.push("Hover tooltip capture fell back to hovering the Arisu AI bottom dock chip because 3D raycast did not hit a prop in the sample grid.");
-    }
-    await page.waitForTimeout(300);
-    await capture(page, "01-core-states", "06-hover-prop-tooltip.png", hovered3D ? "3D prop hover highlight & floating tooltip" : "Arisu AI dock chip hover state", "1440x900");
-    await page.mouse.move(20, 20);
-    await page.waitForTimeout(250);
-
-    // ── 02-camera-presets/ ────────────────────────────────────────────────────
-    const presets = [
-      ["Overview", "01-preset-overview.png"],
-      ["Workspace", "02-preset-workspace.png"],
-      ["Audio Corner", "03-preset-audio-corner.png"],
-      ["Window", "04-preset-window.png"],
-    ];
-    for (const [label, file] of presets) {
-      const btn = page.locator('[role="group"][aria-label="Camera presets"] button', { hasText: label }).first();
-      try {
-        await btn.click({ force: true, timeout: 15000 });
-        await page.waitForTimeout(1300);
-        await capture(page, "02-camera-presets", file, `Camera preset: ${label}`, "1440x900");
-      } catch (err) {
-        telemetry.missingControls.push({ target: `Camera preset ${label}`, reason: String(err) });
-      }
-    }
-    await resetToMidnightOverview(page);
-
-    // ── 03-utility-controls/ ──────────────────────────────────────────────────
-    if (await safeClick(page, 'button[aria-label="Turn desk lamp off"]', "Lamp OFF toggle", 650)) {
-      await capture(page, "03-utility-controls", "01-lamp-toggled.png", "Desk lamp turned OFF in Midnight Lo-Fi", "1440x900");
-      await safeClick(page, 'button[aria-label="Turn desk lamp on"]', "Lamp ON toggle", 550);
-    }
-    if (await safeClick(page, 'button[aria-label="Pause window rain"]', "Window rain OFF toggle", 650)) {
-      await capture(page, "03-utility-controls", "02-window-weather-toggled.png", "Window rain paused", "1440x900");
-      await safeClick(page, 'button[aria-label="Resume window rain"]', "Window rain ON toggle", 550);
-    }
-    if (await safeClick(page, 'button[aria-label="Play Lo-Fi rain audio"]', "Audio ON toggle", 400)) {
-      const muteBtn = page.locator('button[aria-label="Mute Lo-Fi rain audio"]').first();
-      if (await muteBtn.count()) await muteBtn.hover({ force: true });
-      await page.waitForTimeout(300);
-      await capture(page, "03-utility-controls", "03-audio-toggle-state.png", "Audio toggle active state & hover tooltip", "1440x900");
-      if (await muteBtn.count()) await muteBtn.click({ force: true });
-      await page.mouse.move(20, 20);
-      await page.waitForTimeout(250);
-    }
-    await capture(page, "03-utility-controls", "04-component-topbar-crop.png", "Top navigation bar crop", "element", {
-      locator: page.locator("section.desk-studio-theme > header").first(),
-    });
-    await capture(page, "03-utility-controls", "05-component-prop-dock-crop.png", "Bottom 3-zone prop dock crop", "element", {
-      locator: page.locator('nav[aria-label="Studio object explorer"]').first(),
-    });
-    await capture(page, "03-utility-controls", "06-component-utility-rail-crop.png", "Corner Studio Utility Rail crop", "element", {
-      locator: page.locator('[role="toolbar"][aria-label="Studio environment controls"]').first(),
-    });
-
-    // ── 04-props-and-drawers/ ─────────────────────────────────────────────────
-    const props = [
-      ["Arisu AI", "01-prop-arisu-ai.png"],
-      ["CelenganKita", "02-prop-celengankita.png"],
-      ["Bip Max", "03-prop-bip-max.png"],
-      ["About", "04-prop-about.png"],
-      ["Honors", "05-prop-honors.png"],
-      ["Career", "06-prop-career.png"],
-      ["Hobbies", "07-prop-hobbies.png"],
-      ["Say Hi", "08-prop-say-hi.png"],
-    ];
-    for (const [label, file] of props) {
-      const btn = page.locator('nav[aria-label="Studio object explorer"] button', { hasText: label }).first();
-      try {
-        await btn.click({ force: true, timeout: 15000 });
-        await page.waitForTimeout(1350);
-        await capture(page, "04-props-and-drawers", file, `Prop inspected: ${label}`, "1440x900");
-        if (label === "Arisu AI") {
-          await capture(page, "04-props-and-drawers", "10-component-drawer-arisu-crop.png", "Arisu AI Proof Matrix drawer crop", "element", {
-            locator: page.locator('aside[role="dialog"]').first(),
-          });
+      if (hasGroup("01")) {
+        // 01-core-states/01-preloader.png (throttle desk-scene-canvas chunk briefly)
+        let delayedOnce = false;
+        await page.route("**/_next/static/chunks/**/*.js", async (route) => {
+          if (!delayedOnce && /desk|scene|three/i.test(route.request().url())) {
+            delayedOnce = true;
+            await new Promise((r) => setTimeout(r, 900));
+          }
+          await route.continue().catch(() => {});
+        });
+        await page.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
+        try {
+          await page.locator('[role="status"]:has-text("%")').first().waitFor({ state: "visible", timeout: 4000 });
+        } catch {
+          notes.push("Preloader resolved faster than interception window; captured earliest post-navigation frame.");
         }
-        if (label === "Say Hi") {
-          const copyBtn = page.locator('aside[role="dialog"] button:has-text("abyannz2003@gmail.com")').first();
-          if (await copyBtn.count()) {
-            await copyBtn.click({ force: true });
-            await page.waitForTimeout(350);
-            await capture(page, "04-props-and-drawers", "09-prop-say-hi-copied-toast.png", "Say Hi email copied checkmark & toast", "1440x900");
+        await capture(page, "01-core-states", "01-preloader.png", "Initial progressive monograph preloader state", "1440x900");
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+        await waitForDeskReady(page);
+      } else {
+        await page.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
+        await waitForDeskReady(page);
+      }
+
+      // Automated v5.0 Tap-Target (>=44px) & Closed Drawer Backdrop aria-hidden audit
+      const a11yAudit = await page.evaluate(() => {
+        const issues = [];
+        const topSelectors = [
+          '[role="group"][aria-label="Camera presets"] button',
+          'nav[aria-label="Language switcher"] a',
+        ];
+        for (const sel of topSelectors) {
+          for (const el of document.querySelectorAll(sel)) {
+            const rect = el.getBoundingClientRect();
+            if (rect.height < 43.5) {
+              issues.push(`Tap target <44px: "${el.textContent?.trim()}" (${rect.height.toFixed(1)}px)`);
+            }
           }
         }
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(450);
-      } catch (err) {
-        telemetry.missingControls.push({ target: `Prop ${label}`, reason: String(err) });
+        const backdrop = document.querySelector('button[aria-label="Close inspector drawer"]');
+        if (!backdrop || backdrop.getAttribute("aria-hidden") !== "true") {
+          issues.push(`Closed drawer backdrop missing aria-hidden="true" (got ${backdrop?.getAttribute("aria-hidden")})`);
+        }
+        return issues;
+      });
+      for (const issue of a11yAudit) {
+        telemetry.missingControls.push({ target: "v5.0 A11y Audit", reason: issue });
+        console.warn(`[A11Y] ${issue}`);
       }
-    }
+      if (a11yAudit.length === 0) {
+        notes.push("v5.0 A11y Audit PASS: All top bar presets/locale links >= 44px and closed drawer backdrop has aria-hidden=\"true\".");
+      }
 
-    // ── 05-guided-tour/ ───────────────────────────────────────────────────────
-    await resetToMidnightOverview(page);
-    if (await safeClick(page, 'button[aria-label="Start 5-stop guided studio tour"]', "Start Guided Tour", 1300)) {
-      await capture(page, "05-guided-tour", "01-tour-step-1.png", "Guided Tour 01 / 05 — Overview", "1440x900");
-      for (let step = 2; step <= 5; step++) {
-        if (await safeClick(page, 'button[aria-label="Next"]', `Tour Next -> ${step}`, 1300)) {
-          await capture(page, "05-guided-tour", `0${step}-tour-step-${step}.png`, `Guided Tour 0${step} / 05`, "1440x900");
+      if (hasGroup("01")) {
+        await capture(page, "01-core-states", "02-midnight-lofi-default.png", "Default Midnight Lo-Fi resting state", "1440x900");
+
+        // Morning Mist
+        if (await safeClick(page, 'button[aria-label="Switch to Morning Mist"]', "Theme toggle to Morning Mist", 900)) {
+          await capture(page, "01-core-states", "03-morning-mist.png", "Morning Mist overcast daylight mode", "1440x900");
+          await safeClick(page, 'button[aria-label="Switch to Midnight Lo-Fi"]', "Theme toggle back to Midnight Lo-Fi", 800);
+        }
+
+        // Sidebar note (intentionally hidden on /desk for >=80% Ma)
+        notes.push("01-core-states/04-sidebar-expanded.png: Skipped intentionally — MonographRail sidebar returns null on /desk to preserve >=80% Ma negative space and prevent scroll-trapping.");
+
+        // Shortcuts legend
+        if (await safeClick(page, 'button[aria-label="Toggle keyboard shortcuts"]', "Open shortcuts legend", 250)) {
+          await capture(page, "01-core-states", "05-shortcuts-legend.png", "Keyboard shortcuts legend popover open", "1440x900");
+          await safeClick(page, 'button[aria-label="Close keyboard shortcuts"]', "Close shortcuts legend", 200);
+        }
+
+        // Hover prop tooltip (try 3D raycast around Arisu AI monitor first, fallback to dock chip)
+        let hovered3D = false;
+        for (const [hx, hy] of [[680, 390], [640, 360], [720, 410]]) {
+          await page.mouse.move(hx, hy);
+          await page.waitForTimeout(160);
+          const tipText = await page.locator('div[aria-hidden="true"] span').last().textContent().catch(() => "");
+          if (tipText && /Arisu|Monitor|Matcha|Watch|Celengan|PeDaS|Notebook|Console|Lamp|Figurine/i.test(tipText)) {
+            hovered3D = true;
+            break;
+          }
+        }
+        if (!hovered3D) {
+          await page.locator('nav[aria-label="Studio object explorer"] button', { hasText: "Arisu AI" }).first().hover();
+          notes.push("Hover tooltip capture fell back to hovering the Arisu AI bottom dock chip because 3D raycast did not hit a prop in the sample grid.");
+        }
+        await page.waitForTimeout(220);
+        await capture(page, "01-core-states", "06-hover-prop-tooltip.png", hovered3D ? "3D prop hover highlight & floating tooltip" : "Arisu AI dock chip hover state", "1440x900");
+        await page.mouse.move(20, 20);
+        await page.waitForTimeout(180);
+      }
+
+      // ── 02-camera-presets/ ────────────────────────────────────────────────────
+      if (hasGroup("02")) {
+        const presets = [
+          ["Overview", "01-preset-overview.png"],
+          ["Workspace", "02-preset-workspace.png"],
+          ["Audio Corner", "03-preset-audio-corner.png"],
+          ["Window", "04-preset-window.png"],
+        ];
+        for (const [label, file] of presets) {
+          const btn = page.locator('[role="group"][aria-label="Camera presets"] button', { hasText: label }).first();
+          try {
+            await btn.click({ force: true, timeout: 15000 });
+            await page.waitForTimeout(850);
+            await capture(page, "02-camera-presets", file, `Camera preset: ${label}`, "1440x900");
+          } catch (err) {
+            telemetry.missingControls.push({ target: `Camera preset ${label}`, reason: String(err) });
+          }
+        }
+        await resetToMidnightOverview(page);
+      }
+
+      // ── 03-utility-controls/ ──────────────────────────────────────────────────
+      if (hasGroup("03")) {
+        if (await safeClick(page, 'button[aria-label="Turn desk lamp off"]', "Lamp OFF toggle", 450)) {
+          await capture(page, "03-utility-controls", "01-lamp-toggled.png", "Desk lamp turned OFF in Midnight Lo-Fi", "1440x900");
+          await safeClick(page, 'button[aria-label="Turn desk lamp on"]', "Lamp ON toggle", 400);
+        }
+        if (await safeClick(page, 'button[aria-label="Pause window rain"]', "Window rain OFF toggle", 450)) {
+          await capture(page, "03-utility-controls", "02-window-weather-toggled.png", "Window rain paused", "1440x900");
+          await safeClick(page, 'button[aria-label="Resume window rain"]', "Window rain ON toggle", 400);
+        }
+        if (await safeClick(page, 'button[aria-label="Play Lo-Fi rain audio"]', "Audio ON toggle", 300)) {
+          const muteBtn = page.locator('button[aria-label="Mute Lo-Fi rain audio"]').first();
+          if (await muteBtn.count()) await muteBtn.hover({ force: true });
+          await page.waitForTimeout(220);
+          await capture(page, "03-utility-controls", "03-audio-toggle-state.png", "Audio toggle active state & hover tooltip", "1440x900");
+          if (await muteBtn.count()) await muteBtn.click({ force: true });
+          await page.mouse.move(20, 20);
+          await page.waitForTimeout(180);
+        }
+        await capture(page, "03-utility-controls", "04-component-topbar-crop.png", "Top navigation bar crop", "element", {
+          locator: page.locator("section.desk-studio-theme > header").first(),
+        });
+        await capture(page, "03-utility-controls", "05-component-prop-dock-crop.png", "Bottom 3-zone prop dock crop", "element", {
+          locator: page.locator('nav[aria-label="Studio object explorer"]').first(),
+        });
+        await capture(page, "03-utility-controls", "06-component-utility-rail-crop.png", "Corner Studio Utility Rail crop", "element", {
+          locator: page.locator('[role="toolbar"][aria-label="Studio environment controls"]').first(),
+        });
+      }
+
+      // ── 04-props-and-drawers/ ─────────────────────────────────────────────────
+      if (hasGroup("04")) {
+        const props = [
+          ["Arisu AI", "01-prop-arisu-ai.png"],
+          ["CelenganKita", "02-prop-celengankita.png"],
+          ["Bip Max", "03-prop-bip-max.png"],
+          ["About", "04-prop-about.png"],
+          ["Honors", "05-prop-honors.png"],
+          ["Career", "06-prop-career.png"],
+          ["Hobbies", "07-prop-hobbies.png"],
+          ["Say Hi", "08-prop-say-hi.png"],
+        ];
+        let drawerNavChecked = false;
+        for (const [label, file] of props) {
+          const btn = page.locator('nav[aria-label="Studio object explorer"] button', { hasText: label }).first();
+          try {
+            await btn.click({ force: true, timeout: 15000 });
+            await page.waitForTimeout(950);
+            if (!drawerNavChecked) {
+              drawerNavChecked = true;
+              const navIssues = await page.evaluate(() => {
+                const out = [];
+                for (const b of document.querySelectorAll('aside[role="dialog"] nav button')) {
+                  const r = b.getBoundingClientRect();
+                  if (r.height < 43.5) out.push(`Drawer nav button <44px: "${b.textContent?.trim()}" (${r.height.toFixed(1)}px)`);
+                }
+                return out;
+              });
+              for (const issue of navIssues) telemetry.missingControls.push({ target: "Drawer Nav A11y", reason: issue });
+              if (navIssues.length === 0) notes.push("v5.0 Drawer Nav A11y PASS: Prev Prop & Next Prop buttons >= 44px.");
+            }
+            await capture(page, "04-props-and-drawers", file, `Prop inspected: ${label}`, "1440x900");
+            if (label === "Arisu AI") {
+              await capture(page, "04-props-and-drawers", "10-component-drawer-arisu-crop.png", "Arisu AI Proof Matrix drawer crop", "element", {
+                locator: page.locator('aside[role="dialog"]').first(),
+              });
+            }
+            if (label === "CelenganKita") {
+              await safeClick(page, 'aside[role="dialog"] button:has-text("+Rp 50rb")', "CelenganKita +Rp 50rb", 400);
+              await safeClick(page, 'aside[role="dialog"] button[role="tab"]:has-text("Savings")', "CelenganKita Savings tab", 450);
+              await capture(page, "04-props-and-drawers", "02b-prop-celengankita-savings-plus50.png", "CelenganKita Savings tab + simulated +Rp 50rb", "1440x900");
+              await safeClick(page, 'aside[role="dialog"] button[role="tab"]:has-text("Quick Log")', "CelenganKita Quick Log tab", 400);
+              await capture(page, "04-props-and-drawers", "02c-prop-celengankita-record.png", "CelenganKita Quick Log tab", "1440x900");
+            }
+            if (label === "Bip Max") {
+              for (const [modeLabel, subFile] of [
+                ["Sleepy", "03b-prop-bip-max-sleepy.png"],
+                ["Zepp OS App", "03c-prop-bip-max-app.png"],
+                ["Uji Mic", "03d-prop-bip-max-mic.png"],
+              ]) {
+                await safeClick(page, `aside[role="dialog"] button:has-text("${modeLabel}")`, `Bip Max mode ${modeLabel}`, 500);
+                await capture(page, "04-props-and-drawers", subFile, `Bip Max mode: ${modeLabel}`, "1440x900");
+              }
+              await safeClick(page, 'aside[role="dialog"] button:has-text("Awake")', "Bip Max back to Awake", 350);
+            }
+            if (label === "Hobbies") {
+              for (const [cartLabel, subFile] of [
+                ["Celengan Quest", "07b-prop-hobbies-celengan-quest.png"],
+                ["Arisu Link", "07c-prop-hobbies-arisu-link.png"],
+                ["PeDaS Arcade", "07d-prop-hobbies-pedas-arcade.png"],
+              ]) {
+                await safeClick(page, `aside[role="dialog"] button:has-text("${cartLabel}")`, `Handheld cartridge ${cartLabel}`, 400);
+                await capture(page, "04-props-and-drawers", subFile, `Handheld cartridge: ${cartLabel}`, "1440x900");
+              }
+            }
+            if (label === "Say Hi") {
+              const copyBtn = page.locator('aside[role="dialog"] button:has-text("abyannz2003@gmail.com")').first();
+              if (await copyBtn.count()) {
+                await copyBtn.click({ force: true });
+                await page.waitForTimeout(300);
+                await capture(page, "04-props-and-drawers", "09-prop-say-hi-copied-toast.png", "Say Hi email copied checkmark & toast", "1440x900");
+              }
+            }
+            await page.keyboard.press("Escape");
+            await page.waitForTimeout(300);
+          } catch (err) {
+            telemetry.missingControls.push({ target: `Prop ${label}`, reason: String(err) });
+          }
         }
       }
-      await safeClick(page, 'button[aria-label="Skip"]', "Exit Guided Tour", 400);
-    }
 
-    // ── 06-locales/ ───────────────────────────────────────────────────────────
-    await page.goto(`${BASE_URL}/ja/desk`, { waitUntil: "domcontentloaded" });
-    await waitForDeskReady(page);
-    await capture(page, "06-locales", "01-ja-desk-default.png", "/ja/desk default state", "1440x900");
-    await page.locator('nav[aria-label="スタジオ項目ナビゲーション"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
-    await page.waitForTimeout(1300);
-    await capture(page, "06-locales", "02-ja-desk-arisu-drawer.png", "/ja/desk Arisu AI drawer", "1440x900");
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(350);
-    if (await safeClick(page, 'button[aria-label="5ステップのガイドツアーを開始"]', "JA Start Tour", 1250)) {
-      await capture(page, "06-locales", "03-ja-desk-tour-step-1.png", "/ja/desk Guided Tour 01 / 05", "1440x900");
-      await page.keyboard.press("Escape");
-    }
+      // ── 05-guided-tour/ ───────────────────────────────────────────────────────
+      if (hasGroup("05")) {
+        await resetToMidnightOverview(page);
+        if (await safeClick(page, 'button[aria-label="Start 5-stop guided studio tour"]', "Start Guided Tour", 850)) {
+          await capture(page, "05-guided-tour", "01-tour-step-1.png", "Guided Tour 01 / 05 — Overview", "1440x900");
+          for (let step = 2; step <= 5; step++) {
+            if (await safeClick(page, 'button[aria-label="Next"]', `Tour Next -> ${step}`, 850)) {
+              await capture(page, "05-guided-tour", `0${step}-tour-step-${step}.png`, `Guided Tour 0${step} / 05`, "1440x900");
+            }
+          }
+          await safeClick(page, 'button[aria-label="Skip"]', "Exit Guided Tour", 300);
+        }
+      }
 
-    await page.goto(`${BASE_URL}/id/desk`, { waitUntil: "domcontentloaded" });
-    await waitForDeskReady(page);
-    await capture(page, "06-locales", "04-id-desk-default.png", "/id/desk default state", "1440x900");
-    await page.locator('nav[aria-label="Penjelajah objek studio"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
-    await page.waitForTimeout(1300);
-    await capture(page, "06-locales", "05-id-desk-arisu-drawer.png", "/id/desk Arisu AI drawer", "1440x900");
-    await desktopCtx.close();
+      // ── 06-locales/ ───────────────────────────────────────────────────────────
+      if (hasGroup("06")) {
+        await page.goto(`${BASE_URL}/ja/desk`, { waitUntil: "domcontentloaded" });
+        await waitForDeskReady(page);
+        await capture(page, "06-locales", "01-ja-desk-default.png", "/ja/desk default state", "1440x900");
+        await page.locator('nav[aria-label="スタジオ項目ナビゲーション"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
+        await page.waitForTimeout(850);
+        await capture(page, "06-locales", "02-ja-desk-arisu-drawer.png", "/ja/desk Arisu AI drawer", "1440x900");
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(250);
+        if (await safeClick(page, 'button[aria-label="5ステップのガイドツアーを開始"]', "JA Start Tour", 850)) {
+          await capture(page, "06-locales", "03-ja-desk-tour-step-1.png", "/ja/desk Guided Tour 01 / 05", "1440x900");
+          await page.keyboard.press("Escape");
+        }
+
+        await page.goto(`${BASE_URL}/id/desk`, { waitUntil: "domcontentloaded" });
+        await waitForDeskReady(page);
+        await capture(page, "06-locales", "04-id-desk-default.png", "/id/desk default state", "1440x900");
+        await page.locator('nav[aria-label="Penjelajah objek studio"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
+        await page.waitForTimeout(850);
+        await capture(page, "06-locales", "05-id-desk-arisu-drawer.png", "/id/desk Arisu AI drawer", "1440x900");
+      }
+
+      await desktopCtx.close();
+    }
 
     // ── 07-mobile-390x844/ ────────────────────────────────────────────────────
-    const mobileCtx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
-      deviceScaleFactor: DSF,
-    });
-    const mPage = await mobileCtx.newPage();
-    attachTelemetry(mPage, "mobile-390x844");
-    await mPage.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
-    await waitForDeskReady(mPage);
-    await capture(mPage, "07-mobile-390x844", "01-mobile-midnight-default.png", "Mobile EN Midnight Lo-Fi default", "390x844");
+    if (hasGroup("07")) {
+      const mobileCtx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+        deviceScaleFactor: DSF,
+      });
+      const mPage = await mobileCtx.newPage();
+      attachTelemetry(mPage, "mobile-390x844");
+      await mPage.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
+      await waitForDeskReady(mPage);
+      await capture(mPage, "07-mobile-390x844", "01-mobile-midnight-default.png", "Mobile EN Midnight Lo-Fi default", "390x844");
 
-    if (await safeClick(mPage, 'button[aria-label="Switch to Morning Mist"]', "Mobile Morning Mist", 1200)) {
-      await capture(mPage, "07-mobile-390x844", "02-mobile-morning-mist.png", "Mobile EN Morning Mist", "390x844");
-      await safeClick(mPage, 'button[aria-label="Switch to Midnight Lo-Fi"]', "Mobile Midnight Lo-Fi", 1000);
+      if (await safeClick(mPage, 'button[aria-label="Switch to Morning Mist"]', "Mobile Morning Mist", 850)) {
+        await capture(mPage, "07-mobile-390x844", "02-mobile-morning-mist.png", "Mobile EN Morning Mist", "390x844");
+        await safeClick(mPage, 'button[aria-label="Switch to Midnight Lo-Fi"]', "Mobile Midnight Lo-Fi", 750);
+      }
+
+      await mPage.locator('nav[aria-label="Studio object explorer"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
+      await mPage.waitForTimeout(850);
+      await capture(mPage, "07-mobile-390x844", "03-mobile-arisu-bottom-sheet.png", "Mobile EN Arisu AI bottom sheet", "390x844");
+      await safeClick(mPage, 'button[aria-label="Close inspector drawer"]', "Close mobile drawer", 300);
+
+      if (await safeClick(mPage, 'button[aria-label="Start 5-stop guided studio tour"]', "Mobile Start Tour", 850)) {
+        await capture(mPage, "07-mobile-390x844", "04-mobile-tour-step-1.png", "Mobile EN Guided Tour 01 / 05", "390x844");
+      }
+
+      await mPage.goto(`${BASE_URL}/ja/desk`, { waitUntil: "domcontentloaded" });
+      await waitForDeskReady(mPage);
+      await capture(mPage, "07-mobile-390x844", "05-mobile-ja-default.png", "Mobile JA default state", "390x844");
+      await mobileCtx.close();
     }
-
-    await mPage.locator('nav[aria-label="Studio object explorer"] button', { hasText: "Arisu AI" }).first().click({ force: true, timeout: 15000 });
-    await mPage.waitForTimeout(1300);
-    await capture(mPage, "07-mobile-390x844", "03-mobile-arisu-bottom-sheet.png", "Mobile EN Arisu AI bottom sheet", "390x844");
-    await safeClick(mPage, 'button[aria-label="Close inspector drawer"]', "Close mobile drawer", 400);
-
-    if (await safeClick(mPage, 'button[aria-label="Start 5-stop guided studio tour"]', "Mobile Start Tour", 1200)) {
-      await capture(mPage, "07-mobile-390x844", "04-mobile-tour-step-1.png", "Mobile EN Guided Tour 01 / 05", "390x844");
-    }
-
-    await mPage.goto(`${BASE_URL}/ja/desk`, { waitUntil: "domcontentloaded" });
-    await waitForDeskReady(mPage);
-    await capture(mPage, "07-mobile-390x844", "05-mobile-ja-default.png", "Mobile JA default state", "390x844");
-    await mobileCtx.close();
   } finally {
     await browser.close();
   }
 
   // ── 08-fallback-and-hygiene/ (WebGL disabled) ───────────────────────────────
-  const fbBrowser = await chromium.launch({ headless: true, args: NO_WEBGL_ARGS });
-  try {
-    const fbCtx = await fbBrowser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: DSF });
-    const fbPage = await fbCtx.newPage();
-    attachTelemetry(fbPage, "webgl-disabled");
-    await fbPage.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
+  if (hasGroup("08")) {
+    const fbBrowser = await chromium.launch({ headless: true, executablePath, args: NO_WEBGL_ARGS });
     try {
-      await fbPage
-        .locator('[role="status"]:has-text("Calm Static Studio View"), [role="alert"]')
-        .first()
-        .waitFor({ state: "visible", timeout: 9000 });
-    } catch {
-      notes.push("WebGL fallback message did not match within 9s; captured current state for manual review.");
+      const fbCtx = await fbBrowser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: DSF });
+      const fbPage = await fbCtx.newPage();
+      attachTelemetry(fbPage, "webgl-disabled");
+      await fbPage.goto(`${BASE_URL}/en/desk`, { waitUntil: "domcontentloaded" });
+      try {
+        await fbPage
+          .locator('[role="status"]:has-text("Calm Static Studio View"), [role="alert"]')
+          .first()
+          .waitFor({ state: "visible", timeout: 9000 });
+      } catch {
+        notes.push("WebGL fallback message did not match within 9s; captured current state for manual review.");
+      }
+      await fbPage.waitForTimeout(500);
+      await capture(fbPage, "08-fallback-and-hygiene", "01-webgl-disabled-fallback.png", "WebGL-disabled fallback view", "1440x900");
+      await fbCtx.close();
+    } finally {
+      await fbBrowser.close();
     }
-    await fbPage.waitForTimeout(500);
-    await capture(fbPage, "08-fallback-and-hygiene", "01-webgl-disabled-fallback.png", "WebGL-disabled fallback view", "1440x900");
-    await fbCtx.close();
-  } finally {
-    await fbBrowser.close();
   }
 
   writeReport();

@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
- * Design Forge v2.0 — Matcha & Rain Monograph
+ * Design Forge v3.0 — Matcha & Rain Editorial Monograph
  * 3-Layer Token Contract (Primitive -> Semantic -> Component)
  * Empirically verified WCAG 2.2 AA/AAA contrast across Light & Dark modes
  * ============================================================================ */
@@ -242,9 +242,122 @@ html[lang="ja"] body {
   background-position: 0% 0;
 }
 
+/* ============================================================================
+ * v3.0 Editorial Monograph Utilities
+ * Strictly token-backed, monochromatic, and GPU-composited
+ * ============================================================================ */
+
+/* Subtle uppercase section kicker for museum-catalogue rhythm */
+.editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.editorial-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 1.25rem;
+  height: 1px;
+  background-color: var(--accent-matcha);
+  opacity: 0.85;
+}
+
+/* Monochromatic editorial tag / chip */
+.editorial-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-hairline);
+  background-color: color-mix(in srgb, var(--bg-rail) 65%, transparent);
+  padding: 0.25rem 0.6875rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  transition: border-color var(--motion-snappy), color var(--motion-snappy),
+    background-color var(--motion-snappy);
+}
+
+.editorial-chip:hover {
+  border-color: color-mix(in srgb, var(--accent-matcha) 55%, var(--border-hairline));
+  color: var(--text-primary);
+}
+
+.editorial-chip-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-stage);
+  background-color: color-mix(in srgb, var(--bg-stage-subtle) 75%, transparent);
+  padding: 0.25rem 0.6875rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--text-stage-secondary);
+}
+
+/* Subtle structural hairline dividers */
+.editorial-rule {
+  height: 1px;
+  width: 100%;
+  border: 0;
+  background-color: var(--border-hairline);
+}
+
+.editorial-rule-subtle {
+  height: 1px;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--border-hairline) 0%,
+    color-mix(in srgb, var(--border-hairline) 35%, transparent) 100%
+  );
+}
+
+/* Refined GPU-safe editorial link underline reveal */
+.editorial-link-underline {
+  position: relative;
+}
+
+.editorial-link-underline::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.55;
+  transition: transform var(--motion-snappy), opacity var(--motion-snappy);
+}
+
+@media (hover: hover) {
+  .editorial-link-underline:hover::after {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+}
+
+/* Subtle refined focus ring across interactive surfaces */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent-matcha);
   outline-offset: 2px;
+  border-radius: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -58,8 +58,8 @@ export default async function CaseStudyDetailPage({
 
   return (
     <article className="bg-canvas">
-      <div className="bg-stage text-stage-ink">
-        <div className="mx-auto max-w-5xl px-6 pt-10 pb-14 sm:px-10 lg:px-14">
+      <div className="border-b border-stage-hairline bg-stage text-stage-ink">
+        <div className="mx-auto max-w-5xl px-6 pt-10 pb-16 sm:px-10 sm:pb-20 lg:px-14">
           <Link
             href={`/${locale}#systems`}
             className="craft-interactive inline-flex min-h-[44px] items-center gap-2 font-mono text-xs text-stage-muted hover:text-stage-matcha"
@@ -68,25 +68,37 @@ export default async function CaseStudyDetailPage({
             <span>{dict.caseStudy.backToWork}</span>
           </Link>
 
-          <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="space-y-4 lg:col-span-7">
-              <p className="font-mono text-xs text-stage-matcha font-tabular">
-                {project.indexNumber} · {project.year}
-              </p>
-              <h1 className="font-display text-4xl leading-tight sm:text-5xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rounded-full border border-stage-matcha/40 bg-stage-subtle/80 px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-stage-matcha font-tabular">
+                  {project.indexNumber} · {project.year}
+                </span>
+              </div>
+              <h1 className="font-display text-4xl leading-[1.08] sm:text-5xl">
                 {project.title[locale]}
               </h1>
-              <p className="text-base text-stage-matcha">
+              <p className="text-base font-medium text-stage-matcha">
                 {project.tagline[locale]}
               </p>
               <p className="text-sm leading-relaxed text-stage-muted sm:text-base">
                 {project.summary[locale]}
               </p>
-              <p className="pt-1 font-mono text-xs text-stage-muted">
-                {project.stack.join(" · ")}
-              </p>
+              <ul
+                aria-label={`${project.title[locale]} stack`}
+                className="flex flex-wrap gap-1.5 pt-1"
+              >
+                {project.stack.map((tech) => (
+                  <li
+                    key={tech}
+                    className="rounded-md border border-stage-hairline bg-stage-subtle/60 px-2.5 py-1 font-mono text-[10.5px] leading-none text-stage-muted"
+                  >
+                    {tech}
+                  </li>
+                ))}
+              </ul>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-3">
                 {project.publicRepos.length > 0 ? (
                   project.publicRepos.map((repo, idx) => (
                     <a
@@ -128,9 +140,9 @@ export default async function CaseStudyDetailPage({
         </div>
       </div>
 
-      <div className="mx-auto max-w-5xl px-6 py-14 sm:px-10 lg:px-14">
+      <div className="mx-auto max-w-5xl px-6 py-16 sm:px-10 lg:px-14">
         {project.hasWipNotice && project.wipNotice ? (
-          <div className="mb-12 border-l-2 border-camellia bg-rail/70 py-4 pr-5 pl-5">
+          <div className="mb-12 rounded-r-xl border-l-2 border-camellia bg-rail/70 py-4 pr-5 pl-5">
             <p className="font-mono text-xs font-semibold text-camellia">
               {dict.caseStudy.wipCalloutTitle}
             </p>
@@ -140,36 +152,35 @@ export default async function CaseStudyDetailPage({
           </div>
         ) : null}
 
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h2 className="font-display text-2xl text-ink">
+            <h2 className="font-display text-2xl text-ink sm:text-[26px]">
               {dict.caseStudy.storyHeading}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
               {project.story[locale]}
             </p>
           </div>
 
           <div className="lg:col-span-7">
-            <h2 className="font-display text-2xl text-ink">
+            <h2 className="font-display text-2xl text-ink sm:text-[26px]">
               {dict.caseStudy.capabilitiesHeading}
             </h2>
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink">
-              {project.capabilities[locale].map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span
-                    className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-matcha"
-                    aria-hidden="true"
-                  />
+            <ol className="mt-4 divide-y divide-hairline border-y border-hairline text-sm leading-relaxed text-ink">
+              {project.capabilities[locale].map((item, idx) => (
+                <li key={item} className="flex items-start gap-4 py-3.5">
+                  <span className="mt-0.5 shrink-0 font-mono text-[11px] font-semibold text-matcha font-tabular">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </div>
 
-        <section className="mt-14 border-t border-hairline pt-12">
-          <h2 className="mb-5 font-display text-2xl text-ink sm:text-3xl">
+        <section className="mt-16 border-t border-hairline pt-12">
+          <h2 className="mb-6 font-display text-2xl text-ink sm:text-3xl">
             {dict.caseStudy.architectureHeading}
           </h2>
           <ArchitectureExplorer locale={locale} dict={dict} project={project} />
@@ -178,19 +189,26 @@ export default async function CaseStudyDetailPage({
         {nextProject ? (
           <nav
             aria-label={dict.caseStudy.nextProjectLabel}
-            className="mt-14 border-t border-hairline pt-8"
+            className="mt-16"
           >
-            <p className="font-mono text-xs text-muted">
-              {dict.caseStudy.nextProjectLabel}
-            </p>
             <Link
               href={`/${locale}/work/${nextProject.slug}`}
-              className="craft-interactive mt-2 inline-flex min-h-[44px] items-center gap-2 font-display text-2xl text-ink hover:text-matcha sm:text-3xl"
+              className="craft-interactive group flex flex-col justify-between gap-4 rounded-2xl border border-hairline bg-surface p-6 hover:border-matcha/50 hover:bg-rail/40 sm:flex-row sm:items-center sm:p-8"
             >
-              <span>
-                {nextProject.indexNumber} — {nextProject.title[locale]}
+              <div className="space-y-1.5">
+                <p className="font-mono text-[11px] font-semibold tracking-[0.1em] text-matcha font-tabular">
+                  {dict.caseStudy.nextProjectLabel} · {nextProject.indexNumber}
+                </p>
+                <p className="font-display text-2xl text-ink transition-colors group-hover:text-matcha sm:text-3xl">
+                  {nextProject.title[locale]}
+                </p>
+                <p className="text-sm text-muted">
+                  {nextProject.tagline[locale]}
+                </p>
+              </div>
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-canvas text-ink transition-transform duration-150 group-hover:translate-x-1 group-hover:border-matcha/60 group-hover:text-matcha">
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </span>
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </nav>
         ) : null}

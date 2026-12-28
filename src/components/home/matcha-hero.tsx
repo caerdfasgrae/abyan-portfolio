@@ -1,10 +1,42 @@
-import { ArrowDownRight, FileText } from "lucide-react";
+import { ArrowDown, ArrowDownRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { MagneticCta } from "@/components/motion/magnetic-cta";
 import { MatchaKomorebiLoader } from "@/components/three/matcha-komorebi-loader";
 import type { Dictionary, Locale } from "@/i18n";
 
+interface ProofItem {
+  value: string;
+  label: string;
+}
+
+const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
+  en: [
+    { value: "PeDaS 2026", label: "1st Place National (APTIKOM × PANDI)" },
+    { value: "Saitama, Japan", label: "6 Months On-Site Internship" },
+    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
+  ],
+  id: [
+    { value: "PeDaS 2026", label: "Juara 1 Nasional (APTIKOM × PANDI)" },
+    { value: "Saitama, Japan", label: "Magang On-Site 6 Bulan" },
+    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
+  ],
+  ja: [
+    { value: "PeDaS 2026", label: "全国1位 (APTIKOM × PANDI)" },
+    { value: "Saitama, Japan", label: "現地インターンシップ 6ヶ月" },
+    { value: "PT Softem", label: "ソフトウェアエンジニアインターン (Java 21 / Spring)" },
+  ],
+};
+
+const HERO_SCROLL_CUE: Record<Locale, { label: string; ariaLabel: string }> = {
+  en: { label: "Scroll", ariaLabel: "Scroll to featured systems" },
+  id: { label: "Gulir", ariaLabel: "Gulir ke proyek unggulan" },
+  ja: { label: "スクロール", ariaLabel: "主要プロジェクトへスクロール" },
+};
+
 export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const proofItems = HERO_PROOF_ITEMS[locale];
+  const scrollCue = HERO_SCROLL_CUE[locale];
+
   return (
     <section
       id="intro"
@@ -14,23 +46,35 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
 
       <div className="relative z-20 mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
         <div className="max-w-3xl">
-          <p
+          <div
             data-hero-enter
-            className="font-mono text-xs font-medium text-matcha"
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
           >
-            {dict.hero.locationLine}
-          </p>
+            <span
+              className="h-1.5 w-1.5 shrink-0 rounded-full bg-matcha"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink/80">
+              00 / MONOGRAPH
+            </span>
+            <span className="text-ink/35" aria-hidden="true">
+              /
+            </span>
+            <p className="font-mono text-xs font-medium text-matcha">
+              {dict.hero.locationLine}
+            </p>
+          </div>
 
           <h1
             data-hero-enter
-            className="mt-5 font-display text-3xl font-medium leading-[1.14] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.35rem]"
+            className="mt-6 text-balance font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.6rem]"
           >
             {dict.hero.headline}
           </h1>
 
           <p
             data-hero-enter
-            className="mt-6 max-w-2xl text-base leading-relaxed text-ink/85 sm:text-lg"
+            className="mt-6 max-w-[58ch] text-base leading-relaxed text-ink/85 sm:text-[1.0625rem]"
           >
             {dict.hero.subheadline}
           </p>
@@ -42,7 +86,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             <MagneticCta strength={3.5}>
               <a
                 href="#systems"
-                className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-matcha px-6 py-2.5 text-sm font-semibold text-on-matcha shadow-sm hover:bg-matcha-hover"
+                className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-matcha px-6 py-2.5 text-sm font-semibold text-on-matcha shadow-sm hover:bg-matcha-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
               >
                 <span>{dict.hero.primaryCta}</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -50,14 +94,50 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             </MagneticCta>
             <Link
               href={`/${locale}/resume`}
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas/90 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-rail"
+              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas/90 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
             >
               <FileText className="h-4 w-4 text-matcha" aria-hidden="true" />
               <span>{dict.hero.secondaryCta}</span>
             </Link>
           </div>
+
+          <div
+            data-hero-enter
+            className="mt-10 border-t border-ink/15 pt-6"
+          >
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+              {proofItems.map((item, idx) => (
+                <div key={item.value} className="min-w-0">
+                  <dt className="flex items-baseline gap-2">
+                    <span className="font-mono text-[10px] font-medium text-ink/70">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-display text-[0.95rem] font-medium tracking-[-0.01em] text-ink">
+                      {item.value}
+                    </span>
+                  </dt>
+                  <dd className="mt-1 pl-[1.4rem] text-xs leading-relaxed text-ink/80">
+                    {item.label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
+
+      <a
+        href="#systems"
+        aria-label={scrollCue.ariaLabel}
+        className="craft-interactive absolute bottom-8 right-10 z-20 hidden min-h-[44px] items-center gap-3 rounded-full bg-canvas/75 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] text-ink/85 hover:bg-canvas/90 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha lg:inline-flex xl:right-14"
+      >
+        <span className="uppercase">{scrollCue.label}</span>
+        <span
+          className="h-px w-8 bg-ink/40 transition-colors"
+          aria-hidden="true"
+        />
+        <ArrowDown className="h-3.5 w-3.5 text-matcha" aria-hidden="true" />
+      </a>
     </section>
   );
 }

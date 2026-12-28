@@ -105,35 +105,38 @@ export function createMatchaKomorebiAtmosphere(
         vec2 uv = vUv;
         vec2 aspectScale = vec2(uAspect, 1.0);
 
-        float valleyOpenMask = smoothstep(0.20, 0.62, uv.x);
+        float valleyOpenMask = smoothstep(0.24, 0.66, uv.x);
 
         // 1. Calm Volumetric Komorebi Beams descending from upper-right ridge
-        vec2 sunOrigin = vec2(0.86, 1.08);
+        vec2 sunOrigin = vec2(0.88, 1.06);
         vec2 fromSun = (uv - sunOrigin) * aspectScale;
         float angle = atan(fromSun.y, fromSun.x);
         float distSun = length(fromSun);
 
-        float tSlow = uTime * 0.06;
-        float shaftA = pow(0.5 + 0.5 * sin(angle * 7.2 + tSlow * 1.35 + 0.4), 2.8);
-        float shaftB = pow(0.5 + 0.5 * sin(angle * 11.5 - tSlow * 0.85 + 2.1), 3.6);
-        float beamPattern = (shaftA * 0.65 + shaftB * 0.35);
+        float tSlow = uTime * 0.055;
+        float shaftA = pow(0.5 + 0.5 * sin(angle * 7.2 + tSlow * 1.25 + 0.4), 2.9);
+        float shaftB = pow(0.5 + 0.5 * sin(angle * 11.5 - tSlow * 0.8 + 2.1), 3.7);
+        float beamPattern = (shaftA * 0.64 + shaftB * 0.36);
 
-        float beamFalloff = smoothstep(1.50, 0.10, distSun) * smoothstep(0.02, 0.25, distSun);
-        float komorebi = beamPattern * beamFalloff * (0.30 + 0.70 * valleyOpenMask);
+        float beamFalloff = smoothstep(1.52, 0.12, distSun) * smoothstep(0.02, 0.24, distSun);
+        float komorebi = beamPattern * beamFalloff * (0.22 + 0.78 * valleyOpenMask);
+
+        // Subtle luminous ridge halo anchoring the sunbeams on the open right sky
+        float horizonGlow = smoothstep(0.95, 0.0, distSun) * valleyOpenMask;
 
         // 2. Ultra-Gentle Drifting Valley Mist in mid-valley basin
-        vec2 mistCoord = vec2(uv.x * uAspect * 1.35 - uTime * 0.024, uv.y * 2.1 + uTime * 0.008);
+        vec2 mistCoord = vec2(uv.x * uAspect * 1.35 - uTime * 0.022, uv.y * 2.1 + uTime * 0.007);
         float mistField = softNoise(mistCoord);
-        float mistLayer2 = softNoise(mistCoord * 1.7 + vec2(4.2, -uTime * 0.016));
+        float mistLayer2 = softNoise(mistCoord * 1.7 + vec2(4.2, -uTime * 0.015));
         float combinedMist = mix(mistField, mistLayer2, 0.38);
 
         float valleyBasin = smoothstep(0.14, 0.42, uv.y) * smoothstep(0.86, 0.50, uv.y);
-        float mistDensity = smoothstep(0.36, 0.78, combinedMist) * valleyBasin * (0.25 + 0.75 * valleyOpenMask);
+        float mistDensity = smoothstep(0.36, 0.78, combinedMist) * valleyBasin * (0.20 + 0.80 * valleyOpenMask);
 
         // 3. Localized Lantern / Sun Warmth under Cursor (zero UV distortion)
         vec2 pDiff = (uv - uPointer) * aspectScale;
         float pDist = length(pDiff);
-        float pointerWarmth = smoothstep(0.42, 0.0, pDist) * uPointerStrength * (0.30 + 0.70 * valleyOpenMask);
+        float pointerWarmth = smoothstep(0.42, 0.0, pDist) * uPointerStrength * (0.24 + 0.76 * valleyOpenMask);
         mistDensity *= (1.0 - pointerWarmth * 0.50);
 
         // 4. Pure-Light Dew Bloom Ring on Click (zero pixel warping)
@@ -144,26 +147,27 @@ export function createMatchaKomorebiAtmosphere(
           float ringR = uClickAge * 0.42;
           float ring = exp(-pow((cDist - ringR) * 10.5, 2.0));
           float decay = exp(-uClickAge * 1.35);
-          clickBloom = ring * decay * (0.45 + 0.55 * valleyOpenMask);
+          clickBloom = ring * decay * (0.42 + 0.58 * valleyOpenMask);
         }
 
         // Rich golden morning amber in Light Mode / moonlit jade-gold in Dark Mode
-        vec3 beamCol = mix(vec3(0.95, 0.80, 0.42), vec3(0.54, 0.88, 0.68), uDark);
-        vec3 mistCol = mix(vec3(0.94, 0.96, 0.92), vec3(0.10, 0.21, 0.19), uDark);
-        vec3 warmCol = mix(vec3(0.96, 0.82, 0.46), vec3(0.62, 0.92, 0.72), uDark);
+        vec3 beamCol = mix(vec3(0.96, 0.82, 0.44), vec3(0.56, 0.90, 0.70), uDark);
+        vec3 mistCol = mix(vec3(0.95, 0.96, 0.93), vec3(0.09, 0.20, 0.18), uDark);
+        vec3 warmCol = mix(vec3(0.97, 0.84, 0.48), vec3(0.64, 0.93, 0.74), uDark);
 
-        float beamAlpha = komorebi * mix(0.28, 0.25, uDark);
-        float mistAlpha = mistDensity * mix(0.26, 0.30, uDark);
+        float beamAlpha = komorebi * mix(0.30, 0.28, uDark);
+        float glowAlpha = horizonGlow * mix(0.14, 0.12, uDark);
+        float mistAlpha = mistDensity * mix(0.24, 0.28, uDark);
         float warmAlpha = pointerWarmth * mix(0.20, 0.19, uDark);
         float pulseAlpha = clickBloom * mix(0.36, 0.34, uDark);
 
-        float totalAlpha = clamp((beamAlpha + mistAlpha + warmAlpha + pulseAlpha) * uReveal, 0.0, 0.58);
+        float totalAlpha = clamp((beamAlpha + glowAlpha + mistAlpha + warmAlpha + pulseAlpha) * uReveal, 0.0, 0.56);
 
         vec3 colorSum =
-          beamCol * beamAlpha +
+          beamCol * (beamAlpha + glowAlpha) +
           mistCol * mistAlpha +
           warmCol * (warmAlpha + pulseAlpha);
-        float weightSum = max(0.0001, beamAlpha + mistAlpha + warmAlpha + pulseAlpha);
+        float weightSum = max(0.0001, beamAlpha + glowAlpha + mistAlpha + warmAlpha + pulseAlpha);
         vec3 finalCol = colorSum / weightSum;
 
         gl_FragColor = vec4(finalCol, totalAlpha);

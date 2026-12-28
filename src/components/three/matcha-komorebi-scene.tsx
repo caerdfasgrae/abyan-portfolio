@@ -96,11 +96,11 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     const hemiLight = new HemisphereLight(
       darkInit ? 0xbce8cf : 0xf4f8ec,
       darkInit ? 0x10251c : 0x1d3f29,
-      darkInit ? 1.35 : 1.5,
+      darkInit ? 1.4 : 1.55,
     );
     fgScene.add(hemiLight);
 
-    const rimLight = new DirectionalLight(darkInit ? 0xb9f0ce : 0xffe9b3, darkInit ? 1.85 : 2.1);
+    const rimLight = new DirectionalLight(darkInit ? 0xc2f2d4 : 0xffecb8, darkInit ? 2.0 : 2.25);
     rimLight.position.set(5.5, 3.8, 5.2);
     fgScene.add(rimLight);
 
@@ -113,9 +113,9 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     const applyLightingTheme = (isDark: boolean) => {
       hemiLight.color.setHex(isDark ? 0xbce8cf : 0xf4f8ec);
       hemiLight.groundColor.setHex(isDark ? 0x10251c : 0x1d3f29);
-      hemiLight.intensity = isDark ? 1.35 : 1.5;
-      rimLight.color.setHex(isDark ? 0xb9f0ce : 0xffe9b3);
-      rimLight.intensity = isDark ? 1.85 : 2.1;
+      hemiLight.intensity = isDark ? 1.4 : 1.55;
+      rimLight.color.setHex(isDark ? 0xc2f2d4 : 0xffecb8);
+      rimLight.intensity = isDark ? 2.0 : 2.25;
       fillLight.color.setHex(isDark ? 0x89c4a6 : 0xdbf0e2);
       fillLight.intensity = isDark ? 0.95 : 1.05;
     };
@@ -278,12 +278,14 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
         className="object-cover"
       />
       {/* Theme mood grading & left-column AAA typography readability veil */}
-      <div className="absolute inset-0 bg-canvas/18 dark:bg-canvas/52" />
-      <div className="absolute inset-0 bg-gradient-to-r from-canvas/88 via-canvas/46 to-transparent dark:from-canvas/88 dark:via-canvas/50 dark:to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-b from-canvas/35 via-transparent to-canvas/25" />
+      <div className="absolute inset-0 bg-canvas/22 dark:bg-canvas/54" />
+      <div className="absolute inset-0 bg-gradient-to-r from-canvas/94 via-canvas/64 via-44% to-transparent dark:from-canvas/92 dark:via-canvas/58 dark:via-44% dark:to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-canvas/38 via-transparent to-canvas/56 dark:to-canvas/58" />
       {!motionDisabled ? (
         <div ref={hostRef} className="absolute inset-0 z-10" />
       ) : null}
+      {/* Post-canvas soft left-edge veil so drifting leaves stay serene behind Hero text & Proof Strip */}
+      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-r from-canvas/72 via-canvas/28 via-36% to-transparent dark:from-canvas/68 dark:via-canvas/24 dark:via-36% dark:to-transparent" />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import type { ArchitectureEdge, ArchitectureNode } from "@/data/projects.types";
 import type { Locale } from "@/i18n";
 
-const NODE_W = 192;
+const NODE_W = 180;
 const NODE_H = 84;
 
 function scaleX(rawX: number): number {
@@ -22,6 +23,7 @@ interface ArchitectureSvgCanvasProps {
   edges: readonly ArchitectureEdge[];
   activeNodeId: string;
   onSelectNode: (nodeId: string) => void;
+  onStepNode?: (delta: number) => void;
 }
 
 export function ArchitectureSvgCanvas({
@@ -32,7 +34,23 @@ export function ArchitectureSvgCanvas({
   edges,
   activeNodeId,
   onSelectNode,
+  onStepNode,
 }: ArchitectureSvgCanvasProps) {
+  const nodeRefs = useRef<Record<string, SVGGElement | null>>({});
+
+  const focusAndStep = (currentIndex: number, delta: number) => {
+    if (nodes.length === 0) return;
+    const nextIdx = (currentIndex + delta + nodes.length) % nodes.length;
+    const nextNode = nodes[nextIdx];
+    if (!nextNode) return;
+    if (onStepNode) {
+      onStepNode(delta);
+    } else {
+      onSelectNode(nextNode.id);
+    }
+    nodeRefs.current[nextNode.id]?.focus();
+  };
+
   return (
     <div className="hidden overflow-x-auto p-6 md:block">
       <svg
@@ -92,23 +110,27 @@ export function ArchitectureSvgCanvas({
               <circle
                 cx={x2}
                 cy={y2}
-                r="3.2"
+                r={isConnected ? "3.6" : "3"}
                 fill={isConnected ? "var(--accent-matcha)" : "var(--text-secondary)"}
               />
             </g>
           );
         })}
 
-        {nodes.map((node) => {
+        {nodes.map((node, index) => {
           const isSelected = activeNodeId === node.id;
           const isWip = node.id === "watch-wip";
           const nx = scaleX(node.x);
           const ny = scaleY(node.y);
+          const accent = isWip ? "var(--accent-camellia)" : "var(--accent-matcha)";
           return (
             <g
               key={node.id}
+              ref={(el) => {
+                nodeRefs.current[node.id] = el;
+              }}
               role="button"
-              tabIndex={0}
+              tabIndex={isSelected ? 0 : -1}
               aria-pressed={isSelected}
               aria-label={`${node.layer}: ${node.title[locale]}`}
               onClick={() => onSelectNode(node.id)}
@@ -116,10 +138,44 @@ export function ArchitectureSvgCanvas({
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   onSelectNode(node.id);
+                } else if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  focusAndStep(index, 1);
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  focusAndStep(index, -1);
                 }
               }}
-              className="cursor-pointer outline-none"
+              className="group cursor-pointer outline-none"
             >
+              {/* Active outer halo for sharper focus */}
+              {isSelected ? (
+                <rect
+                  x={nx - 4}
+                  y={ny - 4}
+                  width={NODE_W + 8}
+                  height={NODE_H + 8}
+                  rx="11"
+                  fill="none"
+                  stroke={accent}
+                  strokeWidth="1.5"
+                  strokeOpacity="0.35"
+                />
+              ) : null}
+              {/* Visible keyboard focus ring */}
+              <rect
+                x={nx - 6}
+                y={ny - 6}
+                width={NODE_W + 12}
+                height={NODE_H + 12}
+                rx="13"
+                fill="none"
+                stroke={accent}
+                strokeWidth="2"
+                className="opacity-0 group-focus-visible:opacity-100"
+              />
               <rect
                 x={nx}
                 y={ny}
@@ -127,14 +183,8 @@ export function ArchitectureSvgCanvas({
                 height={NODE_H}
                 rx="8"
                 fill={isSelected ? "var(--bg-rail)" : "var(--bg-surface)"}
-                stroke={
-                  isSelected
-                    ? isWip
-                      ? "var(--accent-camellia)"
-                      : "var(--accent-matcha)"
-                    : "var(--border-hairline)"
-                }
-                strokeWidth={isSelected ? 2 : 1.25}
+                stroke={isSelected ? accent : "var(--border-hairline)"}
+                strokeWidth={isSelected ? 2.2 : 1.25}
               />
               <foreignObject x={nx + 10} y={ny + 8} width={NODE_W - 20} height={NODE_H - 16}>
                 <div className="flex h-full flex-col justify-between overflow-hidden">
@@ -143,7 +193,7 @@ export function ArchitectureSvgCanvas({
                       isWip ? "text-camellia" : isSelected ? "text-matcha" : "text-muted"
                     }`}
                   >
-                    {node.layer}
+                    {String(index + 1).padStart(2, "0")} · {node.layer}
                   </p>
                   <p className="line-clamp-2 font-display text-[13px] leading-snug text-ink">
                     {node.title[locale]}
@@ -165,9 +215,13 @@ export function ArchitectureSvgCanvas({
           const x1 = scaleX(fromNode.x) + NODE_W;
           const x2 = scaleX(toNode.x);
           const y2 = scaleY(toNode.y) + NODE_H / 2;
+          const gap = Math.max(0, x2 - x1);
           const labelX = Math.round((x1 + x2) / 2);
           const labelY = y2 - 14;
-          const pillW = Math.max(48, edge.label.length * 6.2 + 12);
+          const pillW = Math.min(
+            Math.max(42, edge.label.length * 5.2 + 10),
+            Math.max(42, gap - 8),
+          );
 
           return (
             <g key={`label-${edge.from}-${edge.to}`} pointerEvents="none">
@@ -175,18 +229,18 @@ export function ArchitectureSvgCanvas({
                 x={labelX - pillW / 2}
                 y={labelY - 10}
                 width={pillW}
-                height={15}
-                rx="4"
+                height={16}
+                rx="5"
                 fill="var(--bg-surface)"
                 stroke="var(--border-hairline)"
-                strokeWidth="0.75"
+                strokeWidth="0.9"
               />
               <text
                 x={labelX}
-                y={labelY + 1}
+                y={labelY + 0.5}
                 textAnchor="middle"
                 fill="var(--text-secondary)"
-                className="font-mono text-[8.5px] font-medium"
+                className="font-mono text-[8px] font-medium"
               >
                 {edge.label}
               </text>

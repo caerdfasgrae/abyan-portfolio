@@ -57,9 +57,9 @@ export function EditorialScrollChoreography({
       if (heroItems.length > 0) {
         gsap.from(heroItems, {
           y: 10,
-          duration: 0.56,
-          stagger: 0.06,
-          ease: "power2.out",
+          duration: 0.54,
+          stagger: 0.055,
+          ease: "power3.out",
           clearProps: "transform",
         });
       }

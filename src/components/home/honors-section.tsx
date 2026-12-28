@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n";
 
 export function HonorsSection({ dict }: { dict: Dictionary }) {
   const certifications = dict.honors.items.filter((i) => i.kind === "certification");
+  const repoCount = String(dict.honors.openSourceItems.length).padStart(2, "0");
 
   return (
     <section
@@ -11,115 +12,167 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
       className="scroll-mt-[65px] border-b border-hairline bg-canvas lg:scroll-mt-0"
     >
       <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
-        <h2
-          data-scroll-reveal
-          className="font-display text-3xl tracking-tight text-ink sm:text-4xl"
-        >
-          {dict.honors.sectionTitle}
-        </h2>
+        <div data-scroll-reveal>
+          <p className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-matcha font-tabular">
+            02 / HONORS &amp; OPEN SOURCE
+          </p>
+          <h2 className="mt-2 font-display text-3xl tracking-tight text-ink sm:text-4xl">
+            {dict.honors.sectionTitle}
+          </h2>
+        </div>
 
-        {/* Featured National Honor — Unboxed Editorial Tribute */}
-        <div
+        {/* Featured National Honor — Museum-Plaque Editorial Centerpiece */}
+        <article
           data-scroll-reveal
-          className="relative mt-10 grid gap-6 pl-6 sm:grid-cols-12 sm:items-baseline"
+          className="relative mt-10 overflow-hidden rounded-2xl border border-hairline bg-surface/65 p-6 pl-7 sm:p-9 sm:pl-10"
         >
           <span
             data-camellia-rule
             aria-hidden="true"
-            className="absolute top-0 bottom-0 left-0 w-[2px] origin-top bg-camellia"
+            className="absolute top-0 bottom-0 left-0 w-[3px] origin-top bg-camellia"
           />
-          <div className="sm:col-span-9">
-            <h3 className="font-display text-2xl leading-snug text-ink sm:text-3xl">
-              {dict.honors.pedasHeadline}
-            </h3>
-            <p className="mt-1.5 text-sm font-medium text-camellia">
-              {dict.honors.pedasSubtitle}
-            </p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-              {dict.honors.pedasDetail}
-            </p>
-            <a
-              href="https://github.com/caerdfasgrae/PEDAS-2026"
-              target="_blank"
-              rel="noreferrer"
-              className="craft-interactive group mt-3 inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold text-matcha hover:text-ink"
-            >
-              <span>{dict.honors.pedasRepoLabel}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-            </a>
-          </div>
-          <div data-honor-rank className="sm:col-span-3 sm:text-right">
-            <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular">
-              #1
-            </span>
-          </div>
-        </div>
 
-        {/* Public Open-Source Tools Strip (3 dedicated public repos + 1-click copy URL) */}
-        <div
-          data-stagger-group
-          className="mt-12 border-t border-hairline pt-10"
-        >
-          <h3 className="font-mono text-xs font-semibold text-matcha">
-            {dict.honors.openSourceTitle}
-          </h3>
-          <ul className="mt-4 divide-y divide-hairline">
-            {dict.honors.openSourceItems.map((repo) => (
-              <li
-                key={repo.name}
-                data-stagger-item
-                className="flex items-center justify-between gap-3 py-3.5"
-              >
+          <div className="grid gap-6 sm:grid-cols-12 sm:items-center sm:gap-8">
+            <div className="min-w-0 sm:col-span-9">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="inline-flex items-center rounded-full border border-camellia/35 bg-camellia/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-camellia">
+                  National #1 · 2026
+                </span>
+                <span className="font-mono text-xs text-muted">
+                  {dict.honors.pedasSubtitle}
+                </span>
+              </div>
+
+              <h3 className="mt-3.5 font-display text-2xl leading-snug tracking-tight text-ink sm:text-3xl">
+                {dict.honors.pedasHeadline}
+              </h3>
+
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+                {dict.honors.pedasDetail}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
-                  href={repo.url}
+                  href="https://github.com/caerdfasgrae/PEDAS-2026"
                   target="_blank"
                   rel="noreferrer"
-                  className="editorial-row-link group flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                  className="craft-interactive group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas px-4 py-2 font-mono text-xs font-semibold text-matcha hover:border-matcha hover:text-ink"
                 >
-                  <div className="min-w-0">
-                    <p className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-ink group-hover:text-matcha">
-                      <span>{repo.name}</span>
-                      <ArrowUpRight className="editorial-row-arrow h-3.5 w-3.5 text-muted group-hover:text-matcha" aria-hidden="true" />
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-sm">
-                      {repo.summary}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-mono text-xs text-muted">
-                    {repo.tag}
-                  </span>
+                  <span>{dict.honors.pedasRepoLabel}</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                 </a>
-                <CopyInlineButton
-                  value={repo.url}
-                  toastText={`${repo.name} URL copied`}
-                  ariaLabel={`Copy ${repo.name} GitHub URL`}
-                  className="shrink-0"
-                />
-              </li>
-            ))}
+              </div>
+            </div>
+
+            <div
+              data-honor-rank
+              className="flex items-baseline justify-between border-t border-hairline/80 pt-4 sm:col-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+            >
+              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted sm:mb-1">
+                Rank
+              </span>
+              <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular sm:text-7xl lg:text-[5.25rem]">
+                #1
+              </span>
+            </div>
+          </div>
+        </article>
+
+        {/* Public Open-Source Tools Strip */}
+        <div
+          data-stagger-group
+          className="mt-14 border-t border-hairline pt-10"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-matcha">
+              {dict.honors.openSourceTitle}
+            </h3>
+            <span className="font-mono text-[11px] text-muted font-tabular">
+              {repoCount} / PUBLIC
+            </span>
+          </div>
+
+          <ul className="mt-5 divide-y divide-hairline border-y border-hairline">
+            {dict.honors.openSourceItems.map((repo, idx) => {
+              const indexLabel = String(idx + 1).padStart(2, "0");
+              return (
+                <li
+                  key={repo.name}
+                  data-stagger-item
+                  className="group/row flex items-center justify-between gap-3 py-4 transition-colors duration-150 hover:bg-rail/30 sm:px-2"
+                >
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
+                  >
+                    <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">
+                      {indexLabel}
+                    </span>
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                      <div className="min-w-0">
+                        <p className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-matcha">
+                          <span className="font-normal text-muted/75">
+                            caerdfasgrae/
+                          </span>
+                          <span className="break-all sm:break-normal">
+                            {repo.name}
+                          </span>
+                          <ArrowUpRight
+                            className="editorial-row-arrow h-3.5 w-3.5 shrink-0 text-muted group-hover:text-matcha"
+                            aria-hidden="true"
+                          />
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                          {repo.summary}
+                        </p>
+                      </div>
+
+                      <span className="w-fit shrink-0 rounded-full border border-hairline bg-rail/60 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/40 group-hover:text-ink">
+                        {repo.tag}
+                      </span>
+                    </div>
+                  </a>
+
+                  <CopyInlineButton
+                    value={repo.url}
+                    toastText={`${repo.name} URL copied`}
+                    ariaLabel={`Copy ${repo.name} GitHub URL`}
+                    className="shrink-0"
+                  />
+                </li>
+              );
+            })}
           </ul>
         </div>
 
-        {/* Unboxed Certifications & Tools */}
+        {/* Certifications & Monochromatic Hairline Skill Matrix */}
         <div
           data-scroll-reveal
-          className="mt-12 grid gap-12 border-t border-hairline pt-10 lg:grid-cols-12"
+          className="mt-14 grid gap-12 border-t border-hairline pt-10 lg:grid-cols-12"
         >
-          <div className="lg:col-span-7">
-            <h3 className="font-mono text-xs font-semibold text-matcha">
+          <div className="lg:col-span-6">
+            <h3 className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-matcha">
               {dict.honors.certificationsTitle}
             </h3>
-            <ul className="mt-4 divide-y divide-hairline">
+            <ul className="mt-5 divide-y divide-hairline">
               {certifications.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between"
+                  className="flex flex-col gap-1.5 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{item.title}</p>
-                    <p className="text-xs text-muted">{item.issuer}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold leading-snug text-ink">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">{item.issuer}</p>
                   </div>
-                  <span className="font-mono text-xs text-muted font-tabular">
+                  <span className="shrink-0 font-mono text-xs text-muted font-tabular sm:text-right">
                     {item.year}
                   </span>
                 </li>
@@ -127,17 +180,31 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
             </ul>
           </div>
 
-          <div className="lg:col-span-5">
-            <h3 className="font-mono text-xs font-semibold text-matcha">
+          <div className="lg:col-span-6 lg:border-l lg:border-hairline/75 lg:pl-10">
+            <h3 className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-matcha">
               {dict.honors.skillsTitle}
             </h3>
-            <div className="mt-4 space-y-6">
+            <div className="mt-5 space-y-6">
               {dict.honors.skillGroups.map((group) => (
                 <div key={group.category}>
-                  <p className="text-sm font-semibold text-ink">{group.category}</p>
-                  <p className="mt-1.5 font-mono text-xs leading-relaxed text-muted">
-                    {group.items.join(" · ")}
-                  </p>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-semibold text-ink">
+                      {group.category}
+                    </p>
+                    <span className="font-mono text-[11px] text-muted/75 font-tabular">
+                      {String(group.items.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <ul className="mt-2.5 flex flex-wrap gap-2">
+                    {group.items.map((skill) => (
+                      <li
+                        key={skill}
+                        className="inline-flex items-center rounded-full border border-hairline bg-rail/45 px-3 py-1 font-mono text-xs text-ink/90 transition-colors duration-150 hover:border-matcha/50 hover:text-matcha"
+                      >
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>

@@ -15,6 +15,8 @@ const COPY: Record<
     scanning: string;
     cloudLabel: string;
     offlineLabel: string;
+    cloudStatus: string;
+    offlineStatus: string;
     initialScan: string;
     initialGoal: string;
     savedItem: string;
@@ -30,6 +32,8 @@ const COPY: Record<
     scanning: "Scanning...",
     cloudLabel: "Vision",
     offlineLabel: "Offline OCR",
+    cloudStatus: "Cloud Vision active",
+    offlineStatus: "Local Tesseract active",
     initialScan: "Grocery Receipt",
     initialGoal: "Dream Savings",
     savedItem: "Top-up Savings",
@@ -44,6 +48,8 @@ const COPY: Record<
     scanning: "Memindai...",
     cloudLabel: "Vision",
     offlineLabel: "OCR Lokal",
+    cloudStatus: "Cloud Vision aktif",
+    offlineStatus: "Tesseract lokal aktif",
     initialScan: "Pindai Struk",
     initialGoal: "Celengan Impian",
     savedItem: "Nabung Bareng",
@@ -58,6 +64,8 @@ const COPY: Record<
     scanning: "解析中...",
     cloudLabel: "Vision",
     offlineLabel: "端末OCR",
+    cloudStatus: "Cloud Vision 有効",
+    offlineStatus: "端末内 OCR 有効",
     initialScan: "レシート読取",
     initialGoal: "共同貯金目標",
     savedItem: "共同貯金追加",
@@ -106,17 +114,24 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
   };
 
   return (
-    <DewGlassStage className="mx-auto max-w-[306px]">
-      <div className="mx-auto w-[232px] rounded-[30px] border-[5px] border-[#0a1413] bg-[#FFFDF8] p-4 text-[#1C1917] shadow-2xl">
-        <div className="mx-auto mb-3 h-1 w-11 rounded-full bg-[#D6D3CD]" />
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span>CelenganKita</span>
+    <DewGlassStage className="mx-auto max-w-[316px]">
+      <div className="mx-auto w-full max-w-[250px] rounded-[34px] border-[5px] border-[#0a1413] bg-[#FFFDF8] p-3.5 text-[#1C1917] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65),inset_0_0_0_1px_rgba(255,255,255,0.5)] ring-1 ring-white/15">
+        {/* Dynamic island notch */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 flex h-[14px] w-[58px] items-center justify-end rounded-full bg-[#0c1615] px-1.5 shadow-inner"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#243b39]" />
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+          <span className="tracking-tight text-[#132322]">CelenganKita</span>
           <button
             type="button"
             onClick={() => setOfflineMode((prev) => !prev)}
             aria-pressed={offlineMode}
             title={offlineMode ? c.offlineLabel : c.cloudLabel}
-            className="craft-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FFEAD5] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#9A3412] hover:bg-[#fed7aa]"
+            className="craft-interactive inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-full border border-[#fed7aa] bg-[#FFEAD5] px-2.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#9A3412] hover:bg-[#fed7aa]"
           >
             {offlineMode ? (
               <WifiOff className="h-2.5 w-2.5" aria-hidden="true" />
@@ -127,15 +142,36 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
           </button>
         </div>
 
-        <div className="mt-3 rounded-2xl bg-[#132322] p-3.5 text-[#F4F6F1]">
-          <div className="flex items-center justify-between text-[10px] text-[#B7C9C3]">
+        {/* Localized OCR engine status cue */}
+        <p
+          aria-live="polite"
+          className="mt-1.5 flex items-center gap-1.5 font-mono text-[9.5px] text-[#445753]"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${
+              offlineMode ? "bg-[#9A3412]" : "bg-[#27543A]"
+            }`}
+          />
+          <span>{offlineMode ? c.offlineStatus : c.cloudStatus}</span>
+        </p>
+
+        {/* Balance Card with GPU-composited OCR Scan Beam */}
+        <div className="relative mt-2.5 overflow-hidden rounded-2xl bg-[#132322] p-3.5 text-[#F4F6F1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-[#8ad1a2]/30 to-[#8ad1a2]/75 transition-[transform,opacity] duration-[420ms] ease-in-out ${
+              scanning ? "translate-y-[84px] opacity-100" : "-translate-y-full opacity-0"
+            }`}
+          />
+          <div className="relative z-10 flex items-center justify-between text-[10px] text-[#B7C9C3]">
             <span>{c.wallet}</span>
             <span className="font-mono font-tabular">{pct}%</span>
           </div>
-          <p className="mt-0.5 font-mono text-base font-bold font-tabular">
+          <p className="relative z-10 mt-0.5 font-mono text-[17px] font-bold tracking-tight font-tabular">
             {formatIdr(balance)}
           </p>
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/15">
+          <div className="relative z-10 mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/15">
             <div
               className="h-full origin-left rounded-full bg-[#FFA259] transition-transform duration-300 ease-out"
               style={{ transform: `scaleX(${pct / 100})` }}
@@ -148,17 +184,18 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
           <button
             type="button"
             onClick={handleSave}
-            className="craft-interactive inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#27543A] px-2 py-1.5 font-mono text-[10.5px] font-semibold text-white hover:bg-[#1e422d]"
+            className="craft-interactive inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl bg-[#27543A] px-2 py-1.5 font-mono text-[10.5px] font-semibold text-white hover:bg-[#1e422d]"
           >
-            <Plus className="h-3 w-3" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{c.saveBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleScan}
-            className="craft-interactive inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#D4DFD7] bg-[#F5F2EB] px-2 py-1.5 font-mono text-[10.5px] font-semibold text-[#132322] hover:bg-[#e8efe8]"
+            disabled={scanning}
+            className="craft-interactive inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#D4DFD7] bg-[#F5F2EB] px-2 py-1.5 font-mono text-[10.5px] font-semibold text-[#132322] hover:bg-[#e8efe8] disabled:opacity-75"
           >
-            <ScanLine className="h-3 w-3 text-[#9A3412]" aria-hidden="true" />
+            <ScanLine className="h-3.5 w-3.5 text-[#9A3412]" aria-hidden="true" />
             <span>{scanning ? c.scanning : c.scanBtn}</span>
           </button>
         </div>
@@ -167,9 +204,9 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
           {rows.map((row, idx) => (
             <div
               key={`${row.label}-${idx}`}
-              className="flex items-center justify-between rounded-xl bg-[#F5F2EB] px-3 py-2"
+              className="flex items-center justify-between rounded-xl border border-[#e7e2d8] bg-[#F5F2EB] px-3 py-2"
             >
-              <span className="truncate pr-2 font-medium">{row.label}</span>
+              <span className="truncate pr-2 font-medium text-[#1C1917]">{row.label}</span>
               <span
                 className={`shrink-0 font-mono font-semibold font-tabular ${
                   row.positive ? "text-[#27543A]" : "text-[#9A3412]"

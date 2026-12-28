@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     });
+    entries.push({
+      url: `${SITE_URL}/${locale}/desk`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    });
     for (const project of CASE_STUDIES) {
       entries.push({
         url: `${SITE_URL}/${locale}/work/${project.slug}`,

@@ -31,7 +31,7 @@ interface PaletteCopy {
   actions: {
     copyEmail: string; emailCopiedToast: string; toggleTheme: string;
     themeDarkToast: string; themeLightToast: string;
-    langEn: string; langJa: string; langId: string; pedasSuffix: string;
+    langEn: string; langJa: string; langId: string; pedasSuffix: string; deskNav: string;
   };
   hints: { navigate: string; select: string; close: string };
 }
@@ -53,6 +53,7 @@ const PALETTE_COPY: Record<Locale, PaletteCopy> = {
       langJa: "Switch Language → 日本語 (JA)",
       langId: "Switch Language → Bahasa Indonesia (ID)",
       pedasSuffix: "1st National",
+      deskNav: "3D Desk",
     },
     hints: { navigate: "Navigate", select: "Select", close: "Close" },
   },
@@ -72,6 +73,7 @@ const PALETTE_COPY: Record<Locale, PaletteCopy> = {
       langJa: "Ganti Bahasa → 日本語 (JA)",
       langId: "Ganti Bahasa → Bahasa Indonesia (ID)",
       pedasSuffix: "Juara 1 Nasional",
+      deskNav: "Meja 3D",
     },
     hints: { navigate: "Navigasi", select: "Pilih", close: "Tutup" },
   },
@@ -91,6 +93,7 @@ const PALETTE_COPY: Record<Locale, PaletteCopy> = {
       langJa: "言語切替 → 日本語 (JA)",
       langId: "言語切替 → Bahasa Indonesia (ID)",
       pedasSuffix: "全国1位",
+      deskNav: "3Dデスク",
     },
     hints: { navigate: "移動", select: "決定", close: "閉じる" },
   },
@@ -161,6 +164,7 @@ export function CommandPalette({ locale, dict }: { locale: Locale; dict: Diction
       { id: "nav-honors", label: dict.nav.honors, groupKey: "sections", keywords: "awards pedas open source stack penghargaan", kind: "nav", run: () => go(`/${locale}#honors`) },
       { id: "nav-experience", label: dict.nav.experience, groupKey: "sections", keywords: "career softem changhong ninomiya japan pengalaman", kind: "nav", run: () => go(`/${locale}#experience`) },
       { id: "nav-resume", label: dict.nav.resume, groupKey: "sections", keywords: "cv pdf print a4", kind: "nav", run: () => go(`/${locale}/resume`) },
+      { id: "nav-desk", label: copy.actions.deskNav, groupKey: "sections", keywords: "3d desk lofi interactive room blender meja", kind: "nav", run: () => go(`/${locale}/desk`) },
       { id: "act-email", label: copy.actions.copyEmail, groupKey: "actions", keywords: "contact mail copy email salin", kind: "action", run: copyEmail },
       { id: "act-theme", label: copy.actions.toggleTheme, groupKey: "actions", keywords: "theme night pine morning mist dark light tema", kind: "action", run: toggleTheme },
       { id: "lang-en", label: copy.actions.langEn, groupKey: "actions", keywords: "language english en bahasa", kind: "action", run: () => go(buildLocaleHref(pathname, "en")) },

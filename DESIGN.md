@@ -2,7 +2,7 @@
 
 **Governance:** `design-forge` v3.0 (Mode 1 · *The Floor + Reflex Gates + Finish Checks*)  
 **Materiality:** Kyoto Rainy Moss Garden (*Matcha & Rain*)  
-**Layout Topology:** Museum-Catalogue Left-Rail Monograph (with `01`–`05` Index, Vertical Active Bar, ScrollSpy & Reading Hairline) + Inverted Deep-Pine Visual Showcase Band + Unboxed Editorial Honors, Open-Source & Career + Closing Colophon
+**Layout Topology:** Museum-Catalogue Left-Rail Monograph (with `01`–`06` Index, Vertical Active Bar, ScrollSpy & Reading Hairline) + Inverted Deep-Pine Visual Showcase Band + Unboxed Editorial Honors, Open-Source & Career + Closing Colophon + Live Phase 2 Interactive 3D Desk (`/[locale]/desk`)
 
 ---
 
@@ -30,7 +30,7 @@ Inspired by a quiet Kyoto moss garden during morning mist: cool rain-washed mist
 ## 3. Typography Voice & v3.0 Editorial Utilities (Trilingual EN / JA / ID)
 - **Display Serif (`--font-display`):** `Fraunces` (EN/ID) paired seamlessly with `Shippori Mincho` (loaded exclusively on `/ja`) for warm editorial authority.
 - **Body Sans (`--font-sans`):** `Plus Jakarta Sans` + `Noto Sans JP` (loaded exclusively on `/ja`, `line-height: 1.7` EN/ID, `1.85` JA).
-- **Mono Metadata (`--font-mono`):** `JetBrains Mono` (`tabular-nums`) used strictly for section indices (`01`–`05`), years, language switchers, repository slugs, coordinates, and technical stack metadata.
+- **Mono Metadata (`--font-mono`):** `JetBrains Mono` (`tabular-nums`) used strictly for section indices (`01`–`06`), years, language switchers, repository slugs, coordinates, and technical stack metadata.
 - **v3.0 CSS Utilities (`src/app/globals.css`):**
   - `.editorial-kicker` — uppercase monospace section label preceded by a 20px matcha hairline rule.
   - `.editorial-chip` / `.editorial-chip-stage` — monochromatic, token-backed pill metadata tags for light/dark canvas and inverted deep-pine stages.
@@ -40,13 +40,14 @@ Inspired by a quiet Kyoto moss garden during morning mist: cool rain-washed mist
 ---
 
 ## 4. Layout Topology & Border Discipline (Anti-Boxiness Contract)
-1. **Desktop Sticky Left Monograph Rail (`lg:w-[276px]`, `lg:sticky lg:top-0 lg:h-dvh`)**: Holds the `AZ` seal, Abyan's name, museum-catalogue `01`–`05` `font-mono font-tabular` navigation index with a crisp vertical active indicator accent bar, 2px GPU-composited reading progress hairline, calm steady availability status dot + `JKT · WIB (UTC+7) — TYO · JST (UTC+9)` colophon (zero pulsing slop), `EN · 日本語 · ID` switcher (`min-h-[44px]`), Light/Dark toggle, and `⌘K` search trigger.
-2. **Mobile Header & Drawer (`< lg`, zero overflow at `375px`)**: Single-row sticky header with `min-h-[44px]` controls, `01`–`05` drawer index with active vertical bar, localized `⌘K` search trigger inside the drawer, and coordinate colophon.
-3. **Localized Command Palette (`⌘K` / `Ctrl+K`)**: Fully localized for `en` / `id` / `ja` (group headings, search placeholder, action labels, toasts, empty state, and keyboard hints), elevated Night Pine / Morning Mist frame, grouped sections, active-row hairline border + return arrow cue, and `↑↓` / `↵` / `Esc` keycap footer.
-4. **Open Editorial Hero + Live Three.js / GLSL 3D Stage**: Large Fraunces headline paired with a lazy-loaded Three.js WebGL stage combining **Procedural GLSL Kyoto Mist Condensation Reveal**, **Interactive Dew Particle Field**, and **3D Sculpted Drifting Matcha Tea Leaves**.
+1. **Desktop Sticky Left Monograph Rail (`lg:w-[276px]`, `lg:sticky lg:top-0 lg:h-dvh`)**: Holds the `AZ` seal, Abyan's name, museum-catalogue `01`–`06` `font-mono font-tabular` navigation index (including `06 3D Desk` at `/[locale]/desk`) with a crisp vertical active indicator accent bar, 2px GPU-composited reading progress hairline, calm steady availability status dot + `JKT · WIB (UTC+7) — TYO · JST (UTC+9)` colophon (zero pulsing slop), `EN · 日本語 · ID` switcher (`min-h-[44px]`), Light/Dark toggle, and `⌘K` search trigger.
+2. **Mobile Header & Drawer (`< lg`, zero overflow at `375px`)**: Single-row sticky header with `min-h-[44px]` controls, `01`–`06` drawer index with active vertical bar, localized `⌘K` search trigger inside the drawer, and coordinate colophon.
+3. **Localized Command Palette (`⌘K` / `Ctrl+K`)**: Fully localized for `en` / `id` / `ja` (group headings, search placeholder, action labels, toasts, empty state, and keyboard hints), elevated Night Pine / Morning Mist frame, grouped sections (including `3D Desk` navigation), active-row hairline border + return arrow cue, and `↑↓` / `↵` / `Esc` keycap footer.
+4. **Open Editorial Hero + Live Three.js / GLSL 3D Stage**: Large Fraunces headline with primary, Resume, and trilingual **Explore 3D Desk** (`/[locale]/desk`) CTAs paired with a lazy-loaded Three.js WebGL stage combining **Procedural GLSL Kyoto Mist Condensation Reveal**, **Interactive Dew Particle Field**, and **3D Sculpted Drifting Matcha Tea Leaves**.
 5. **Full-Bleed Inverted Deep-Pine Showcase Band (`#132322`)**: Showcases ONLY the **2 real ecosystems** (`CelenganKita` & `Arisu AI`, with honest *"Smartwatch: Still in Development"* framing and zero broken private repo links) inside interactive **Dew-Glass Depth Stages** separated by a single hairline rule.
 6. **Borderless Honors, Open Source & Experience Sections**: **1st Place National PeDaS 2026** (linked directly to `PEDAS-2026` on GitHub), an unboxed **Public Open-Source & Research** strip (`arisu-computer-use`, `arisu-flow`, `PEDAS-2026`, `gdrive-onedrive-switch`), and clean chronological experience rows.
 7. **Editorial Closing Colophon (`editorial-footer.tsx`)**: Crisp top hairline divider, localized colophon kicker, contact & A4 resume actions, subtle edition stamp, and a localized `Back to top` button (`min-h-[44px]`, honoring `prefers-reduced-motion: reduce`).
+8. **Phase 2 Interactive 3D Desk (`/[locale]/desk`)**: Live cozy Japanese Lo-Fi Engineer Desk powered by a hybrid procedural Three.js engine with automatic Blender `.glb` drop-in (`public/models/desk/manifest.json`), while Lite Mode (`/[locale]`) remains the default instant entry point.
 
 ---
 

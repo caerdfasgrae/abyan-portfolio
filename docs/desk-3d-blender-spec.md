@@ -1,7 +1,7 @@
 # Phase 2 Specification — Interactive 3D Cozy Japanese Lo-Fi Engineer Desk (Blender `.glb` Asset Contract)
 
-> **Status:** Spec locked for Phase 2 (hybrid `.glb` drop-in).  
-> **Default Site Entry:** **Lite Mode** (`/[locale]`, Dark Mode `Night Pine` default) remains the instant, recruiter-friendly entry point. Once these Blender `.glb` assets are ready, Phase 2 adds a prominent **"Explore 3D Desk"** switch button leading to the interactive 3D showcase (with **"Back to Lite Mode"** always visible).
+> **Status:** **Phase 2 is now live at `/[locale]/desk`** using a hybrid procedural Three.js engine + automatic Blender `.glb` drop-in (`public/models/desk/manifest.json`).  
+> **Default Site Entry:** **Lite Mode** (`/[locale]`, Dark Mode `Night Pine` default) remains the default instant, recruiter-friendly entry point. Visitors can switch directly into the interactive 3D showcase via the **"Explore 3D Desk"** hero CTA, **`06 3D Desk`** monograph rail link, or **`⌘K` Command Palette** (with **"Back to Lite Mode"** always visible inside `/[locale]/desk`).
 
 ---
 

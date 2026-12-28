@@ -12,6 +12,7 @@ const HOME_SECTION_IDS = ["intro", "systems", "honors", "experience"] as const;
 
 const RAIL_META: Record<Locale, {
   indexLabel: string;
+  deskLabel: string;
   availability: string;
   coordinates: string;
   searchLabel: string;
@@ -21,6 +22,7 @@ const RAIL_META: Record<Locale, {
 }> = {
   en: {
     indexLabel: "Monograph Index",
+    deskLabel: "3D Desk",
     availability: "Available for engineering roles",
     coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
     searchLabel: "Search & Commands",
@@ -30,6 +32,7 @@ const RAIL_META: Record<Locale, {
   },
   ja: {
     indexLabel: "目次",
+    deskLabel: "3Dデスク",
     availability: "エンジニアリング職を募集中",
     coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
     searchLabel: "検索・コマンド",
@@ -39,6 +42,7 @@ const RAIL_META: Record<Locale, {
   },
   id: {
     indexLabel: "Indeks Monograf",
+    deskLabel: "Meja 3D",
     availability: "Terbuka untuk peran engineering",
     coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
     searchLabel: "Cari & Perintah",
@@ -57,7 +61,8 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
 
   const isResumePage = pathname.endsWith("/resume");
   const isWorkPage = pathname.includes("/work/");
-  const isHomePage = !isResumePage && !isWorkPage;
+  const isDeskPage = pathname.endsWith("/desk");
+  const isHomePage = !isResumePage && !isWorkPage && !isDeskPage;
 
   useEffect(() => {
     const syncTheme = () => setIsDark(document.documentElement.classList.contains("dark"));
@@ -69,7 +74,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
 
   useEffect(() => {
     if (!isHomePage) {
-      setActiveSection(isResumePage ? "resume" : "systems");
+      setActiveSection(isResumePage ? "resume" : isDeskPage ? "desk" : "systems");
       return;
     }
     const elements = HOME_SECTION_IDS.map((id) => document.getElementById(id)).filter(
@@ -109,7 +114,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
       observer.disconnect();
       window.removeEventListener("scroll", handleBottomScroll);
     };
-  }, [isHomePage, isResumePage, pathname]);
+  }, [isHomePage, isResumePage, isDeskPage, pathname]);
 
   const toggleTheme = () => {
     const nextDark = !isDark;
@@ -128,6 +133,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
     { id: "honors", index: "03", href: `/${locale}#honors`, label: dict.nav.honors },
     { id: "experience", index: "04", href: `/${locale}#experience`, label: dict.nav.experience },
     { id: "resume", index: "05", href: `/${locale}/resume`, label: dict.nav.resume },
+    { id: "desk", index: "06", href: `/${locale}/desk`, label: meta.deskLabel },
   ];
 
   const renderNavItem = (item: (typeof navItems)[number], variant: "mobile" | "desktop") => {

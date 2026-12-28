@@ -288,3 +288,55 @@ test("Three.js calm 3D botanical + Komorebi hero, Dark Mode default, Experience 
   assert.ok(fs.existsSync(valleyHero), "missing full-bleed Hero backdrop public/scenes/matcha-valley.webp");
   assert.ok(fs.statSync(valleyHero).size < 250 * 1024, "matcha-valley.webp exceeds 250 KB budget");
 });
+
+test("Phase 2 3D Desk route, manifest, named Three.js imports, lifecycle guardrails, and object naming contract", () => {
+  const requiredFiles = [
+    path.join("src", "app", "[locale]", "desk", "page.tsx"),
+    path.join("src", "components", "desk", "desk-props.ts"),
+    path.join("src", "components", "desk", "desk-scene-canvas.tsx"),
+    path.join("src", "components", "desk", "desk-experience.tsx"),
+    path.join("public", "models", "desk", "manifest.json"),
+  ];
+  for (const rel of requiredFiles) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `missing Phase 2 3D Desk file: ${rel}`);
+  }
+
+  const manifestRaw = fs.readFileSync(path.join(ROOT, "public", "models", "desk", "manifest.json"), "utf8");
+  const manifest = JSON.parse(manifestRaw);
+  assert.ok(Array.isArray(manifest.bundles), "public/models/desk/manifest.json must contain an array 'bundles'");
+
+  const deskDir = path.join(ROOT, "src", "components", "desk");
+  const deskFiles = collectFiles(deskDir, [".ts", ".tsx"]);
+  assert.ok(deskFiles.length >= 3, "src/components/desk/ must contain desk modules");
+  for (const file of deskFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(
+      /import\s+\*\s+as\s+THREE/.test(content),
+      false,
+      `${path.relative(ROOT, file)} must use named imports instead of namespace import * as THREE`,
+    );
+  }
+
+  const canvasFile = fs.readFileSync(path.join(deskDir, "desk-scene-canvas.tsx"), "utf8");
+  assert.ok(canvasFile.includes(".dispose()"), "desk-scene-canvas.tsx must dispose Three.js resources on unmount");
+  assert.ok(canvasFile.includes("prefers-reduced-motion"), "desk-scene-canvas.tsx must respect prefers-reduced-motion");
+  assert.ok(canvasFile.includes("IntersectionObserver"), "desk-scene-canvas.tsx must pause off-screen via IntersectionObserver");
+  assert.ok(canvasFile.includes("visibilitychange"), "desk-scene-canvas.tsx must pause on hidden tab via visibilitychange");
+  assert.ok(canvasFile.includes("webglcontextlost"), "desk-scene-canvas.tsx must handle webglcontextlost");
+  assert.ok(
+    canvasFile.includes('powerPreference: "low-power"'),
+    'desk-scene-canvas.tsx must request powerPreference: "low-power"',
+  );
+
+  const propsFile = fs.readFileSync(path.join(deskDir, "desk-props.ts"), "utf8");
+  for (const objName of [
+    "DESK_MONITOR_ARISU",
+    "DESK_PHONE_CELENGAN",
+    "DESK_WATCH_AMAZFIT",
+    "DESK_MATCHA_CHAWAN",
+    "DESK_TURNTABLE_LOFI",
+    "DESK_WINDOW_VALLEY",
+  ]) {
+    assert.ok(propsFile.includes(objName), `desk-props.ts must include object contract id ${objName}`);
+  }
+});

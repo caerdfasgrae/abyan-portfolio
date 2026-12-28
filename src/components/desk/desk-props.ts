@@ -1,0 +1,298 @@
+import type { Locale } from "@/i18n";
+
+export type DeskPropId =
+  | "DESK_MONITOR_ARISU"
+  | "DESK_PHONE_CELENGAN"
+  | "DESK_WATCH_AMAZFIT"
+  | "DESK_MATCHA_CHAWAN"
+  | "DESK_TURNTABLE_LOFI"
+  | "DESK_HANDHELD_GAME"
+  | "DESK_FIGURINE_ARISU"
+  | "DESK_PLAQUE_PEDAS"
+  | "DESK_NOTEBOOK_CV"
+  | "DESK_LAMP_WARM"
+  | "DESK_WINDOW_VALLEY";
+
+export interface DeskPropSpec {
+  id: DeskPropId;
+  index: string;
+  kind: "drawer" | "toggle-lamp" | "toggle-audio" | "toggle-theme" | "greet";
+  focusTarget: [number, number, number];
+  cameraPosition: [number, number, number];
+  label: Record<Locale, string>;
+  shortLabel: Record<Locale, string>;
+  hint: Record<Locale, string>;
+  badge: Record<Locale, string>;
+  title: Record<Locale, string>;
+  subtitle: Record<Locale, string>;
+  description: Record<Locale, string>;
+  bullets: Record<Locale, string[]>;
+  primaryHref?: (locale: Locale) => string;
+  primaryCta?: Record<Locale, string>;
+  externalLinks?: Array<{ label: string; url: string }>;
+  wipNotice?: Record<Locale, string>;
+}
+
+export const DESK_PROP_IDS: DeskPropId[] = [
+  "DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_WATCH_AMAZFIT",
+  "DESK_MATCHA_CHAWAN", "DESK_TURNTABLE_LOFI", "DESK_HANDHELD_GAME",
+  "DESK_FIGURINE_ARISU", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV",
+  "DESK_LAMP_WARM", "DESK_WINDOW_VALLEY",
+];
+
+export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
+  DESK_MONITOR_ARISU: {
+    id: "DESK_MONITOR_ARISU",
+    index: "01",
+    kind: "drawer",
+    focusTarget: [-0.08, 0.24, -0.14],
+    cameraPosition: [-0.08, 0.34, 0.62],
+    label: { en: "Arisu AI Monitor", id: "Monitor Arisu AI", ja: "Arisu AI モニター" },
+    shortLabel: { en: "Arisu AI", id: "Arisu AI", ja: "Arisu AI" },
+    hint: { en: "Inspect computer-use & workflow automation", id: "Lihat otomasi computer-use & alur kerja", ja: "コンピュータ操作とワークフロー自動化を見る" },
+    badge: { en: "AI Automation", id: "Otomasi AI", ja: "AI自動化" },
+    title: { en: "Arisu AI Ecosystem", id: "Ekosistem Arisu AI", ja: "Arisu AI エコシステム" },
+    subtitle: { en: "MCP computer-use server & modular flow engine", id: "Server MCP computer-use & mesin alur modular", ja: "MCP操作サーバーとモジュラーフローエンジン" },
+    description: {
+      en: "Local-first tooling connecting LLMs with safe desktop automation, structured tool calls, and repeatable developer workflows.",
+      id: "Perangkat local-first yang menghubungkan LLM ke otomasi desktop aman, tool call terstruktur, dan alur kerja developer yang dapat diulang.",
+      ja: "LLMを安全なデスクトップ操作、構造化ツール呼び出し、再現可能な開発ワークフローへつなぐローカル志向ツール群。",
+    },
+    bullets: {
+      en: ["arisu-computer-use: MCP server for screen, input, and desktop control", "arisu-flow: lightweight workflow orchestration for multi-step agent runs", "Built with safety guardrails and clear local execution logs"],
+      id: ["arisu-computer-use: server MCP untuk kontrol layar, input, dan desktop", "arisu-flow: orkestrasi alur kerja ringan untuk eksekusi agen bertahap", "Dibangun dengan pagar keamanan dan log eksekusi lokal yang jelas"],
+      ja: ["arisu-computer-use: 画面・入力・デスクトップ操作用MCPサーバー", "arisu-flow: マルチステップ実行のための軽量ワークフロー基盤", "安全ガードレールと分かりやすいローカル実行ログを重視"],
+    },
+    primaryHref: (locale) => `/${locale}/work/arisu-ai`,
+    primaryCta: { en: "Open Case Study", id: "Buka Studi Kasus", ja: "ケーススタディを見る" },
+    externalLinks: [
+      { label: "arisu-computer-use", url: "https://github.com/caerdfasgrae/arisu-computer-use" },
+      { label: "arisu-flow", url: "https://github.com/caerdfasgrae/arisu-flow" },
+    ],
+  },
+  DESK_PHONE_CELENGAN: {
+    id: "DESK_PHONE_CELENGAN",
+    index: "02",
+    kind: "drawer",
+    focusTarget: [0.3, 0.09, 0.02],
+    cameraPosition: [0.46, 0.22, 0.56],
+    label: { en: "CelenganKita Phone", id: "Ponsel CelenganKita", ja: "CelenganKita スマホ" },
+    shortLabel: { en: "CelenganKita", id: "CelenganKita", ja: "CelenganKita" },
+    hint: { en: "Shared savings & expense tracking app", id: "Aplikasi tabungan & pengeluaran bersama", ja: "共同貯金・家計管理アプリ" },
+    badge: { en: "Full-Stack App", id: "Aplikasi Full-Stack", ja: "フルスタック" },
+    title: { en: "CelenganKita", id: "CelenganKita", ja: "CelenganKita" },
+    subtitle: { en: "Shared finance planner for couples & households", id: "Perencana keuangan bersama untuk pasangan & keluarga", ja: "カップル・家族向けの共同家計プランナー" },
+    description: {
+      en: "Designed around calm daily logging, clear monthly progress bars, and transparent shared goals without overwhelming spreadsheets.",
+      id: "Dirancang untuk pencatatan harian yang tenang, indikator progres bulanan yang jelas, dan target bersama tanpa spreadsheet rumit.",
+      ja: "複雑な表計算を使わずに、日々の記録と月次進捗バーで共有目標を穏やかに管理できるよう設計。",
+    },
+    bullets: {
+      en: ["Real-time shared balance, savings goals, and category budgets", "Fast mobile-first UX built for quick receipt & daily entry", "Private repository — walkthrough available inside the case study"],
+      id: ["Saldo bersama real-time, target tabungan, dan anggaran per kategori", "UX mobile-first yang cepat untuk pencatatan harian", "Repositori privat — ringkasan lengkap tersedia di studi kasus"],
+      ja: ["リアルタイム共有残高・貯金目標・カテゴリ別予算", "素早い入力に最適化したモバイルファーストUX", "非公開リポジトリ — 詳細はケーススタディで確認可能"],
+    },
+    primaryHref: (locale) => `/${locale}/work/celengankita`,
+    primaryCta: { en: "Open Case Study", id: "Buka Studi Kasus", ja: "ケーススタディを見る" },
+  },
+  DESK_WATCH_AMAZFIT: {
+    id: "DESK_WATCH_AMAZFIT",
+    index: "03",
+    kind: "drawer",
+    focusTarget: [0.18, 0.04, 0.12],
+    cameraPosition: [0.28, 0.18, 0.46],
+    label: { en: "Amazfit Bip Max Watch", id: "Jam Amazfit Bip Max", ja: "Amazfit Bip Max" },
+    shortLabel: { en: "Bip Max", id: "Bip Max", ja: "Bip Max" },
+    hint: { en: "Live local clock · WIP Zepp OS concept", id: "Jam lokal live · konsep WIP Zepp OS", ja: "現地時刻ライブ表示・WIP Zepp OS構想" },
+    badge: { en: "WIP Hardware", id: "Hardware WIP", ja: "開発中 WIP" },
+    title: { en: "Arisu Watch (Amazfit Bip Max)", id: "Arisu Watch (Amazfit Bip Max)", ja: "Arisu Watch (Amazfit Bip Max)" },
+    subtitle: { en: "Live wrist clock & early Zepp OS companion exploration", id: "Jam tangan live & eksplorasi awal pendamping Zepp OS", ja: "ライブ時計とZepp OSコンパニオン初期検証" },
+    description: {
+      en: "The 3D dial displays your real local time. Behind the scenes, I am exploring a lightweight Zepp OS companion for quick Arisu status checks.",
+      id: "Layar 3D ini menampilkan waktu lokal asli Anda. Di balik layar, saya sedang mengeksplorasi pendamping Zepp OS ringan untuk cek status Arisu.",
+      ja: "3D画面には実際の現地時刻を表示しています。裏側ではArisuの状態確認向けZepp OS軽量連携を検証中です。",
+    },
+    bullets: {
+      en: ["Local browser time rendered live at 1 Hz on the 3D watch screen", "Planned features: focus timer status & minimal notification glance", "Status: active early prototype (not yet released)"],
+      id: ["Waktu lokal browser dirender live setiap detik pada layar jam 3D", "Rencana fitur: status timer fokus & ringkasan notifikasi minimal", "Status: prototipe awal aktif (belum dirilis)"],
+      ja: ["ブラウザの現地時刻を1秒ごとに3D画面へライブ描画", "予定機能: 集中タイマー状態と最小限の通知グランス", "状況: 初期プロトタイプ検証中（未公開）"],
+    },
+    wipNotice: { en: "Work in progress: Zepp OS integration is currently in early prototyping.", id: "Sedang dikerjakan: integrasi Zepp OS masih dalam tahap prototipe awal.", ja: "開発中: Zepp OS連携は現在初期プロトタイプ段階です。" },
+  },
+  DESK_MATCHA_CHAWAN: {
+    id: "DESK_MATCHA_CHAWAN",
+    index: "04",
+    kind: "drawer",
+    focusTarget: [-0.42, 0.05, 0.1],
+    cameraPosition: [-0.52, 0.24, 0.56],
+    label: { en: "Matcha Chawan", id: "Chawan Matcha", ja: "抹茶茶碗" },
+    shortLabel: { en: "About", id: "Tentang", ja: "自己紹介" },
+    hint: { en: "Jakarta–Saitama journey & calm engineering craft", id: "Perjalanan Jakarta–Saitama & craft rekayasa", ja: "ジャカルタ〜埼玉の歩みとものづくり" },
+    badge: { en: "About Me", id: "Tentang Saya", ja: "プロフィール" },
+    title: { en: "Calm Craft Across Jakarta & Saitama", id: "Karya Tenang: Jakarta & Saitama", ja: "ジャカルタと埼玉を結ぶものづくり" },
+    subtitle: { en: "Abyan — Software & AI Engineer", id: "Abyan — Software & AI Engineer", ja: "Abyan — ソフトウェア / AIエンジニア" },
+    description: {
+      en: "I enjoy building dependable software with quiet visual polish—bridging web engineering, applied AI workflows, and cross-cultural teamwork between Indonesia and Japan.",
+      id: "Saya senang membangun perangkat lunak yang andal dengan detail visual tenang—menghubungkan web engineering, alur kerja AI terapan, dan kolaborasi lintas budaya Indonesia–Jepang.",
+      ja: "Web開発・応用AIワークフロー・日尼の異文化コラボレーションを結び、静かで丁寧な手触りのソフトウェアづくりを心がけています。",
+    },
+    bullets: {
+      en: ["Focused on full-stack TypeScript, Next.js, Python, and AI tooling", "Trilingual portfolio: English, Bahasa Indonesia, and 日本語", "Powered by warm matcha, lo-fi rain beats, and clean architecture"],
+      id: ["Fokus pada TypeScript full-stack, Next.js, Python, dan perkakas AI", "Portofolio tiga bahasa: English, Bahasa Indonesia, dan 日本語", "Ditemani matcha hangat, musik lo-fi hujan, dan arsitektur bersih"],
+      ja: ["フルスタックTypeScript / Next.js / Python / AIツール開発に注力", "英語・インドネシア語・日本語の3言語ポートフォリオ", "抹茶と雨音Lo-Fi、そして整った設計が好きです"],
+    },
+  },
+  DESK_TURNTABLE_LOFI: {
+    id: "DESK_TURNTABLE_LOFI",
+    index: "05",
+    kind: "toggle-audio",
+    focusTarget: [-0.5, 0.05, -0.12],
+    cameraPosition: [-0.62, 0.28, 0.44],
+    label: { en: "Lo-Fi Turntable", id: "Turntable Lo-Fi", ja: "Lo-Fi ターンテーブル" },
+    shortLabel: { en: "Lo-Fi", id: "Lo-Fi", ja: "Lo-Fi" },
+    hint: { en: "Toggle ambient Lo-Fi & rain audio", id: "Nyalakan/matikan audio Lo-Fi & hujan", ja: "Lo-Fiと雨音の環境音を切替" },
+    badge: { en: "Audio", id: "Audio", ja: "オーディオ" },
+    title: { en: "Midnight Lo-Fi & Rain", id: "Lo-Fi Tengah Malam & Hujan", ja: "深夜Lo-Fiと雨音" },
+    subtitle: { en: "Procedural Web Audio synthesizer (muted by default)", id: "Synthesizer Web Audio prosedural (bisu secara bawaan)", ja: "プロシージャルWeb Audio（初期状態はミュート）" },
+    description: {
+      en: "Click the turntable to start or stop gentle vinyl crackle, soft rain noise, and warm chords generated directly in the browser.",
+      id: "Klik turntable untuk menyalakan atau menghentikan suara piringan hitam lembut, hujan ringan, dan akor hangat langsung di browser.",
+      ja: "ターンテーブルをクリックして、ブラウザ生成の柔らかな雨音と温かいコードを再生・停止できます。",
+    },
+    bullets: {
+      en: ["Zero external audio files", "Muted by default until you interact"],
+      id: ["Tanpa file audio eksternal", "Bisu secara bawaan sampai Anda berinteraksi"],
+      ja: ["外部音声ファイル不要", "操作するまで自動再生されません"],
+    },
+  },
+  DESK_HANDHELD_GAME: {
+    id: "DESK_HANDHELD_GAME",
+    index: "06",
+    kind: "drawer",
+    focusTarget: [-0.24, 0.03, 0.18],
+    cameraPosition: [-0.3, 0.2, 0.56],
+    label: { en: "Handheld Console", id: "Konsol Genggam", ja: "携帯ゲーム機" },
+    shortLabel: { en: "Hobbies", id: "Hobi", ja: "趣味・AR" },
+    hint: { en: "Changhong AR Unity & creative side builds", id: "Changhong AR Unity & proyek kreatif", ja: "Changhong AR Unityと個人制作" },
+    badge: { en: "AR & Games", id: "AR & Game", ja: "AR・ゲーム" },
+    title: { en: "Interactive AR & Playful Side Builds", id: "AR Interaktif & Proyek Sampingan", ja: "AR表現と遊び心のある制作" },
+    subtitle: { en: "Changhong AR Unity showcase & creative coding", id: "Showcase Changhong AR Unity & creative coding", ja: "Changhong AR Unityとクリエイティブ開発" },
+    description: {
+      en: "Outside web apps, I enjoy experimenting with real-time 3D, Unity AR product visualization, and tactile game-inspired interfaces.",
+      id: "Di luar aplikasi web, saya senang bereksperimen dengan 3D real-time, visualisasi produk Unity AR, dan antarmuka interaktif bergaya gim.",
+      ja: "Webアプリ以外にも、リアルタイム3DやUnity ARによる製品可視化、手触りのあるゲーム的UIの実験を楽しんでいます。",
+    },
+    bullets: {
+      en: ["Changhong AR: interactive Unity AR showcase for appliance inspection", "Real-time WebGL craft powering this cozy Three.js study desk", "Continuous exploration in shaders, micro-interactions, and pacing"],
+      id: ["Changhong AR: showcase Unity AR interaktif untuk inspeksi perangkat", "Eksperimen WebGL real-time di balik meja kerja Three.js ini", "Eksplorasi berkelanjutan pada shader, mikro-interaksi, dan ritme UI"],
+      ja: ["Changhong AR: 家電確認向けのインタラクティブUnity ARデモ", "この3D書斎デスクを支えるリアルタイムWebGL表現", "シェーダー・マイクロインタラクション・心地よいテンポを探求"],
+    },
+  },
+  DESK_FIGURINE_ARISU: {
+    id: "DESK_FIGURINE_ARISU",
+    index: "07",
+    kind: "greet",
+    focusTarget: [0.46, 0.08, -0.14],
+    cameraPosition: [0.58, 0.22, 0.44],
+    label: { en: "Arisu Figurine", id: "Figur Arisu", ja: "Arisu フィギュア" },
+    shortLabel: { en: "Say Hi", id: "Sapa", ja: "あいさつ" },
+    hint: { en: "Tap for a friendly desk mascot nod", id: "Ketuk untuk sapaan maskot meja", ja: "クリックでマスコットが会釈" },
+    badge: { en: "Mascot", id: "Maskot", ja: "マスコット" },
+    title: { en: "Hi, welcome to the study!", id: "Halo, selamat datang di meja kerja!", ja: "ようこそ、この書斎へ！" },
+    subtitle: { en: "Original geometric-chibi Arisu desk companion", id: "Pendamping meja chibi geometris Arisu orisinal", ja: "オリジナルの幾何学ちびキャラArisuマスコット" },
+    description: {
+      en: "A tiny original mascot watching over late-night coding sessions, matcha breaks, and quiet weekend deploys.",
+      id: "Maskot mungil orisinal yang menemani sesi ngoding larut malam, istirahat matcha, dan deploy akhir pekan yang tenang.",
+      ja: "深夜のコーディングや抹茶の休憩、静かな週末のデプロイを見守る小さなオリジナルマスコット。",
+    },
+    bullets: {
+      en: ["Original geometric design with zero third-party IP"],
+      id: ["Desain geometris orisinal tanpa IP pihak ketiga"],
+      ja: ["第三者IPを使わないオリジナル造形"],
+    },
+  },
+  DESK_PLAQUE_PEDAS: {
+    id: "DESK_PLAQUE_PEDAS",
+    index: "08",
+    kind: "drawer",
+    focusTarget: [0.36, 0.09, -0.22],
+    cameraPosition: [0.44, 0.22, 0.36],
+    label: { en: "PeDaS 2026 Plaque", id: "Plakat PeDaS 2026", ja: "PeDaS 2026 盾" },
+    shortLabel: { en: "Honors", id: "Prestasi", ja: "受賞・OSS" },
+    hint: { en: "1st Place National PeDaS 2026 & public repos", id: "Juara 1 Nasional PeDaS 2026 & repo publik", ja: "PeDaS 2026 全国1位・公開OSS" },
+    badge: { en: "1st Place · OSS", id: "Juara 1 · OSS", ja: "1位・OSS" },
+    title: { en: "Honors & Open Source", id: "Prestasi & Open Source", ja: "受賞歴とオープンソース" },
+    subtitle: { en: "National PeDaS 2026 winner & utility repositories", id: "Juara Nasional PeDaS 2026 & repositori utilitas", ja: "PeDaS 2026 全国大会優勝と公開リポジトリ" },
+    description: {
+      en: "Highlights from national competitions and practical open-source tools shared on GitHub.",
+      id: "Sorotan dari kompetisi nasional dan perkakas open-source praktis yang dibagikan di GitHub.",
+      ja: "全国大会での受賞や、GitHubで公開している実用的なオープンソースツールの紹介。",
+    },
+    bullets: {
+      en: ["1st Place — National PeDaS 2026", "PEDAS-2026: public project repository", "gdrive-onedrive-switch: convenient cloud drive switcher utility"],
+      id: ["Juara 1 — PeDaS Nasional 2026", "PEDAS-2026: repositori proyek publik", "gdrive-onedrive-switch: utilitas praktis perpindahan cloud drive"],
+      ja: ["PeDaS 2026 全国大会 1位受賞", "PEDAS-2026: 公開プロジェクトリポジトリ", "gdrive-onedrive-switch: クラウドドライブ切替ユーティリティ"],
+    },
+    externalLinks: [
+      { label: "PEDAS-2026", url: "https://github.com/caerdfasgrae/PEDAS-2026" },
+      { label: "gdrive-onedrive-switch", url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch" },
+    ],
+  },
+  DESK_NOTEBOOK_CV: {
+    id: "DESK_NOTEBOOK_CV",
+    index: "09",
+    kind: "drawer",
+    focusTarget: [0.48, 0.03, 0.1],
+    cameraPosition: [0.58, 0.34, 0.56],
+    label: { en: "Notebook & CV", id: "Buku Catatan & CV", ja: "ノートと履歴書" },
+    shortLabel: { en: "Resume", id: "Resume", ja: "職務経歴" },
+    hint: { en: "Experience timeline & printable A4 resume", id: "Linimasa pengalaman & resume A4 siap cetak", ja: "経歴タイムラインと印刷用A4レジュメ" },
+    badge: { en: "Resume A4", id: "Resume A4", ja: "A4 レジュメ" },
+    title: { en: "Experience & Printable Resume", id: "Pengalaman & Resume Siap Cetak", ja: "経歴と印刷用レジュメ" },
+    subtitle: { en: "Clean A4 layout tailored for recruiters", id: "Tata letak A4 rapi khusus untuk rekruter", ja: "採用担当者向けに整えたA4レイアウト" },
+    description: {
+      en: "Open the structured resume view for a concise summary of roles, education, technical stack, and downloadable print styling.",
+      id: "Buka halaman resume terstruktur untuk ringkasan peran, pendidikan, stack teknis, dan format cetak yang rapi.",
+      ja: "職務経歴・学歴・技術スタックを簡潔にまとめ、そのまま印刷・PDF保存できるレジュメページへ移動します。",
+    },
+    bullets: {
+      en: ["Fast print-ready A4 styling straight from the browser", "Consistent trilingual presentation"],
+      id: ["Format cetak A4 cepat langsung dari browser", "Penyajian tiga bahasa yang konsisten"],
+      ja: ["ブラウザからすぐA4印刷・PDF化できるレイアウト", "3言語で一貫した構成"],
+    },
+    primaryHref: (locale) => `/${locale}/resume`,
+    primaryCta: { en: "Open Resume", id: "Buka Resume", ja: "レジュメを開く" },
+  },
+  DESK_LAMP_WARM: {
+    id: "DESK_LAMP_WARM",
+    index: "10",
+    kind: "toggle-lamp",
+    focusTarget: [-0.58, 0.24, -0.24],
+    cameraPosition: [-0.42, 0.36, 0.48],
+    label: { en: "Warm Brass Lamp", id: "Lampu Kuningan Hangat", ja: "真鍮デスクランプ" },
+    shortLabel: { en: "Lamp", id: "Lampu", ja: "ランプ" },
+    hint: { en: "Toggle warm study lamp light", id: "Nyalakan/matikan lampu meja hangat", ja: "デスクランプの点灯・消灯を切替" },
+    badge: { en: "Lighting", id: "Cahaya", ja: "照明" },
+    title: { en: "Warm Brass Study Lamp", id: "Lampu Belajar Kuningan Hangat", ja: "温かい真鍮デスクランプ" },
+    subtitle: { en: "Toggle cozy desk illumination", id: "Atur pencahayaan meja kerja yang nyaman", ja: "落ち着いた手元の光を切り替え" },
+    description: { en: "Soft tungsten glow balanced for late-night reading and deep focus.", id: "Pendaran hangat lembut yang seimbang untuk membaca dan fokus larut malam.", ja: "夜の読書や集中作業にちょうど良い柔らかな電球色。" },
+    bullets: { en: ["Toggles real-time bulb emissive & local light"], id: ["Mengatur pendaran bohlam & cahaya lokal secara real-time"], ja: ["電球の発光と手元ライトをリアルタイム切替"] },
+  },
+  DESK_WINDOW_VALLEY: {
+    id: "DESK_WINDOW_VALLEY",
+    index: "11",
+    kind: "toggle-theme",
+    focusTarget: [0, 0.42, -0.36],
+    cameraPosition: [0, 0.44, 0.92],
+    label: { en: "Matcha Valley Window", id: "Jendela Lembah Matcha", ja: "抹茶谷の窓" },
+    shortLabel: { en: "Window", id: "Jendela", ja: "窓・天気" },
+    hint: { en: "Switch Midnight Rain ↔ Morning Mist", id: "Ganti Hujan Tengah Malam ↔ Kabut Pagi", ja: "深夜の雨 ↔ 朝の霧を切替" },
+    badge: { en: "Atmosphere", id: "Suasana", ja: "天候・テーマ" },
+    title: { en: "Window to the Matcha Valley", id: "Jendela Menuju Lembah Matcha", ja: "抹茶の谷を望む窓" },
+    subtitle: { en: "Switch between Midnight Lo-Fi Rain & Morning Mist", id: "Beralih antara Hujan Lo-Fi Malam & Kabut Pagi", ja: "深夜のLo-Fi雨音と朝の霧を切り替え" },
+    description: { en: "Changes both the 3D study lighting and the site theme seamlessly.", id: "Mengubah pencahayaan meja 3D sekaligus tema situs secara selaras.", ja: "3D書斎の照明とサイト全体のテーマを連動して切り替えます。" },
+    bullets: { en: ["Dark: Midnight rain & warm lamp", "Light: Crisp morning mist sunlight"], id: ["Gelap: Hujan tengah malam & lampu hangat", "Terang: Sinar kabut pagi yang sejuk"], ja: ["ダーク: 深夜の雨と温かいランプ", "ライト: 澄んだ朝の霧と陽光"] },
+  },
+};
+
+export const DESK_PROP_LIST: DeskPropSpec[] = DESK_PROP_IDS.map((id) => DESK_PROPS[id]);

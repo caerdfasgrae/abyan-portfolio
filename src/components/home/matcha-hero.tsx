@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowDownRight, FileText } from "lucide-react";
+import { ArrowDown, ArrowDownRight, Box, FileText } from "lucide-react";
 import Link from "next/link";
 import { MagneticCta } from "@/components/motion/magnetic-cta";
 import { MatchaKomorebiLoader } from "@/components/three/matcha-komorebi-loader";
@@ -27,6 +27,12 @@ const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
   ],
 };
 
+const HERO_DESK_CTA: Record<Locale, string> = {
+  en: "Explore 3D Desk",
+  id: "Jelajahi Meja 3D",
+  ja: "3Dデスクを見る",
+};
+
 const HERO_SCROLL_CUE: Record<Locale, { label: string; ariaLabel: string }> = {
   en: { label: "Scroll", ariaLabel: "Scroll to featured systems" },
   id: { label: "Gulir", ariaLabel: "Gulir ke proyek unggulan" },
@@ -35,6 +41,7 @@ const HERO_SCROLL_CUE: Record<Locale, { label: string; ariaLabel: string }> = {
 
 export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const proofItems = HERO_PROOF_ITEMS[locale];
+  const deskCta = HERO_DESK_CTA[locale];
   const scrollCue = HERO_SCROLL_CUE[locale];
 
   return (
@@ -98,6 +105,13 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             >
               <FileText className="h-4 w-4 text-matcha" aria-hidden="true" />
               <span>{dict.hero.secondaryCta}</span>
+            </Link>
+            <Link
+              href={`/${locale}/desk`}
+              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-matcha/45 bg-matcha/10 px-5 py-2.5 text-sm font-semibold text-ink hover:border-matcha hover:bg-matcha/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
+            >
+              <Box className="h-4 w-4 text-matcha" aria-hidden="true" />
+              <span>{deskCta}</span>
             </Link>
           </div>
 

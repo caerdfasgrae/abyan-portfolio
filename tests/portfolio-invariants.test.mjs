@@ -436,3 +436,34 @@ test("v4.1 Matcha & Rain Monograph identity scrub, uniform locale switcher, Erro
   assert.ok(deskPage.includes("<noscript>"), "/desk page.tsx must include noscript contact/crawler links");
   assert.ok(deskPage.includes("abyannz2003@gmail.com") && deskPage.includes("/llms.txt"), "/desk page.tsx must expose email and /llms.txt");
 });
+
+test("default Lite root entry, calm Hero leaf wake physics, and jitter-free dual-ref MagneticCta", () => {
+  const rootPage = fs.readFileSync(path.join(ROOT, "src", "app", "page.tsx"), "utf8");
+  assert.ok(rootPage.includes('redirect("/en")'), "Root / must immediately redirect to /en (Lite mode)");
+  assert.ok(
+    rootPage.includes('mode === "3d"') && rootPage.includes('redirect("/en/desk")'),
+    "Root / must support ?mode=3d or ?mode=desk redirect to /en/desk",
+  );
+
+  const leavesFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "three", "botanical-leaves.ts"),
+    "utf8",
+  );
+  assert.ok(
+    leavesFile.includes("MathUtils.smoothstep(a.age"),
+    "Botanical leaves must use monotonic age-based entryFade instead of position-based shrinking",
+  );
+  assert.ok(
+    leavesFile.includes("Math.max(0.16"),
+    "Botanical leaves must clamp forward horizontal drift so leaves never fly backwards",
+  );
+
+  const magneticFile = fs.readFileSync(
+    path.join(ROOT, "src", "components", "motion", "magnetic-cta.tsx"),
+    "utf8",
+  );
+  assert.ok(
+    magneticFile.includes("wrapperRef") && magneticFile.includes("innerRef"),
+    "MagneticCta must separate static wrapperRef measurement from transformed innerRef",
+  );
+});

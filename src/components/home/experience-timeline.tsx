@@ -6,10 +6,10 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
       id="experience"
       className="scroll-mt-[65px] border-b border-hairline bg-canvas lg:scroll-mt-0"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
+      <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div data-scroll-reveal>
           <p className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-matcha font-tabular">
-            03 / EXPERIENCE &amp; EDUCATION
+            04 / EXPERIENCE &amp; EDUCATION
           </p>
           <h2 className="mt-2 font-display text-3xl tracking-tight text-ink sm:text-4xl">
             {dict.experience.sectionTitle}

@@ -116,6 +116,22 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
     };
   }, [isHomePage, isResumePage, isDeskPage, pathname]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
   const toggleTheme = () => {
     const nextDark = !isDark;
     setIsDark(nextDark);
@@ -172,9 +188,17 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
 
   return (
     <>
+      {menuOpen ? (
+        <div
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+          className="no-print fixed inset-0 top-[61px] z-30 bg-black/45 backdrop-blur-[1px] lg:hidden"
+        />
+      ) : null}
+
       {/* Mobile / Tablet Single-Row Sticky Bar (< lg) */}
       <header className="no-print sticky top-0 z-40 border-b border-hairline bg-rail lg:hidden">
-        <div className="flex w-full items-center justify-between gap-2 px-3 py-2 sm:px-4">
+        <div className="flex w-full items-center justify-between gap-1.5 px-3 py-1.5 sm:px-4">
           <Link href={`/${locale}`} className="craft-interactive flex min-h-[44px] min-w-0 shrink items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-mark.png" alt="AZ" width={30} height={30} className="h-[30px] w-[30px] shrink-0 rounded-[4px] border border-hairline object-cover" />

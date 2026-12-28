@@ -259,9 +259,9 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const aspect = Math.max(0.35, w / Math.max(1, h));
       portraitFactor = aspect < 1.0 ? MathUtils.clamp((1.0 - aspect) / 0.54, 0, 1) : 0;
       camera.aspect = aspect;
-      camera.fov = MathUtils.lerp(37, 54, portraitFactor);
-      portraitOrbitScale = MathUtils.lerp(1.0, 1.48, portraitFactor);
-      portraitFocusScale = MathUtils.lerp(1.0, 1.32, portraitFactor);
+      camera.fov = MathUtils.lerp(37, 46, portraitFactor);
+      portraitOrbitScale = MathUtils.lerp(1.0, 1.24, portraitFactor);
+      portraitFocusScale = MathUtils.lerp(1.0, 1.16, portraitFactor);
       if (Math.abs(curViewOffsetX) > 0.5) {
         camera.setViewOffset(viewW, viewH, curViewOffsetX, 0, viewW, viewH);
       } else {
@@ -376,7 +376,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const goalTarget = presetTarget.clone(), goalCam = new Vector3(), curTarget = presetTarget.clone(), curCam = new Vector3();
     const orbitTarget = new Vector3(), fwd = new Vector3();
     orbitTarget.copy(presetTarget);
-    orbitTarget.y -= 0.04 * portraitFactor;
+    orbitTarget.y += 0.02 * portraitFactor;
     writeOrbitPos(az, pol, (rad + 0.34) * portraitOrbitScale, orbitTarget, curCam);
     camera.position.copy(curCam); camera.lookAt(curTarget);
     propsRef.current.onLoadProgress?.(90);
@@ -422,25 +422,61 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       if (next !== hovered) { hovered = next; propsRef.current.onHoverProp(next); }
       if (!dragging) canvas.style.cursor = next ? "pointer" : "grab";
     };
+    const activeTouchPoints = new Map<number, { x: number; y: number }>();
+    let pinchStartDist = 0, pinchStartRad = 0, pinchedThisGesture = false;
+    const getPinchDist = () => {
+      const pts = Array.from(activeTouchPoints.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
+    };
     const ac = new AbortController(), sig = { signal: ac.signal };
     canvas.addEventListener("pointerdown", (e) => {
-      pointerIsMouse = e.pointerType === "mouse"; dragging = true; ptrId = e.pointerId; prevX = e.clientX; prevY = e.clientY; travel = 0;
+      pointerIsMouse = e.pointerType === "mouse";
+      if (e.pointerType === "touch") {
+        activeTouchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouchPoints.size === 2) {
+          pinchStartDist = Math.max(12, getPinchDist());
+          pinchStartRad = rad;
+          pinchedThisGesture = true;
+          dragging = false;
+          ptrId = null;
+          return;
+        }
+        if (activeTouchPoints.size === 1) pinchedThisGesture = false;
+      }
+      dragging = true; ptrId = e.pointerId; prevX = e.clientX; prevY = e.clientY; travel = 0;
       canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = "grabbing";
     }, sig);
     canvas.addEventListener("pointermove", (e) => {
       pointerIsMouse = e.pointerType === "mouse"; updateNdc(e.clientX, e.clientY);
       if (pointerIsMouse) { ptrNormX = MathUtils.clamp(ndc.x, -1, 1); ptrNormY = MathUtils.clamp(ndc.y, -1, 1); }
+      if (e.pointerType === "touch" && activeTouchPoints.has(e.pointerId)) {
+        activeTouchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouchPoints.size >= 2 && pinchStartDist > 0) {
+          const currentDist = Math.max(12, getPinchDist());
+          mode = "orbit"; goalTarget.copy(presetTarget); markInteracted();
+          rad = MathUtils.clamp(pinchStartRad * (pinchStartDist / currentDist), 0.85, 2.35);
+          return;
+        }
+      }
       if (dragging && e.pointerId === ptrId) {
         const dx = e.clientX - prevX, dy = e.clientY - prevY; prevX = e.clientX; prevY = e.clientY; travel += Math.hypot(dx, dy);
-        if (travel >= 6) { mode = "orbit"; goalTarget.copy(presetTarget); markInteracted(); }
+        const slop = e.pointerType === "touch" ? 12 : 6;
+        if (travel >= slop) { mode = "orbit"; goalTarget.copy(presetTarget); markInteracted(); }
         az = MathUtils.clamp(az - dx * 0.0046, MIN_AZ, MAX_AZ); pol = MathUtils.clamp(pol - dy * 0.0038, MIN_POL, MAX_POL); return;
       }
       if (pointerIsMouse) setHover(pick());
     }, sig);
     const onUp = (e: PointerEvent) => {
-      const clicked = dragging && e.pointerId === ptrId && travel < 6;
-      if (ptrId !== null) { try { canvas.releasePointerCapture?.(ptrId); } catch { /* noop */ } }
-      dragging = false; ptrId = null;
+      if (e.pointerType === "touch") {
+        activeTouchPoints.delete(e.pointerId);
+        if (activeTouchPoints.size < 2) pinchStartDist = 0;
+      }
+      const tapThreshold = e.pointerType === "touch" ? 12 : 6;
+      const clicked = dragging && e.pointerId === ptrId && travel < tapThreshold && !pinchedThisGesture;
+      if (ptrId !== null && e.pointerId === ptrId) { try { canvas.releasePointerCapture?.(ptrId); } catch { /* noop */ } }
+      if (e.pointerId === ptrId) { dragging = false; ptrId = null; }
+      if (activeTouchPoints.size === 0) pinchedThisGesture = false;
       if (clicked) {
         updateNdc(e.clientX, e.clientY);
         const p = pick();
@@ -553,7 +589,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.022 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.014 : 0, pd);
       if (mode === "orbit") {
         orbitTarget.copy(goalTarget);
-        orbitTarget.y -= 0.04 * portraitFactor;
+        orbitTarget.y += 0.02 * portraitFactor;
         writeOrbitPos(
           az + parAz,
           MathUtils.clamp(pol + parPol, MIN_POL - 0.02, MAX_POL + 0.02),

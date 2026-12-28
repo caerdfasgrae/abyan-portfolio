@@ -51,14 +51,16 @@ export function EditorialScrollChoreography({
       };
     }
 
+    const isCompactViewport = window.innerWidth < 768;
+
     const ctx = gsap.context(() => {
       // Calm DOM-to-Canvas Hero entrance synced with morning Komorebi bloom (zero opacity:0 LCP flash)
       const heroItems = root.querySelectorAll<HTMLElement>("[data-hero-enter]");
       if (heroItems.length > 0) {
         gsap.from(heroItems, {
-          y: 10,
-          duration: 0.54,
-          stagger: 0.055,
+          y: isCompactViewport ? 6 : 10,
+          duration: isCompactViewport ? 0.36 : 0.5,
+          stagger: 0.045,
           ease: "power3.out",
           clearProps: "transform",
         });
@@ -67,14 +69,14 @@ export function EditorialScrollChoreography({
       const revealBlocks = root.querySelectorAll<HTMLElement>("[data-scroll-reveal]");
       revealBlocks.forEach((block) => {
         gsap.from(block, {
-          y: 14,
-          opacity: 0,
-          duration: 0.52,
+          y: isCompactViewport ? 8 : 12,
+          ...(isCompactViewport ? {} : { opacity: 0 }),
+          duration: isCompactViewport ? 0.32 : 0.42,
           ease: "power2.out",
-          clearProps: "transform,opacity",
+          clearProps: isCompactViewport ? "transform" : "transform,opacity",
           scrollTrigger: {
             trigger: block,
-            start: "top 88%",
+            start: "top 95%",
             once: true,
           },
         });
@@ -85,15 +87,15 @@ export function EditorialScrollChoreography({
         const items = group.querySelectorAll<HTMLElement>("[data-stagger-item]");
         if (items.length === 0) return;
         gsap.from(items, {
-          y: 12,
-          opacity: 0,
-          duration: 0.46,
-          stagger: 0.06,
+          y: isCompactViewport ? 8 : 12,
+          ...(isCompactViewport ? {} : { opacity: 0 }),
+          duration: isCompactViewport ? 0.32 : 0.42,
+          stagger: 0.05,
           ease: "power2.out",
-          clearProps: "transform,opacity",
+          clearProps: isCompactViewport ? "transform" : "transform,opacity",
           scrollTrigger: {
             trigger: group,
-            start: "top 86%",
+            start: "top 95%",
             once: true,
           },
         });
@@ -102,14 +104,14 @@ export function EditorialScrollChoreography({
       const honorRank = root.querySelector<HTMLElement>("[data-honor-rank]");
       if (honorRank) {
         gsap.from(honorRank, {
-          y: 12,
-          opacity: 0,
-          duration: 0.55,
+          y: isCompactViewport ? 8 : 12,
+          ...(isCompactViewport ? {} : { opacity: 0 }),
+          duration: isCompactViewport ? 0.34 : 0.46,
           ease: "power2.out",
-          clearProps: "transform,opacity",
+          clearProps: isCompactViewport ? "transform" : "transform,opacity",
           scrollTrigger: {
             trigger: honorRank,
-            start: "top 88%",
+            start: "top 95%",
             once: true,
           },
         });
@@ -122,11 +124,11 @@ export function EditorialScrollChoreography({
           { scaleY: 0 },
           {
             scaleY: 1,
-            duration: 0.65,
+            duration: 0.55,
             ease: "power2.out",
             scrollTrigger: {
               trigger: camelliaRule,
-              start: "top 88%",
+              start: "top 95%",
               once: true,
             },
           },
@@ -153,7 +155,16 @@ export function EditorialScrollChoreography({
       }
     }, root);
 
+    const handleRefresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", handleRefresh, { once: true });
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    }).catch(() => {});
+
     return () => {
+      cancelled = true;
+      window.removeEventListener("load", handleRefresh);
       ctx.revert();
       window.removeEventListener("scroll", updateProgress);
       window.removeEventListener("resize", updateProgress);

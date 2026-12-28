@@ -133,11 +133,10 @@ export function createMatchaKomorebiAtmosphere(
         float valleyBasin = smoothstep(0.14, 0.42, uv.y) * smoothstep(0.86, 0.50, uv.y);
         float mistDensity = smoothstep(0.36, 0.78, combinedMist) * valleyBasin * (0.20 + 0.80 * valleyOpenMask);
 
-        // 3. Localized Lantern / Sun Warmth under Cursor (zero UV distortion)
+        // 3. Ultra-subtle ambient warmth under cursor (no mist cutout, no harsh spotlight orb)
         vec2 pDiff = (uv - uPointer) * aspectScale;
         float pDist = length(pDiff);
-        float pointerWarmth = smoothstep(0.42, 0.0, pDist) * uPointerStrength * (0.24 + 0.76 * valleyOpenMask);
-        mistDensity *= (1.0 - pointerWarmth * 0.50);
+        float pointerWarmth = smoothstep(0.58, 0.0, pDist) * uPointerStrength * 0.35;
 
         // 4. Pure-Light Dew Bloom Ring on Click (zero pixel warping)
         float clickBloom = 0.0;
@@ -158,7 +157,7 @@ export function createMatchaKomorebiAtmosphere(
         float beamAlpha = komorebi * mix(0.30, 0.28, uDark);
         float glowAlpha = horizonGlow * mix(0.14, 0.12, uDark);
         float mistAlpha = mistDensity * mix(0.24, 0.28, uDark);
-        float warmAlpha = pointerWarmth * mix(0.20, 0.19, uDark);
+        float warmAlpha = pointerWarmth * mix(0.055, 0.045, uDark);
         float pulseAlpha = clickBloom * mix(0.36, 0.34, uDark);
 
         float totalAlpha = clamp((beamAlpha + glowAlpha + mistAlpha + warmAlpha + pulseAlpha) * uReveal, 0.0, 0.56);

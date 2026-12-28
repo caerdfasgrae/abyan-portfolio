@@ -96,7 +96,7 @@ export function DewGlassStage({ children, className = "" }: DewGlassStageProps) 
       ref={stageRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`dew-glass-stage relative rounded-3xl p-5 sm:p-7 ${className}`}
+      className={`dew-glass-stage relative rounded-3xl p-4 sm:p-7 ${className}`}
     >
       {/* Interactive rain-glass specular sheen & hairline glow (zero tilt wobble) */}
       <div

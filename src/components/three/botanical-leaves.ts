@@ -22,6 +22,8 @@ export interface CalmBotanicalLeaves {
     pointerNdcY: number,
     pointerActive: boolean,
     aspect: number,
+    pointerVelX?: number,
+    pointerVelY?: number,
   ) => void;
   dispose: () => void;
 }
@@ -33,6 +35,7 @@ interface LeafActor {
   sprigLeafMesh: Mesh;
   variant: number;
   baseScale: number;
+  age: number;
   vx: number;
   vy: number;
   vz: number;
@@ -248,16 +251,16 @@ export function createCalmBotanicalLeaves(
   const count = 8;
   const actors: LeafActor[] = [];
 
-  // Staggered hero-frame initial coordinates so 3D depth is unmistakably visible at frame 0
+  // Staggered hero-frame initial coordinates kept in the open right valley corridor so Hero typography stays clear
   const initialSlots: Array<[number, number, number]> = [
     [1.4, 1.55, 1.3],
     [3.2, 0.45, 0.4],
-    [0.3, -1.65, 0.8],
+    [0.95, -1.55, 0.8],
     [2.5, -1.15, 1.8],
     [4.4, 1.85, -0.4],
     [1.8, -0.15, -0.6],
     [3.8, -1.75, 0.9],
-    [-0.6, 2.05, 0.2],
+    [1.15, 1.95, 0.2],
   ];
 
   for (let i = 0; i < count; i++) {
@@ -285,6 +288,7 @@ export function createCalmBotanicalLeaves(
       sprigLeafMesh,
       variant: -1,
       baseScale: 0.72,
+      age: 2.0,
       vx: 0.5,
       vy: 0,
       vz: 0,
@@ -325,6 +329,8 @@ export function createCalmBotanicalLeaves(
     pointerNdcY: number,
     pointerActive: boolean,
     aspect: number,
+    pointerVelX = 0,
+    pointerVelY = 0,
   ) => {
     const isPortrait = aspect < 0.85;
     const activeCount = isPortrait ? 4 : count;
@@ -332,11 +338,10 @@ export function createCalmBotanicalLeaves(
 
     const gentleBreeze = 1.0 + Math.sin(elapsed * 0.38) * 0.22;
     const wakeHalfW = wakeHalfH * aspect;
-    const cursorWorldX = pointerNdcX * wakeHalfW;
-    const cursorWorldY = pointerNdcY * wakeHalfH;
     const impulseDecay = Math.exp(-dt * 2.8);
+    const pointerSpeed = Math.hypot(pointerVelX, pointerVelY);
 
-    const minRightCorridor = isPortrait ? -wakeHalfW * 0.65 : -wakeHalfW * 0.22;
+    const minRightCorridor = isPortrait ? -wakeHalfW * 0.45 : wakeHalfW * 0.06;
     const maxRightEdge = wakeHalfW + 1.4;
 
     for (let idx = 0; idx < actors.length; idx++) {
@@ -345,36 +350,44 @@ export function createCalmBotanicalLeaves(
       a.group.visible = active;
       if (!active) continue;
 
+      a.age += dt;
       const pos = a.group.position;
       const wave = Math.sin(elapsed * a.flutterFreq + a.phase + pos.x * 0.32);
       const lift = Math.cos(elapsed * a.flutterFreq * 0.7 + a.phase);
 
-      // Soft, calm cursor breeze wake (no aggressive snapping or wild spinning)
-      if (pointerActive) {
+      // Gentle velocity-driven breeze wake projected onto the leaf's actual depth plane
+      if (pointerActive && pointerSpeed > 0.02) {
+        const depthScale = Math.max(0.4, (7.6 - pos.z) / 7.6);
+        const leafHalfH = wakeHalfH * depthScale;
+        const leafHalfW = leafHalfH * aspect;
+        const cursorWorldX = pointerNdcX * leafHalfW;
+        const cursorWorldY = pointerNdcY * leafHalfH;
+
         const dx = pos.x - cursorWorldX;
         const dy = pos.y - cursorWorldY;
         const distSq = dx * dx + dy * dy;
-        if (distSq < 5.2) {
-          const dist = Math.max(0.18, Math.sqrt(distSq));
-          const falloff = 1 - dist / 2.28;
-          const strength = falloff * falloff;
-          a.impulseX += (dx / dist) * 1.9 * strength * dt;
-          a.impulseY += (dy / dist) * 1.9 * strength * dt;
-          a.impulseSpin += 0.9 * strength * dt;
+        if (distSq < 4.5) {
+          const dist = Math.max(0.24, Math.sqrt(distSq));
+          const falloff = 1 - dist / 2.12;
+          const strength = falloff * falloff * Math.min(1.0, pointerSpeed * 0.65);
+          a.impulseX += (dx / dist * 0.45 + pointerVelX * 0.55) * strength * dt;
+          a.impulseY += (dy / dist * 0.35 + pointerVelY * 0.55) * strength * dt;
+          a.impulseSpin += 0.45 * strength * dt;
         }
       }
 
-      a.impulseX = MathUtils.clamp(a.impulseX * impulseDecay, -1.8, 1.8);
-      a.impulseY = MathUtils.clamp(a.impulseY * impulseDecay, -1.6, 1.6);
-      a.impulseSpin = MathUtils.clamp(a.impulseSpin * impulseDecay, -1.5, 1.5);
+      a.impulseX = MathUtils.clamp(a.impulseX * impulseDecay, -0.45, 0.75);
+      a.impulseY = MathUtils.clamp(a.impulseY * impulseDecay, -0.55, 0.55);
+      a.impulseSpin = MathUtils.clamp(a.impulseSpin * impulseDecay, -0.75, 0.75);
 
-      pos.x += (a.vx * gentleBreeze + a.impulseX) * dt;
+      const effectiveVx = Math.max(0.16, a.vx * gentleBreeze + a.impulseX);
+      pos.x += effectiveVx * dt;
       pos.y += (a.vy * gentleBreeze + lift * a.flutterAmp + a.impulseY) * dt;
       pos.z += (a.vz + Math.sin(elapsed * 0.48 + a.phase) * 0.08) * dt;
       pos.z = MathUtils.clamp(pos.z, -1.1, 2.2);
 
-      // Gentle scale ease near entry corridor so leaves never pop in abruptly
-      const entryFade = MathUtils.smoothstep(pos.x, minRightCorridor - 0.6, minRightCorridor + 1.2);
+      // Monotonic age fade-in so leaves never shrink/pop mid-flight when deflected
+      const entryFade = MathUtils.smoothstep(a.age, 0.0, 1.15);
       const exitFade = 1 - MathUtils.smoothstep(pos.x, maxRightEdge - 1.1, maxRightEdge);
       const visibilityScale = Math.max(0.01, Math.min(entryFade, exitFade));
       a.group.scale.setScalar(a.baseScale * scaleFactor * visibilityScale);
@@ -385,8 +398,9 @@ export function createCalmBotanicalLeaves(
 
       if (pos.x > maxRightEdge || pos.y > 3.9 || pos.y < -3.9) {
         assignVariant(a, a.variant);
+        a.age = 0;
         pos.set(
-          minRightCorridor - seededRand(spawnCounter * 3.11) * 0.5,
+          minRightCorridor - seededRand(spawnCounter * 3.11) * 0.4,
           -2.5 + seededRand(spawnCounter * 6.13) * 5.0,
           -0.9 + seededRand(spawnCounter * 9.77) * 2.8,
         );

@@ -201,14 +201,10 @@ export function DeskPropDrawer({
       aria-hidden={!isOpen}
     >
       {/* Transparent click-outside layer so the 3D prop on the left third stays completely bright & unobstructed */}
-      <button
-        type="button"
-        onClick={onClose}
-        disabled={!isOpen}
-        aria-hidden={!isOpen}
-        tabIndex={isOpen ? 0 : -1}
-        aria-label={copy.closeLabel}
-        className={`absolute inset-0 cursor-default bg-transparent transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0"}`}
+      <div
+        aria-hidden="true"
+        onClick={isOpen ? onClose : undefined}
+        className={`absolute inset-0 bg-transparent transition-opacity duration-200 ${isOpen ? "opacity-100" : "opacity-0"}`}
       />
 
       <aside
@@ -216,7 +212,7 @@ export function DeskPropDrawer({
         aria-modal="true"
         aria-labelledby="desk-prop-drawer-title"
         style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
-        className={`relative z-10 flex max-h-[56dvh] w-full flex-col rounded-t-2xl border-t border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] backdrop-blur-md transition-transform duration-300 md:h-dvh md:max-h-dvh md:max-w-[440px] md:rounded-none md:border-t-0 md:border-l ${
+        className={`relative z-10 flex max-h-[62dvh] w-full flex-col rounded-t-2xl border-t border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] backdrop-blur-md transition-transform duration-300 md:h-dvh md:max-h-dvh md:max-w-[440px] md:rounded-none md:border-t-0 md:border-l ${
           isOpen ? "translate-y-0 md:translate-x-0" : "translate-y-full md:translate-x-full md:translate-y-0"
         }`}
       >
@@ -227,7 +223,7 @@ export function DeskPropDrawer({
 
         {prop ? (
           <>
-            <header className="flex items-start justify-between gap-4 border-b border-[var(--desk-border)] px-5 py-4 sm:px-6">
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--desk-border)] px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
                   {prop.badge[locale]}
@@ -245,7 +241,7 @@ export function DeskPropDrawer({
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+            <div className="desk-scrollbar flex-1 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-5">
               <p className="text-sm leading-relaxed text-[var(--desk-ink)]/92">{prop.description[locale]}</p>
 
               {/* AMAZFIT BIP MAX: 4-Mode Screen Switcher + Actual Wrist Photo Proof */}
@@ -492,7 +488,7 @@ export function DeskPropDrawer({
             </div>
 
             {primaryHref || hasFooterNav ? (
-              <footer className="flex flex-col gap-2.5 border-t border-[var(--desk-border)] px-5 py-3.5 sm:px-6">
+              <footer className="flex flex-col gap-2.5 border-t border-[var(--desk-border)] px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5">
                 {primaryHref ? (
                   <Link
                     href={primaryHref} onClick={onClose}

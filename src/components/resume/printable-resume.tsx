@@ -37,13 +37,13 @@ export function PrintableResume({
         {dict.resume.privacyBanner}
       </p>
 
-      <article className="bg-surface p-7 sm:p-10 print:p-0">
-        <header className="flex items-start justify-between gap-5 border-b-2 border-ink pb-5">
+      <article className="bg-surface p-5 sm:p-10 print:p-0">
+        <header className="flex flex-col-reverse gap-4 border-b-2 border-ink pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
           <div className="min-w-0">
             <h1 className="font-display text-3xl text-ink sm:text-4xl">
               Abyan Nandana Zachary
             </h1>
-            <p className="mt-2 font-mono text-xs text-muted">
+            <p className="mt-2 break-words font-mono text-xs text-muted">
               Jakarta, Indonesia · abyannz2003@gmail.com · github.com/caerdfasgrae ·
               linkedin.com/in/abyannandanaz
             </p>

@@ -58,8 +58,8 @@ export function RailLocaleThemeControls({
               href={buildLocaleHref(pathname, item.code)}
               aria-label={item.aria}
               aria-current={active ? "page" : undefined}
-              className={`craft-interactive inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[4px] font-mono font-medium ${
-                isMobile ? "min-w-[30px] px-1.5 text-[11px]" : "min-w-[38px] px-2.5 text-xs"
+              className={`craft-interactive inline-flex items-center justify-center whitespace-nowrap rounded-[4px] font-mono font-medium ${
+                isMobile ? "min-h-[40px] min-w-[30px] px-1.5 text-[11px]" : "min-h-[44px] min-w-[38px] px-2.5 text-xs"
               } ${
                 active
                   ? "bg-matcha text-on-matcha"

@@ -51,7 +51,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
     >
       <MatchaKomorebiLoader ariaLabel={dict.hero.sceneCaption} />
 
-      <div className="relative z-20 mx-auto w-full max-w-5xl px-6 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
+      <div className="relative z-20 mx-auto w-full max-w-5xl px-5 py-8 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
         <div className="max-w-3xl">
           <div
             data-hero-enter
@@ -62,7 +62,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
               aria-hidden="true"
             />
             <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink/80">
-              00 / MONOGRAPH
+              01 / MONOGRAPH
             </span>
             <span className="text-ink/35" aria-hidden="true">
               /
@@ -74,26 +74,26 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
 
           <h1
             data-hero-enter
-            className="mt-6 text-balance font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.6rem]"
+            className="mt-4 text-balance font-display text-[1.85rem] font-medium leading-[1.12] tracking-[-0.025em] text-ink sm:mt-6 sm:text-5xl lg:text-[3.6rem]"
           >
             {dict.hero.headline}
           </h1>
 
           <p
             data-hero-enter
-            className="mt-6 max-w-[58ch] text-base leading-relaxed text-ink/85 sm:text-[1.0625rem]"
+            className="mt-4 max-w-[58ch] text-sm leading-relaxed text-ink/85 sm:mt-6 sm:text-[1.0625rem]"
           >
             {dict.hero.subheadline}
           </p>
 
           <div
             data-hero-enter
-            className="mt-9 flex flex-wrap items-center gap-3"
+            className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
           >
-            <MagneticCta strength={3.5}>
+            <MagneticCta strength={2.5} className="col-span-2 block sm:inline-block">
               <a
                 href="#systems"
-                className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-matcha px-6 py-2.5 text-sm font-semibold text-on-matcha shadow-sm hover:bg-matcha-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
+                className="craft-interactive inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-matcha px-6 py-2.5 text-sm font-semibold text-on-matcha shadow-sm hover:bg-matcha-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:w-auto"
               >
                 <span>{dict.hero.primaryCta}</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -101,25 +101,25 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             </MagneticCta>
             <Link
               href={`/${locale}/resume`}
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas/90 px-5 py-2.5 text-sm font-semibold text-ink hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
+              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-canvas/90 px-4 py-2.5 text-xs font-semibold text-ink hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm"
             >
-              <FileText className="h-4 w-4 text-matcha" aria-hidden="true" />
-              <span>{dict.hero.secondaryCta}</span>
+              <FileText className="h-4 w-4 shrink-0 text-matcha" aria-hidden="true" />
+              <span className="truncate">{dict.hero.secondaryCta}</span>
             </Link>
             <Link
               href={`/${locale}/desk`}
-              className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-matcha/45 bg-matcha/10 px-5 py-2.5 text-sm font-semibold text-ink hover:border-matcha hover:bg-matcha/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha"
+              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-matcha/45 bg-matcha/10 px-4 py-2.5 text-xs font-semibold text-ink hover:border-matcha hover:bg-matcha/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm"
             >
-              <Box className="h-4 w-4 text-matcha" aria-hidden="true" />
-              <span>{deskCta}</span>
+              <Box className="h-4 w-4 shrink-0 text-matcha" aria-hidden="true" />
+              <span className="truncate">{deskCta}</span>
             </Link>
           </div>
 
           <div
             data-hero-enter
-            className="mt-10 border-t border-ink/15 pt-6"
+            className="mt-7 border-t border-ink/15 pt-5 sm:mt-10 sm:pt-6"
           >
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
               {proofItems.map((item, idx) => (
                 <div key={item.value} className="min-w-0">
                   <dt className="flex items-baseline gap-2">

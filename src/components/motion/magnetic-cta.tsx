@@ -14,10 +14,11 @@ interface MagneticCtaProps {
  */
 export function MagneticCta({
   children,
-  strength = 3.5,
+  strength = 2.5,
   className = "",
 }: MagneticCtaProps) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0, rafId: 0 });
 
   useEffect(() => {
@@ -26,12 +27,12 @@ export function MagneticCta({
   }, []);
 
   const tick = () => {
-    const el = hostRef.current;
+    const el = innerRef.current;
     const s = stateRef.current;
     if (!el) return;
 
-    s.cx += (s.tx - s.cx) * 0.18;
-    s.cy += (s.ty - s.cy) * 0.18;
+    s.cx += (s.tx - s.cx) * 0.16;
+    s.cy += (s.ty - s.cy) * 0.16;
     el.style.transform = `translate3d(${s.cx.toFixed(2)}px, ${s.cy.toFixed(2)}px, 0)`;
 
     if (Math.abs(s.tx - s.cx) > 0.05 || Math.abs(s.ty - s.cy) > 0.05) {
@@ -46,13 +47,14 @@ export function MagneticCta({
     if (e.pointerType !== "mouse") return;
     if (
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches)
     ) {
       return;
     }
-    const el = hostRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
 
@@ -71,12 +73,14 @@ export function MagneticCta({
 
   return (
     <div
-      ref={hostRef}
+      ref={wrapperRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`inline-block will-change-transform ${className}`}
+      className={`inline-block ${className}`}
     >
-      {children}
+      <div ref={innerRef} className="w-full will-change-transform">
+        {children}
+      </div>
     </div>
   );
 }

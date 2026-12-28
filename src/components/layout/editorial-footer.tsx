@@ -55,7 +55,7 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
 
   return (
     <footer className="no-print border-t border-hairline bg-rail">
-      <div className="mx-auto max-w-5xl px-6 py-14 sm:px-10 lg:px-14">
+      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-14 lg:px-14">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="editorial-kicker mb-4">{copy.colophonKicker}</p>

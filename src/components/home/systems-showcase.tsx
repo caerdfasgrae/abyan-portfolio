@@ -6,9 +6,9 @@ import { ArisuDevicePreview, CelenganDevicePreview } from "./device-art";
 import { GallerySpotlightBand } from "./gallery-spotlight-band";
 
 const SECTION_META: Record<Locale, { indexLabel: string; pipelineLabel: string; earlierIndexLabel: string }> = {
-  en: { indexLabel: "01 / FEATURED SYSTEMS", pipelineLabel: "Request pipeline", earlierIndexLabel: "ARCHIVE" },
-  id: { indexLabel: "01 / SISTEM UNGGULAN", pipelineLabel: "Alur permintaan", earlierIndexLabel: "ARSIP" },
-  ja: { indexLabel: "01 / 主要システム", pipelineLabel: "処理パイプライン", earlierIndexLabel: "アーカイブ" },
+  en: { indexLabel: "02 / FEATURED SYSTEMS", pipelineLabel: "Request pipeline", earlierIndexLabel: "ARCHIVE" },
+  id: { indexLabel: "02 / SISTEM UNGGULAN", pipelineLabel: "Alur permintaan", earlierIndexLabel: "ARSIP" },
+  ja: { indexLabel: "02 / 主要システム", pipelineLabel: "処理パイプライン", earlierIndexLabel: "アーカイブ" },
 };
 
 function splitNodeLines(raw: string): [string, string?] {
@@ -110,10 +110,10 @@ export function SystemsShowcase({
       id="systems"
       className="scroll-mt-[65px] bg-stage text-stage-ink lg:scroll-mt-0"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-20 sm:px-10 sm:py-24 lg:px-14 lg:py-28">
+      <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-24 lg:px-14 lg:py-28">
         <div
           data-scroll-reveal
-          className="grid gap-6 border-b border-stage-hairline pb-10 lg:grid-cols-12 lg:items-end lg:gap-10"
+          className="grid gap-6 border-b border-stage-hairline pb-8 sm:pb-10 lg:grid-cols-12 lg:items-end lg:gap-10"
         >
           <div className="lg:col-span-7">
             <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-stage-matcha font-tabular">
@@ -138,7 +138,7 @@ export function SystemsShowcase({
               <article
                 key={project.slug}
                 data-scroll-reveal
-                className="grid gap-10 py-16 lg:grid-cols-12 lg:items-center lg:gap-14"
+                className="grid gap-8 py-10 sm:gap-10 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-14"
               >
                 <div
                   className={

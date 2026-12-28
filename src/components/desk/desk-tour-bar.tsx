@@ -83,9 +83,9 @@ export function DeskTourBar(props: {
   return (
     <div
       role="region" aria-label={copy.aria}
-      className="pointer-events-auto absolute inset-x-3 bottom-3 z-30 mx-auto max-w-3xl rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-panel)] p-3.5 text-[var(--desk-ink)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:p-4"
+      className="pointer-events-auto absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-panel)] p-3 text-[var(--desk-ink)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:p-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 font-mono text-[11px] font-tabular">
             <span className="text-[var(--desk-matcha)]">{counter}</span>
@@ -99,7 +99,7 @@ export function DeskTourBar(props: {
           {stop?.propId ? (
             <button
               type="button" onClick={onInspect}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3.5 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:px-3.5"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.inspect}</span>
@@ -107,20 +107,20 @@ export function DeskTourBar(props: {
           ) : null}
           <button
             type="button" onClick={onPrev} aria-label={copy.prev}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+            className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:min-w-[44px]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button" onClick={onNext} aria-label={copy.next}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-4 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+            className="inline-flex min-h-[42px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:px-4"
           >
             <span>{copy.next}</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button" onClick={onSkip} aria-label={copy.skip}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+            className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:min-w-[44px]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

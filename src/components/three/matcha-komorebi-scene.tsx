@@ -122,6 +122,11 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
 
     let pointerUvX = 0.74;
     let pointerUvY = 0.56;
+    let prevPointerUvX = 0.74;
+    let prevPointerUvY = 0.56;
+    let hasPrevPointer = false;
+    let pointerVelX = 0;
+    let pointerVelY = 0;
     let pointerActive = false;
     let currentAspect = init.w / init.h;
     let isVisible = true;
@@ -129,6 +134,13 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     let rafId = 0;
     let elapsed = 0;
     let lastTs = 0;
+
+    const resetPointer = () => {
+      pointerActive = false;
+      hasPrevPointer = false;
+      pointerVelX = 0;
+      pointerVelY = 0;
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -139,11 +151,23 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
         e.clientY >= rect.top &&
         e.clientY <= rect.bottom;
       if (!inside) {
-        pointerActive = false;
+        resetPointer();
         return;
       }
-      pointerUvX = (e.clientX - rect.left) / Math.max(1, rect.width);
-      pointerUvY = 1 - (e.clientY - rect.top) / Math.max(1, rect.height);
+      const nextUvX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const nextUvY = 1 - (e.clientY - rect.top) / Math.max(1, rect.height);
+      if (hasPrevPointer) {
+        const dx = (nextUvX - prevPointerUvX) * 18;
+        const dy = (nextUvY - prevPointerUvY) * 18;
+        pointerVelX = Math.max(-1.6, Math.min(1.6, pointerVelX * 0.45 + dx * 0.55));
+        pointerVelY = Math.max(-1.6, Math.min(1.6, pointerVelY * 0.45 + dy * 0.55));
+      } else {
+        hasPrevPointer = true;
+      }
+      prevPointerUvX = nextUvX;
+      prevPointerUvY = nextUvY;
+      pointerUvX = nextUvX;
+      pointerUvY = nextUvY;
       pointerActive = true;
     };
 
@@ -219,6 +243,8 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    document.addEventListener("pointerleave", resetPointer);
+    window.addEventListener("blur", resetPointer);
     document.addEventListener("visibilitychange", handleVisibility);
 
     const animate = (now: number) => {
@@ -229,6 +255,12 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
       lastTs = now;
       elapsed += dt;
 
+      const velDecay = Math.exp(-dt * 7.5);
+      pointerVelX *= velDecay;
+      pointerVelY *= velDecay;
+      if (Math.abs(pointerVelX) < 0.002) pointerVelX = 0;
+      if (Math.abs(pointerVelY) < 0.002) pointerVelY = 0;
+
       atmosphere.update(dt, elapsed, pointerUvX, pointerUvY, pointerActive);
       leaves.update(
         dt,
@@ -237,6 +269,8 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
         pointerUvY * 2 - 1,
         pointerActive,
         currentAspect,
+        pointerVelX,
+        pointerVelY,
       );
 
       renderer.clear();
@@ -255,6 +289,8 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("pointerleave", resetPointer);
+      window.removeEventListener("blur", resetPointer);
       document.removeEventListener("visibilitychange", handleVisibility);
       atmosphere.dispose();
       leaves.dispose();
@@ -278,7 +314,7 @@ export function MatchaKomorebiScene({ ariaLabel }: MatchaKomorebiSceneProps) {
         className="object-cover"
       />
       {/* Theme mood grading & left-column AAA typography readability veil */}
-      <div className="absolute inset-0 bg-canvas/22 dark:bg-canvas/54" />
+      <div className="absolute inset-0 bg-canvas/42 sm:bg-canvas/22 dark:bg-canvas/64 sm:dark:bg-canvas/54" />
       <div className="absolute inset-0 bg-gradient-to-r from-canvas/94 via-canvas/64 via-44% to-transparent dark:from-canvas/92 dark:via-canvas/58 dark:via-44% dark:to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-b from-canvas/38 via-transparent to-canvas/56 dark:to-canvas/58" />
       {!motionDisabled ? (

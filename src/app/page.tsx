@@ -1,20 +1,31 @@
 import type { Metadata } from "next";
-import { RootSmartEntry } from "@/components/desk/root-smart-entry";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Abyan Nandana Zachary — Interactive 3D Studio Desk & Portfolio",
+  title: "Abyan Nandana Zachary — Software Engineer",
   description:
-    "Software & AI Systems Engineer bridging Jakarta and Saitama. Explore the flagship 3D Matcha & Rain Interactive Desk or switch to the lightweight editorial monograph.",
+    "Personal engineering portfolio of Abyan Nandana Zachary — CelenganKita, Arisu AI, 1st Place National PeDaS 2026, and cross-cultural engineering experience across Indonesia and Japan.",
   alternates: {
-    canonical: "/en/desk",
+    canonical: "/en",
     languages: {
-      en: "/en/desk",
-      id: "/id/desk",
-      ja: "/ja/desk",
+      en: "/en",
+      id: "/id",
+      ja: "/ja",
     },
   },
 };
 
-export default function RootIndexPage() {
-  return <RootSmartEntry />;
+export default async function RootIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string | string[] }>;
+}) {
+  const modeParam = (await searchParams)?.mode;
+  const mode = Array.isArray(modeParam) ? modeParam[0] : modeParam;
+
+  if (mode === "3d" || mode === "desk") {
+    redirect("/en/desk");
+  }
+
+  redirect("/en");
 }

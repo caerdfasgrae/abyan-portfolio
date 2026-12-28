@@ -190,16 +190,16 @@ export function DeskMonitorPortal({
       role="dialog"
       aria-modal="true"
       aria-label="Abyan Portfolio Monitor"
-      className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-[#060908]/55 p-3 backdrop-blur-[3px] transition-opacity duration-200 sm:p-6 md:p-8"
+      className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-[#060908]/55 p-2 backdrop-blur-[3px] transition-opacity duration-200 sm:p-6 md:p-8"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex h-[min(84vh,700px)] w-[min(94vw,1060px)] flex-col overflow-hidden rounded-2xl border border-[#7fa67e]/35 bg-[#0c1411]/95 text-[#e8f0eb] shadow-[0_28px_90px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,184,107,0.12)]">
+      <div className="relative flex h-[min(90dvh,720px)] w-[min(96vw,1060px)] flex-col overflow-hidden rounded-2xl border border-[#7fa67e]/35 bg-[#0c1411]/95 text-[#e8f0eb] shadow-[0_28px_90px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,184,107,0.12)]">
         {/* Monitor OS Window Chrome */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#111c17] px-4 py-2.5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#111c17] px-3 py-2.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
               <button
                 type="button"
                 onClick={onClose}
@@ -209,7 +209,7 @@ export function DeskMonitorPortal({
               <span className="h-3 w-3 rounded-full bg-[#f2b866]" />
               <span className="h-3 w-3 rounded-full bg-[#6dc294]" />
             </div>
-            <span className="font-mono text-xs font-semibold tracking-wide text-[#cfe2d6]">
+            <span className="truncate font-mono text-xs font-semibold tracking-wide text-[#cfe2d6]">
               abyan.studio
             </span>
             <span className="hidden rounded-full border border-[#7fa67e]/30 bg-[#7fa67e]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#98c796] sm:inline-flex">
@@ -217,10 +217,10 @@ export function DeskMonitorPortal({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href={`/${locale}`}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-[#d4e0d8] transition-colors hover:border-[#7fa67e]/50 hover:text-white"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 text-[11px] font-medium text-[#d4e0d8] transition-colors hover:border-[#7fa67e]/50 hover:text-white sm:gap-1.5 sm:px-3 sm:text-xs"
             >
               <span>{copy.openLite}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -235,10 +235,11 @@ export function DeskMonitorPortal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#7fa67e] px-3 text-xs font-semibold text-[#0c1612] transition-opacity hover:opacity-90"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[#7fa67e] px-2.5 text-[11px] font-semibold text-[#0c1612] transition-opacity hover:opacity-90 sm:gap-1.5 sm:px-3 sm:text-xs"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{copy.backDesk}</span>
+              <span className="sm:hidden">3D</span>
+              <span className="hidden sm:inline">{copy.backDesk}</span>
             </button>
           </div>
         </div>
@@ -247,7 +248,7 @@ export function DeskMonitorPortal({
         <div
           role="tablist"
           aria-label="Portfolio Monitor Sections"
-          className="flex items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-[#0e1814] px-4 py-2"
+          className="grid grid-cols-2 gap-1.5 border-b border-white/10 bg-[#0e1814] px-3 py-2 sm:flex sm:items-center sm:gap-1.5 sm:px-4"
         >
           {([
             { id: "overview", label: copy.tabOverview, icon: User },
@@ -263,21 +264,21 @@ export function DeskMonitorPortal({
                 type="button"
                 aria-selected={active}
                 onClick={() => setTab(id)}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[11.5px] font-medium transition-colors sm:justify-start sm:gap-2 sm:px-3.5 sm:text-xs ${
                   active
                     ? "border border-[#7fa67e]/45 bg-[#7fa67e]/20 text-[#edf6f1]"
                     : "border border-transparent text-[#96ada0] hover:bg-white/5 hover:text-[#dce9e1]"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{label}</span>
               </button>
             );
           })}
         </div>
 
         {/* Scrollable Portfolio Viewport */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+        <div className="desk-scrollbar flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-6">
           {tab === "overview" && (
             <div className="space-y-6">
               <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
@@ -709,9 +710,9 @@ export function DeskMonitorPortal({
         </div>
 
         {/* Footer Status Bar */}
-        <div className="flex items-center justify-between border-t border-white/10 bg-[#0d1612] px-4 py-2 font-mono text-[10px] text-[#839b8e]">
-          <span>abyannz2003@gmail.com</span>
-          <span>{copy.escHint}</span>
+        <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#0d1612] px-4 py-2 font-mono text-[10px] text-[#839b8e]">
+          <span className="truncate">abyannz2003@gmail.com</span>
+          <span className="hidden sm:inline">{copy.escHint}</span>
         </div>
       </div>
     </div>

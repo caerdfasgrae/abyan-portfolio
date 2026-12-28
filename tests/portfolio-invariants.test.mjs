@@ -340,3 +340,55 @@ test("Phase 2 3D Desk route, manifest, named Three.js imports, lifecycle guardra
     assert.ok(propsFile.includes(objName), `desk-props.ts must include object contract id ${objName}`);
   }
 });
+
+test("Phase 2 v4.0 Cinema 3D Desk modules, soft shadows, PMREM reflections, weather-reactive audio, and HUD/tour guardrails", () => {
+  const deskDir = path.join(ROOT, "src", "components", "desk");
+  const v4Files = [
+    "desk-textures.ts",
+    "desk-shaders.ts",
+    "desk-room-decor.ts",
+    "desk-props-craft.ts",
+  ];
+  for (const rel of v4Files) {
+    assert.ok(fs.existsSync(path.join(deskDir, rel)), `missing Phase 2 v4.0 desk module: ${rel}`);
+  }
+
+  const allDeskFiles = collectFiles(deskDir, [".ts", ".tsx"]);
+  assert.ok(allDeskFiles.length >= v4Files.length + 5, "src/components/desk/ must include all v4.0 modules");
+  for (const file of allDeskFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(
+      /import\s+\*\s+as\s+THREE/.test(content),
+      false,
+      `${path.relative(ROOT, file)} must not use namespace import * as THREE`,
+    );
+  }
+
+  const canvasFile = fs.readFileSync(path.join(deskDir, "desk-scene-canvas.tsx"), "utf8");
+  assert.ok(canvasFile.includes("PCFSoftShadowMap"), "desk-scene-canvas.tsx must enable PCFSoftShadowMap");
+  assert.ok(canvasFile.includes("PMREMGenerator"), "desk-scene-canvas.tsx must configure PMREMGenerator reflections");
+  assert.ok(canvasFile.includes(".dispose()"), "desk-scene-canvas.tsx must dispose Three.js and PMREM resources");
+
+  const audioFile = fs.readFileSync(path.join(deskDir, "desk-lofi-audio.ts"), "utf8");
+  assert.ok(/\bsetMode\b/.test(audioFile), "desk-lofi-audio.ts must export weather-reactive setMode(isDark)");
+
+  for (const uiFile of ["desk-experience.tsx", "desk-prop-drawer.tsx"]) {
+    const uiContent = fs.readFileSync(path.join(deskDir, uiFile), "utf8");
+    assert.equal(uiContent.includes("transition-all"), false, `${uiFile} must not use transition-all`);
+    assert.equal(/\bh-screen\b/.test(uiContent), false, `${uiFile} must use dvh instead of h-screen`);
+    assert.equal(uiContent.includes("animate-pulse"), false, `${uiFile} must not use animate-pulse`);
+    assert.equal(uiContent.includes("<Sparkles"), false, `${uiFile} must not render <Sparkles>`);
+  }
+
+  const expFile = fs.readFileSync(path.join(deskDir, "desk-experience.tsx"), "utf8");
+  assert.ok(expFile.includes("cameraPreset"), "desk-experience.tsx must wire cameraPreset state");
+  assert.ok(expFile.includes("setMode(isDark)"), "desk-experience.tsx must sync weather-reactive audio mode");
+  assert.ok(expFile.includes("tourPosition"), "desk-experience.tsx must pass tourPosition to DeskPropDrawer");
+
+  const drawerFile = fs.readFileSync(path.join(deskDir, "desk-prop-drawer.tsx"), "utf8");
+  assert.ok(drawerFile.includes("ArrowLeft"), "desk-prop-drawer.tsx must support ArrowLeft tour navigation");
+  assert.ok(drawerFile.includes("ArrowRight"), "desk-prop-drawer.tsx must support ArrowRight tour navigation");
+  assert.ok(drawerFile.includes('role="dialog"'), 'desk-prop-drawer.tsx must preserve role="dialog"');
+  assert.ok(drawerFile.includes('aria-modal="true"'), 'desk-prop-drawer.tsx must preserve aria-modal="true"');
+});
+

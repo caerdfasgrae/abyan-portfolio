@@ -1,20 +1,30 @@
 import {
-  BoxGeometry,
   type BufferGeometry,
+  ConeGeometry,
   CylinderGeometry,
   Group,
   type Material,
-  Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  Object3D,
+  type Object3D,
   PlaneGeometry,
-  SphereGeometry,
   type Texture,
   TorusGeometry,
 } from "three";
-import type { DeskPropId } from "./desk-props";
+import {
+  addBox,
+  addShadow,
+  buildFigurine,
+  buildMatchaSet,
+  buildMonitorRig,
+  buildTurntable,
+  createPropMaterials,
+  place,
+  type PropMaterials,
+  tagProp,
+} from "./desk-props-craft";
 import type { DeskScreenTextures } from "./desk-screen-textures";
+import type { DeskProceduralTextures } from "./desk-textures";
 
 export interface ResourceTracker {
   geo: <T extends BufferGeometry>(g: T) => T;
@@ -46,252 +56,221 @@ export interface DeskPropsBuildResult {
   group: Group;
   interactiveRoots: Object3D[];
   vinylDisc: Object3D | null;
+  toneArm: Object3D | null;
   figurineGroup: Object3D | null;
   steamAnchor: Object3D;
 }
 
-function tagProp(propId: DeskPropId, x: number, z: number): Group {
-  const g = new Group();
-  g.name = propId;
-  g.userData.propId = propId;
-  g.position.set(x, 0, z);
+// 2. DESK_PHONE_CELENGAN (+0.30, +0.02) — Brushed brass L-stand + rounded titanium frame + camera bump
+function buildPhone(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTracker): Group {
+  const g = tagProp("DESK_PHONE_CELENGAN", 0.3, 0.02);
+  g.rotation.y = -0.22;
+  addShadow(g, t, m.shadowMat, 0.115, 0.115, 0, 0, 0.0036);
+
+  // Brushed brass L-stand
+  addBox(g, t, 0.068, 0.006, 0.078, m.brass, 0, 0.006, 0);
+  addBox(g, t, 0.068, 0.012, 0.006, m.brass, 0, 0.011, 0.036);
+  const spine = addBox(g, t, 0.042, 0.088, 0.005, m.brass, 0, 0.048, -0.023);
+  spine.rotation.x = -0.26;
+
+  // Rounded dark titanium phone frame + subtle rear camera bump
+  const unit = new Group();
+  unit.position.set(0, 0.084, -0.004);
+  unit.rotation.x = -0.26;
+  addBox(unit, t, 0.072, 0.154, 0.0085, m.titanium, 0, 0, 0);
+  place(unit, t, new CylinderGeometry(0.0043, 0.0043, 0.146, 10), m.titanium, -0.036, 0, 0);
+  place(unit, t, new CylinderGeometry(0.0043, 0.0043, 0.146, 10), m.titanium, 0.036, 0, 0);
+  addBox(unit, t, 0.0025, 0.018, 0.003, m.brass, 0.0405, 0.022, 0, false);
+
+  // Rear camera island + dual lenses
+  addBox(unit, t, 0.028, 0.03, 0.004, m.charcoal, -0.017, 0.052, -0.0055);
+  for (const ly of [0.059, 0.045]) {
+    const lens = place(unit, t, new CylinderGeometry(0.0052, 0.0052, 0.003, 14), m.brass, -0.017, ly, -0.008, false);
+    lens.rotation.x = Math.PI / 2;
+  }
+
+  const screen = place(unit, t, new PlaneGeometry(0.07, 0.144), t.mat(new MeshBasicMaterial({ map: screens.celengan })), 0, 0, 0.0046, false);
+  screen.name = "SCREEN_CELENGAN";
+  g.add(unit);
   return g;
 }
 
-function box(t: ResourceTracker, w: number, h: number, d: number, mat: Material, x: number, y: number, z: number, shadow = true): Mesh {
-  const m = new Mesh(t.geo(new BoxGeometry(w, h, d)), mat);
-  m.position.set(x, y, z);
-  m.castShadow = shadow;
-  m.receiveShadow = shadow;
-  return m;
+// 3. DESK_WATCH_AMAZFIT (+0.18, +0.12) — Angled walnut dock + fluoroelastomer strap + chamfered bezel + brass crown
+function buildWatch(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTracker): Group {
+  const g = tagProp("DESK_WATCH_AMAZFIT", 0.18, 0.12);
+  g.rotation.y = -0.18;
+  addShadow(g, t, m.shadowMat, 0.095, 0.105, 0, 0, 0.0036);
+
+  // Angled walnut charging dock
+  addBox(g, t, 0.06, 0.016, 0.068, m.walnut, 0, 0.011, 0);
+  const wedge = addBox(g, t, 0.055, 0.02, 0.052, m.walnut, 0, 0.023, -0.004);
+  wedge.rotation.x = -0.36;
+
+  // Curved matte fluoroelastomer strap loop cleanly behind watch bezel (z <= +0.0122)
+  const strap = place(g, t, new TorusGeometry(0.02, 0.0042, 10, 24), m.charcoal, 0, 0.036, -0.012);
+  strap.rotation.y = Math.PI / 2;
+  strap.scale.set(1.0, 1.05, 2.2);
+  addBox(g, t, 0.018, 0.005, 0.006, m.brass, 0, 0.024, -0.035, false);
+
+  // Chamfered squircle metallic bezel + brass side crown button + strap lug connectors
+  const head = new Group();
+  head.position.set(0, 0.045, 0.015);
+  head.rotation.x = -0.42;
+  addBox(head, t, 0.041, 0.047, 0.01, m.titanium, 0, 0, 0);
+  addBox(head, t, 0.039, 0.045, 0.003, m.anodized, 0, 0, 0.0052, false);
+  addBox(head, t, 0.019, 0.006, 0.007, m.charcoal, 0, 0.0245, -0.003, false);
+  addBox(head, t, 0.019, 0.006, 0.007, m.charcoal, 0, -0.0245, -0.003, false);
+  for (const [cx, cy] of [[-0.018, -0.021], [0.018, -0.021], [-0.018, 0.021], [0.018, 0.021]] as const) {
+    const c = place(head, t, new CylinderGeometry(0.0038, 0.0038, 0.01, 10), m.titanium, cx, cy, 0, false);
+    c.rotation.x = Math.PI / 2;
+  }
+  const crown = place(head, t, new CylinderGeometry(0.0044, 0.0044, 0.0048, 14), m.brass, 0.023, 0.006, 0);
+  crown.rotation.z = Math.PI / 2;
+  addBox(head, t, 0.003, 0.01, 0.004, m.titanium, 0.0215, -0.009, 0, false);
+
+  const screen = place(head, t, new PlaneGeometry(0.0365, 0.0425), t.mat(new MeshBasicMaterial({ map: screens.amazfit })), 0, 0, 0.007, false);
+  screen.name = "SCREEN_AMAZFIT";
+  g.add(head);
+  return g;
 }
 
-export function buildDeskProps(screens: DeskScreenTextures, t: ResourceTracker): DeskPropsBuildResult {
+// 6. DESK_HANDHELD_GAME (-0.24, +0.18) — Sculpted sage shell + charcoal grip wings + dual sticks + D-pad + ABXY + triggers
+function buildHandheld(screens: DeskScreenTextures, m: PropMaterials, t: ResourceTracker): Group {
+  const g = tagProp("DESK_HANDHELD_GAME", -0.24, 0.18);
+  g.rotation.y = 0.18;
+  addShadow(g, t, m.shadowMat, 0.265, 0.135, 0, 0, 0.0036);
+
+  // Main sage body & contoured grip wings
+  addBox(g, t, 0.184, 0.02, 0.092, m.sage, 0, 0.013, 0);
+  for (const sx of [-1, 1]) {
+    const wing = place(g, t, new CylinderGeometry(0.046, 0.046, 0.02, 20), m.sage, sx * 0.091, 0.013, 0);
+    wing.scale.set(0.58, 1, 1.02);
+    const grip = place(g, t, new CylinderGeometry(0.041, 0.041, 0.017, 16), m.charcoal, sx * 0.098, 0.013, 0.002);
+    grip.scale.set(0.45, 1, 0.88);
+    // Shoulder triggers
+    addBox(g, t, 0.044, 0.008, 0.008, m.charcoal, sx * 0.072, 0.018, -0.046);
+    // Analog thumbsticks with brass collar
+    place(g, t, new CylinderGeometry(0.007, 0.0075, 0.004, 14), m.brass, sx * 0.088, 0.024, 0.019, false);
+    place(g, t, new CylinderGeometry(0.0095, 0.008, 0.005, 16), m.charcoal, sx * 0.088, 0.0275, 0.019);
+  }
+
+  // Crisp cross D-pad (left)
+  addBox(g, t, 0.022, 0.005, 0.0068, m.charcoal, -0.088, 0.025, -0.014);
+  addBox(g, t, 0.0068, 0.005, 0.022, m.charcoal, -0.088, 0.025, -0.014);
+
+  // 4 tactile ABXY buttons (right)
+  const btns: Array<[number, number, Material]> = [
+    [0, -0.0095, m.charcoal], [0, 0.0095, m.matcha],
+    [-0.0095, 0, m.charcoal], [0.0095, 0, m.camellia],
+  ];
+  for (const [bx, bz, mat] of btns) {
+    place(g, t, new CylinderGeometry(0.0042, 0.0045, 0.005, 12), mat, 0.088 + bx, 0.025, -0.014 + bz);
+  }
+
+  // Recessed dark bezel & SCREEN_HANDHELD
+  addBox(g, t, 0.138, 0.002, 0.074, m.charcoal, 0, 0.0232, 0, false);
+  const screen = place(g, t, new PlaneGeometry(0.13, 0.066), t.mat(new MeshBasicMaterial({ map: screens.handheld })), 0, 0.0246, 0, false);
+  screen.name = "SCREEN_HANDHELD";
+  screen.rotation.x = -Math.PI / 2;
+  return g;
+}
+
+// 8. DESK_PLAQUE_PEDAS (+0.36, -0.22) — Solid beveled walnut frame + rear brass kickstand + textures.plaquePlate
+function buildPlaque(textures: DeskProceduralTextures, m: PropMaterials, t: ResourceTracker): Group {
+  const g = tagProp("DESK_PLAQUE_PEDAS", 0.36, -0.22);
+  g.rotation.y = -0.25;
+  addShadow(g, t, m.shadowMat, 0.165, 0.095, 0, 0, 0.002);
+
+  addBox(g, t, 0.134, 0.012, 0.048, m.walnut, 0, 0.006, 0);
+  const tilt = new Group();
+  tilt.position.set(0, 0.085, -0.003);
+  tilt.rotation.x = -0.18;
+  addBox(tilt, t, 0.122, 0.154, 0.012, m.walnut, 0, 0, 0);
+  addBox(tilt, t, 0.112, 0.144, 0.005, m.cedar, 0, 0, 0.0065);
+  const plateMat = t.mat(new MeshStandardMaterial({ map: textures.plaquePlate, roughness: 0.28, metalness: 0.55, envMapIntensity: 1.3 }));
+  place(tilt, t, new PlaneGeometry(0.096, 0.12), plateMat, 0, 0, 0.0095, false);
+  for (const [px, py] of [[-0.043, -0.055], [0.043, -0.055], [-0.043, 0.055], [0.043, 0.055]] as const) {
+    const pin = place(tilt, t, new CylinderGeometry(0.002, 0.002, 0.003, 8), m.brass, px, py, 0.0098, false);
+    pin.rotation.x = Math.PI / 2;
+  }
+  g.add(tilt);
+
+  // Rear brass kickstand
+  const stand = addBox(g, t, 0.014, 0.104, 0.004, m.brass, 0, 0.052, -0.03);
+  stand.rotation.x = 0.34;
+  return g;
+}
+
+// 9. DESK_NOTEBOOK_CV (+0.48, +0.10) — Open A4 folio + linen spine + arched pages + camellia ribbon + brass fountain pen
+function buildNotebook(textures: DeskProceduralTextures, m: PropMaterials, t: ResourceTracker): Group {
+  const g = tagProp("DESK_NOTEBOOK_CV", 0.48, 0.1);
+  g.rotation.y = -0.14;
+  addShadow(g, t, m.shadowMat, 0.275, 0.22, 0, 0, 0.002);
+
+  // Hardcover linen boards, spine & paper stack edges
+  addBox(g, t, 0.236, 0.005, 0.184, m.charcoal, 0, 0.0025, 0);
+  addBox(g, t, 0.014, 0.006, 0.186, m.anodized, 0, 0.003, 0);
+  addBox(g, t, 0.108, 0.008, 0.172, m.cream, -0.058, 0.008, 0);
+  addBox(g, t, 0.108, 0.008, 0.172, m.cream, 0.058, 0.008, 0);
+
+  // Gently arched open double-page folio mapped with textures.notebookPages (4:3)
+  const pageGeo = new PlaneGeometry(0.224, 0.168, 16, 2);
+  pageGeo.rotateX(-Math.PI / 2);
+  const pos = pageGeo.attributes.position;
+  if (pos) {
+    for (let i = 0; i < pos.count; i++) {
+      const u = Math.min(1, Math.abs(pos.getX(i)) / 0.112);
+      const arch = Math.sin(u * Math.PI) * 0.0055 + (1 - Math.exp(-u * 5)) * 0.0022;
+      pos.setY(i, arch);
+    }
+    pageGeo.computeVertexNormals();
+  }
+  const pageMat = t.mat(new MeshStandardMaterial({ map: textures.notebookPages, roughness: 0.86, metalness: 0.01, envMapIntensity: 0.7 }));
+  place(g, t, pageGeo, pageMat, 0, 0.0124, 0);
+
+  // Camellia satin bookmark ribbon
+  addBox(g, t, 0.007, 0.0014, 0.206, m.camellia, 0.002, 0.0132, 0.018, false);
+
+  // Tapered brass fountain pen with clip & nib
+  const pen = new Group();
+  pen.position.set(0.044, 0.022, 0.044);
+  pen.rotation.y = 0.46;
+  const barrel = place(pen, t, new CylinderGeometry(0.0036, 0.0046, 0.094, 14), m.brass, 0.012, 0, 0);
+  barrel.rotation.z = Math.PI / 2;
+  const grip = place(pen, t, new CylinderGeometry(0.003, 0.0038, 0.022, 12), m.charcoal, -0.044, 0, 0);
+  grip.rotation.z = Math.PI / 2;
+  const nib = place(pen, t, new ConeGeometry(0.0026, 0.015, 10), m.brass, -0.061, 0, 0);
+  nib.rotation.z = Math.PI / 2;
+  const ring = place(pen, t, new TorusGeometry(0.0044, 0.0009, 8, 16), m.charcoal, 0.006, 0, 0, false);
+  ring.rotation.y = Math.PI / 2;
+  addBox(pen, t, 0.034, 0.0016, 0.0022, m.brass, 0.036, 0.0054, 0, false);
+  g.add(pen);
+  return g;
+}
+
+export function buildDeskProps(
+  screens: DeskScreenTextures,
+  textures: DeskProceduralTextures,
+  t: ResourceTracker,
+): DeskPropsBuildResult {
   const group = new Group();
   group.name = "DESK_PROPS_GROUP";
-  const interactiveRoots: Object3D[] = [];
+  const m = createPropMaterials(textures, t);
 
-  const charcoal = t.mat(new MeshStandardMaterial({ color: 0x1d2321, roughness: 0.55, metalness: 0.25 }));
-  const walnut = t.mat(new MeshStandardMaterial({ color: 0x4b3324, roughness: 0.62, metalness: 0.05 }));
-  const brass = t.mat(new MeshStandardMaterial({ color: 0xc99c57, roughness: 0.3, metalness: 0.85 }));
-  const ceramic = t.mat(new MeshStandardMaterial({ color: 0x2e453b, roughness: 0.42, metalness: 0.06 }));
-  const cream = t.mat(new MeshStandardMaterial({ color: 0xefe9dc, roughness: 0.85, metalness: 0.02 }));
-  const sage = t.mat(new MeshStandardMaterial({ color: 0x7aa48b, roughness: 0.72, metalness: 0.05 }));
-  const vinylMat = t.mat(new MeshStandardMaterial({ color: 0x141618, roughness: 0.35, metalness: 0.4 }));
-  const woodLight = t.mat(new MeshStandardMaterial({ color: 0xc9a97e, roughness: 0.75, metalness: 0.04 }));
-  const skinMat = t.mat(new MeshStandardMaterial({ color: 0xf4dec9, roughness: 0.68, metalness: 0.0 }));
-  const hairMat = t.mat(new MeshStandardMaterial({ color: 0x26343d, roughness: 0.58, metalness: 0.08 }));
+  const monitor = buildMonitorRig(screens, m, t);
+  const phone = buildPhone(screens, m, t);
+  const watch = buildWatch(screens, m, t);
+  const { group: matcha, steamAnchor } = buildMatchaSet(textures, m, t);
+  const { group: turntable, vinylDisc, toneArm } = buildTurntable(m, t);
+  const handheld = buildHandheld(screens, m, t);
+  const figurine = buildFigurine(textures, m, t);
+  const plaque = buildPlaque(textures, m, t);
+  const notebook = buildNotebook(textures, m, t);
 
-  // 1. DESK_MONITOR_ARISU (-0.08, -0.14)
-  const monitor = tagProp("DESK_MONITOR_ARISU", -0.08, -0.14);
-  monitor.add(
-    box(t, 0.16, 0.012, 0.12, charcoal, 0, 0.006, 0),
-    box(t, 0.036, 0.16, 0.026, charcoal, 0, 0.085, -0.03),
-    box(t, 0.56, 0.34, 0.024, charcoal, 0, 0.255, 0),
-    box(t, 0.32, 0.014, 0.11, t.mat(new MeshStandardMaterial({ color: 0x242c29, roughness: 0.65 })), -0.02, 0.009, 0.17),
-    box(t, 0.295, 0.006, 0.088, cream, -0.02, 0.018, 0.17, false),
-    box(t, 0.056, 0.022, 0.095, charcoal, 0.2, 0.013, 0.17),
-  );
-  const arisuScreen = new Mesh(t.geo(new PlaneGeometry(0.525, 0.305)), t.mat(new MeshBasicMaterial({ map: screens.arisu })));
-  arisuScreen.name = "SCREEN_ARISU";
-  arisuScreen.position.set(0, 0.255, 0.013);
-  monitor.add(arisuScreen);
-  group.add(monitor);
-  interactiveRoots.push(monitor);
+  const interactiveRoots: Object3D[] = [
+    monitor, phone, watch, matcha, turntable, handheld, figurine, plaque, notebook,
+  ];
+  group.add(...interactiveRoots);
 
-  // 2. DESK_PHONE_CELENGAN (+0.30, +0.02)
-  const phone = tagProp("DESK_PHONE_CELENGAN", 0.3, 0.02);
-  phone.rotation.y = -0.22;
-  const phoneStand = new Mesh(t.geo(new BoxGeometry(0.068, 0.01, 0.075)), brass);
-  phoneStand.position.set(0, 0.005, 0);
-  phoneStand.castShadow = true;
-  phone.add(phoneStand);
-  const phoneBody = new Mesh(t.geo(new BoxGeometry(0.075, 0.155, 0.01)), charcoal);
-  phoneBody.position.set(0, 0.08, -0.008);
-  phoneBody.rotation.x = -0.28;
-  phoneBody.castShadow = true;
-  phone.add(phoneBody);
-  const celenganScreen = new Mesh(
-    t.geo(new PlaneGeometry(0.066, 0.14)),
-    t.mat(new MeshBasicMaterial({ map: screens.celengan })),
-  );
-  celenganScreen.name = "SCREEN_CELENGAN";
-  celenganScreen.position.set(0, 0.081, -0.002);
-  celenganScreen.rotation.x = -0.28;
-  phone.add(celenganScreen);
-  group.add(phone);
-  interactiveRoots.push(phone);
-
-  // 3. DESK_WATCH_AMAZFIT (+0.18, +0.12)
-  const watch = tagProp("DESK_WATCH_AMAZFIT", 0.18, 0.12);
-  watch.rotation.y = -0.18;
-  const cradle = new Mesh(t.geo(new BoxGeometry(0.056, 0.028, 0.064)), walnut);
-  cradle.position.set(0, 0.014, 0);
-  cradle.castShadow = true;
-  watch.add(cradle);
-  const watchStrap = new Mesh(t.geo(new TorusGeometry(0.026, 0.005, 8, 20)), charcoal);
-  watchStrap.position.set(0, 0.036, 0.004);
-  watchStrap.rotation.y = Math.PI / 2;
-  watch.add(watchStrap);
-  const watchCase = new Mesh(t.geo(new BoxGeometry(0.042, 0.048, 0.012)), brass);
-  watchCase.position.set(0, 0.042, 0.016);
-  watchCase.rotation.x = -0.42;
-  watchCase.castShadow = true;
-  watch.add(watchCase);
-  const amazfitScreen = new Mesh(
-    t.geo(new PlaneGeometry(0.036, 0.042)),
-    t.mat(new MeshBasicMaterial({ map: screens.amazfit })),
-  );
-  amazfitScreen.name = "SCREEN_AMAZFIT";
-  amazfitScreen.position.set(0, 0.044, 0.0225);
-  amazfitScreen.rotation.x = -0.42;
-  watch.add(amazfitScreen);
-  group.add(watch);
-  interactiveRoots.push(watch);
-
-  // 4. DESK_MATCHA_CHAWAN (-0.42, +0.10)
-  const matcha = tagProp("DESK_MATCHA_CHAWAN", -0.42, 0.1);
-  const coaster = new Mesh(t.geo(new CylinderGeometry(0.068, 0.072, 0.006, 24)), walnut);
-  coaster.position.y = 0.003;
-  coaster.receiveShadow = true;
-  matcha.add(coaster);
-  const bowl = new Mesh(t.geo(new CylinderGeometry(0.056, 0.036, 0.072, 24)), ceramic);
-  bowl.position.y = 0.04;
-  bowl.castShadow = true;
-  matcha.add(bowl);
-  const teaLiquid = new Mesh(
-    t.geo(new CylinderGeometry(0.05, 0.05, 0.004, 24)),
-    t.mat(new MeshStandardMaterial({ color: 0x5c8b4e, roughness: 0.25, metalness: 0.05 })),
-  );
-  teaLiquid.position.y = 0.069;
-  matcha.add(teaLiquid);
-  const whisk = new Mesh(t.geo(new CylinderGeometry(0.006, 0.008, 0.09, 10)), woodLight);
-  whisk.position.set(0.038, 0.058, 0.016);
-  whisk.rotation.z = -0.52;
-  matcha.add(whisk);
-  const steamAnchor = new Object3D();
-  steamAnchor.name = "ANCHOR_MATCHA_STEAM";
-  steamAnchor.position.set(0, 0.08, 0);
-  matcha.add(steamAnchor);
-  group.add(matcha);
-  interactiveRoots.push(matcha);
-
-  // 5. DESK_TURNTABLE_LOFI (-0.50, -0.12)
-  const turntable = tagProp("DESK_TURNTABLE_LOFI", -0.5, -0.12);
-  turntable.rotation.y = 0.12;
-  const plinth = new Mesh(t.geo(new BoxGeometry(0.28, 0.036, 0.22)), walnut);
-  plinth.position.y = 0.018;
-  plinth.castShadow = true;
-  plinth.receiveShadow = true;
-  turntable.add(plinth);
-  const vinylDisc = new Group();
-  vinylDisc.name = "DESK_VINYL_DISC";
-  vinylDisc.position.set(-0.025, 0.041, 0);
-  const record = new Mesh(t.geo(new CylinderGeometry(0.095, 0.095, 0.005, 32)), vinylMat);
-  vinylDisc.add(record);
-  const label = new Mesh(t.geo(new CylinderGeometry(0.032, 0.032, 0.006, 24)), t.mat(new MeshStandardMaterial({ color: 0xe39e58, roughness: 0.6 })));
-  vinylDisc.add(label);
-  const spindle = new Mesh(t.geo(new CylinderGeometry(0.003, 0.003, 0.014, 10)), brass);
-  spindle.position.y = 0.004;
-  vinylDisc.add(spindle);
-  turntable.add(vinylDisc);
-  const toneArmBase = new Mesh(t.geo(new CylinderGeometry(0.018, 0.02, 0.024, 16)), brass);
-  toneArmBase.position.set(0.1, 0.044, -0.068);
-  turntable.add(toneArmBase);
-  const toneArm = new Mesh(t.geo(new BoxGeometry(0.008, 0.006, 0.145)), brass);
-  toneArm.position.set(0.072, 0.056, -0.008);
-  toneArm.rotation.y = 0.42;
-  turntable.add(toneArm);
-  group.add(turntable);
-  interactiveRoots.push(turntable);
-
-  // 6. DESK_HANDHELD_GAME (-0.24, +0.18)
-  const handheld = tagProp("DESK_HANDHELD_GAME", -0.24, 0.18);
-  handheld.rotation.y = 0.18;
-  const hhBody = new Mesh(t.geo(new BoxGeometry(0.21, 0.022, 0.095)), sage);
-  hhBody.position.y = 0.011;
-  hhBody.castShadow = true;
-  handheld.add(hhBody);
-  const hhScreen = new Mesh(
-    t.geo(new PlaneGeometry(0.13, 0.068)),
-    t.mat(new MeshBasicMaterial({ map: screens.handheld })),
-  );
-  hhScreen.name = "SCREEN_HANDHELD";
-  hhScreen.rotation.x = -Math.PI / 2;
-  hhScreen.position.y = 0.0225;
-  handheld.add(hhScreen);
-  const dpad = new Mesh(t.geo(new CylinderGeometry(0.014, 0.014, 0.007, 12)), charcoal);
-  dpad.position.set(-0.084, 0.023, 0);
-  handheld.add(dpad);
-  const btn = new Mesh(t.geo(new CylinderGeometry(0.008, 0.008, 0.007, 12)), brass);
-  btn.position.set(0.084, 0.023, -0.012);
-  handheld.add(btn);
-  group.add(handheld);
-  interactiveRoots.push(handheld);
-
-  // 7. DESK_FIGURINE_ARISU (+0.46, -0.14) — original geometric chibi mascot
-  const figurine = tagProp("DESK_FIGURINE_ARISU", 0.46, -0.14);
-  figurine.rotation.y = -0.35;
-  const figPedestal = new Mesh(t.geo(new CylinderGeometry(0.036, 0.04, 0.012, 20)), brass);
-  figPedestal.position.y = 0.006;
-  figPedestal.castShadow = true;
-  figurine.add(figPedestal);
-  const figBody = new Mesh(t.geo(new CylinderGeometry(0.018, 0.026, 0.052, 16)), ceramic);
-  figBody.position.y = 0.038;
-  figBody.castShadow = true;
-  figurine.add(figBody);
-  const figHead = new Mesh(t.geo(new SphereGeometry(0.026, 18, 16)), skinMat);
-  figHead.position.y = 0.082;
-  figHead.castShadow = true;
-  figurine.add(figHead);
-  const figHair = new Mesh(t.geo(new SphereGeometry(0.0285, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.62)), hairMat);
-  figHair.position.set(0, 0.085, -0.003);
-  figurine.add(figHair);
-  const figRibbonL = new Mesh(t.geo(new BoxGeometry(0.014, 0.01, 0.008)), brass);
-  figRibbonL.position.set(-0.022, 0.104, -0.004);
-  figurine.add(figRibbonL);
-  const figRibbonR = new Mesh(t.geo(new BoxGeometry(0.014, 0.01, 0.008)), brass);
-  figRibbonR.position.set(0.022, 0.104, -0.004);
-  figurine.add(figRibbonR);
-  group.add(figurine);
-  interactiveRoots.push(figurine);
-
-  // 8. DESK_PLAQUE_PEDAS (+0.36, -0.22)
-  const plaque = tagProp("DESK_PLAQUE_PEDAS", 0.36, -0.22);
-  plaque.rotation.y = -0.25;
-  const plqFoot = new Mesh(t.geo(new BoxGeometry(0.125, 0.012, 0.052)), walnut);
-  plqFoot.position.y = 0.006;
-  plqFoot.castShadow = true;
-  plaque.add(plqFoot);
-  const plqPlate = new Mesh(t.geo(new BoxGeometry(0.115, 0.15, 0.012)), walnut);
-  plqPlate.position.set(0, 0.082, -0.004);
-  plqPlate.rotation.x = -0.18;
-  plqPlate.castShadow = true;
-  plaque.add(plqPlate);
-  const plqGold = new Mesh(t.geo(new BoxGeometry(0.09, 0.12, 0.004)), brass);
-  plqGold.position.set(0, 0.083, 0.003);
-  plqGold.rotation.x = -0.18;
-  plaque.add(plqGold);
-  group.add(plaque);
-  interactiveRoots.push(plaque);
-
-  // 9. DESK_NOTEBOOK_CV (+0.48, +0.10)
-  const notebook = tagProp("DESK_NOTEBOOK_CV", 0.48, 0.1);
-  notebook.rotation.y = -0.14;
-  const nbCover = new Mesh(t.geo(new BoxGeometry(0.21, 0.014, 0.27)), charcoal);
-  nbCover.position.y = 0.007;
-  nbCover.castShadow = true;
-  notebook.add(nbCover);
-  const nbPages = new Mesh(t.geo(new BoxGeometry(0.196, 0.008, 0.256)), cream);
-  nbPages.position.y = 0.016;
-  notebook.add(nbPages);
-  const pen = new Mesh(t.geo(new CylinderGeometry(0.0045, 0.0045, 0.135, 10)), brass);
-  pen.rotation.z = Math.PI / 2;
-  pen.rotation.y = 0.35;
-  pen.position.set(0.03, 0.025, 0.04);
-  notebook.add(pen);
-  group.add(notebook);
-  interactiveRoots.push(notebook);
-
-  return { group, interactiveRoots, vinylDisc, figurineGroup: figurine, steamAnchor };
+  return { group, interactiveRoots, vinylDisc, toneArm, figurineGroup: figurine, steamAnchor };
 }

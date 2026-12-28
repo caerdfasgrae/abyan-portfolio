@@ -1,299 +1,235 @@
 import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  DoubleSide,
-  Group,
-  LineBasicMaterial,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  type Object3D,
-  PlaneGeometry,
-  SphereGeometry,
-  SRGBColorSpace,
-  TextureLoader,
+  AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, DoubleSide, Group,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry,
+  RingGeometry, SphereGeometry, Sprite, SpriteMaterial,
 } from "three";
 import { buildDeskProps, createResourceTracker } from "./desk-procedural-props";
+import { buildKyotoRoomDecor } from "./desk-room-decor";
 import type { DeskScreenTextures } from "./desk-screen-textures";
+import { createDeskProceduralTextures } from "./desk-textures";
 
 export interface DeskSceneHandles {
   root: Group;
   interactiveRoots: Object3D[];
   vinylDisc: Object3D | null;
+  toneArm: Object3D | null;
   lampBulbMaterial: MeshStandardMaterial | null;
+  lampHaloMesh: Object3D | null;
+  lampConeMesh: Object3D | null;
   figurineGroup: Object3D | null;
   windowRainMesh: Object3D | null;
-  steamUpdate: (dt: number, elapsed: number) => void;
+  hoverRing: Mesh | null;
+  update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean) => void;
   setTheme: (isDark: boolean, lampOn: boolean) => void;
   dispose: () => void;
 }
+
+const noopRay = () => {};
 
 export function createProceduralDeskScene(
   screens: DeskScreenTextures,
   initialDark: boolean,
 ): DeskSceneHandles {
   const t = createResourceTracker();
+  const textures = createDeskProceduralTextures();
   const root = new Group();
   root.name = "DESK_SCENE_ROOT";
 
-  const woodTopMat = t.mat(new MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.62, metalness: 0.04 }));
-  const legMat = t.mat(new MeshStandardMaterial({ color: 0x2c2019, roughness: 0.72, metalness: 0.1 }));
-  const feltMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x16241f : 0x243b33, roughness: 0.92, metalness: 0.0 }));
-  const wallMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x1e2824 : 0xebe6dc, roughness: 0.95, metalness: 0.0 }));
-  const cedarMat = t.mat(new MeshStandardMaterial({ color: 0x4e3625, roughness: 0.65, metalness: 0.05 }));
-  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xc99c57, roughness: 0.28, metalness: 0.85 }));
+  // 1. WALNUT TABLETOP (1.40m x 0.70m, top surface EXACTLY Y = 0), APRON & TRESTLE LEGS
+  const woodTopMat = t.mat(new MeshStandardMaterial({ color: 0xc8aa8e, map: textures.woodMap, bumpMap: textures.woodBump, bumpScale: 0.004, roughness: 0.56, metalness: 0.05 }));
+  const darkWalnutMat = t.mat(new MeshStandardMaterial({ color: 0x38261b, map: textures.woodMap, roughness: 0.68, metalness: 0.06 }));
+  const feltMat = t.mat(new MeshStandardMaterial({ color: initialDark ? 0x9ab5aa : 0xeff5f0, map: textures.feltMap, roughness: 0.94 }));
+  const brassMat = t.mat(new MeshStandardMaterial({ color: 0xd0a45c, roughness: 0.24, metalness: 0.88 }));
 
-  // Desk tabletop (1.40m x 0.70m, top surface EXACTLY at Y = 0)
-  const tabletop = new Mesh(t.geo(new BoxGeometry(1.4, 0.045, 0.7)), woodTopMat);
+  const tabletop = new Mesh(t.geo(new BoxGeometry(1.4, 0.042, 0.7)), woodTopMat);
   tabletop.name = "DESK_TABLETOP";
-  tabletop.position.set(0, -0.0225, 0);
-  tabletop.receiveShadow = true;
-  tabletop.castShadow = true;
+  tabletop.position.set(0, -0.021, 0);
+  tabletop.receiveShadow = tabletop.castShadow = true;
   root.add(tabletop);
 
-  // Desk legs
-  const legGeo = t.geo(new CylinderGeometry(0.022, 0.016, 0.72, 12));
-  const legCoords: Array<[number, number]> = [
-    [-0.62, -0.27], [0.62, -0.27], [-0.62, 0.27], [0.62, 0.27],
-  ];
-  for (const [lx, lz] of legCoords) {
-    const leg = new Mesh(legGeo, legMat);
-    leg.position.set(lx, -0.405, lz);
-    root.add(leg);
-  }
+  const apron = new Mesh(t.geo(new BoxGeometry(1.3, 0.036, 0.58)), darkWalnutMat);
+  apron.position.set(0, -0.058, -0.01);
+  apron.castShadow = apron.receiveShadow = true;
+  root.add(apron);
 
-  // Dark pine felt desk mat
-  const deskMat = new Mesh(t.geo(new BoxGeometry(0.84, 0.003, 0.36)), feltMat);
+  const grommet = new Mesh(t.geo(new CylinderGeometry(0.024, 0.024, 0.003, 20)), brassMat);
+  grommet.position.set(0, 0.0005, -0.295);
+  root.add(grommet);
+
+  const legGeo = t.geo(new CylinderGeometry(0.022, 0.014, 0.71, 14));
+  const ferruleGeo = t.geo(new CylinderGeometry(0.016, 0.0145, 0.045, 14));
+  for (const [lx, lz, rz, rx] of [[-0.59, -0.25, 0.06, -0.05], [0.59, -0.25, -0.06, -0.05], [-0.59, 0.25, 0.06, 0.05], [0.59, 0.25, -0.06, 0.05]] as const) {
+    const leg = new Mesh(legGeo, darkWalnutMat);
+    leg.position.set(lx, -0.39, lz); leg.rotation.set(rx, 0, rz); leg.castShadow = true;
+    root.add(leg);
+    const ferrule = new Mesh(ferruleGeo, brassMat);
+    ferrule.position.set(lx + (lx < 0 ? -0.02 : 0.02), -0.716, lz + (lz < 0 ? -0.018 : 0.018));
+    root.add(ferrule);
+  }
+  const sideBarGeo = t.geo(new BoxGeometry(0.026, 0.028, 0.48));
+  for (const sx of [-0.6, 0.6]) {
+    const bar = new Mesh(sideBarGeo, darkWalnutMat); bar.position.set(sx, -0.52, 0); root.add(bar);
+  }
+  const crossBar = new Mesh(t.geo(new BoxGeometry(1.22, 0.032, 0.028)), darkWalnutMat);
+  crossBar.position.set(0, -0.52, -0.24); root.add(crossBar);
+
+  const deskMat = new Mesh(t.geo(new BoxGeometry(0.86, 0.003, 0.38)), feltMat);
   deskMat.name = "DESK_FELT_MAT";
-  deskMat.position.set(-0.04, 0.0015, 0.02);
+  deskMat.position.set(-0.04, 0.0015, 0.03);
   deskMat.receiveShadow = true;
   root.add(deskMat);
 
-  // Subtle floor plane below legs for grounding
-  const wallBackL = new Mesh(t.geo(new BoxGeometry(0.8, 1.8, 0.06)), wallMat);
-  wallBackL.position.set(-1.05, 0.38, -0.4);
-  root.add(wallBackL);
-  const wallBackR = new Mesh(t.geo(new BoxGeometry(0.8, 1.8, 0.06)), wallMat);
-  wallBackR.position.set(1.05, 0.38, -0.4);
-  root.add(wallBackR);
-  const wallLow = new Mesh(t.geo(new BoxGeometry(1.36, 0.56, 0.06)), wallMat);
-  wallLow.position.set(0, -0.24, -0.4);
-  root.add(wallLow);
-  const wallHigh = new Mesh(t.geo(new BoxGeometry(1.36, 0.42, 0.06)), wallMat);
-  wallHigh.position.set(0, 1.07, -0.4);
-  root.add(wallHigh);
-
-  // DESK_WINDOW_VALLEY (1.30m x 0.85m at Z = -0.36)
-  const windowGroup = new Group();
-  windowGroup.name = "DESK_WINDOW_VALLEY";
-  windowGroup.userData.propId = "DESK_WINDOW_VALLEY";
-  windowGroup.position.set(0, 0.44, -0.36);
-
-  // Window backdrop with /scenes/matcha-valley.webp + graceful color fallback
-  const valleyMat = t.mat(
-    new MeshBasicMaterial({
-      color: initialDark ? 0x6f8d88 : 0xf4f7f2,
-      side: DoubleSide,
-    }),
-  );
-  const valleyPlane = new Mesh(t.geo(new PlaneGeometry(1.26, 0.82)), valleyMat);
-  valleyPlane.position.set(0, 0, -0.045);
-  windowGroup.add(valleyPlane);
-
-  const loader = new TextureLoader();
-  let disposed = false;
-  loader.load(
-    "/scenes/matcha-valley.webp",
-    (loadedTex) => {
-      if (disposed) {
-        loadedTex.dispose();
-        return;
-      }
-      loadedTex.colorSpace = SRGBColorSpace;
-      t.tex(loadedTex);
-      valleyMat.map = loadedTex;
-      valleyMat.needsUpdate = true;
-    },
-    undefined,
-    () => {
-      // Keep solid fallback tint quietly if texture cannot be fetched
-    },
-  );
-
-  // Translucent window glass tint pane
-  const glassMat = t.mat(
-    new MeshStandardMaterial({
-      color: initialDark ? 0x16292d : 0xddebe6,
-      transparent: true,
-      opacity: initialDark ? 0.28 : 0.12,
-      roughness: 0.15,
-      metalness: 0.1,
-    }),
-  );
-  const glassPane = new Mesh(t.geo(new PlaneGeometry(1.26, 0.82)), glassMat);
-  glassPane.name = "WINDOW_GLASS_PANE";
-  glassPane.position.set(0, 0, -0.01);
-  windowGroup.add(glassPane);
-
-  // Cedar shoji outer frame + minimal muntins
-  const frameTop = new Mesh(t.geo(new BoxGeometry(1.34, 0.04, 0.055)), cedarMat);
-  frameTop.position.set(0, 0.42, 0);
-  windowGroup.add(frameTop);
-  const frameBot = new Mesh(t.geo(new BoxGeometry(1.36, 0.036, 0.09)), cedarMat);
-  frameBot.position.set(0, -0.42, 0.015);
-  windowGroup.add(frameBot);
-  const frameL = new Mesh(t.geo(new BoxGeometry(0.04, 0.86, 0.055)), cedarMat);
-  frameL.position.set(-0.65, 0, 0);
-  windowGroup.add(frameL);
-  const frameR = new Mesh(t.geo(new BoxGeometry(0.04, 0.86, 0.055)), cedarMat);
-  frameR.position.set(0.65, 0, 0);
-  windowGroup.add(frameR);
-  const muntinV = new Mesh(t.geo(new BoxGeometry(0.018, 0.82, 0.03)), cedarMat);
-  muntinV.position.set(0, 0, -0.002);
-  windowGroup.add(muntinV);
-  const muntinH = new Mesh(t.geo(new BoxGeometry(1.26, 0.014, 0.025)), cedarMat);
-  muntinH.position.set(0, -0.06, -0.002);
-  windowGroup.add(muntinH);
-
-  // Rain streaks for Midnight Lo-Fi mode
-  const rainCount = 34;
-  const rainPositions = new Float32Array(rainCount * 6);
-  for (let i = 0; i < rainCount; i++) {
-    const rx = (i / rainCount - 0.5) * 1.18 + ((i * 37) % 13) * 0.005;
-    const ry = ((i * 53) % 100) / 100 * 0.78 - 0.39;
-    const len = 0.055 + (i % 4) * 0.018;
-    const idx = i * 6;
-    rainPositions[idx] = rx;
-    rainPositions[idx + 1] = ry;
-    rainPositions[idx + 2] = -0.022;
-    rainPositions[idx + 3] = rx - 0.012;
-    rainPositions[idx + 4] = ry - len;
-    rainPositions[idx + 5] = -0.022;
-  }
-  const rainGeo = t.geo(new BufferGeometry());
-  rainGeo.setAttribute("position", new BufferAttribute(rainPositions, 3));
-  const rainMat = t.mat(new LineBasicMaterial({ color: 0xb7d8e8, transparent: true, opacity: 0.42 }));
-  const windowRainMesh = new LineSegments(rainGeo, rainMat);
-  windowRainMesh.name = "WINDOW_RAIN_STREAKS";
-  windowRainMesh.visible = initialDark;
-  windowGroup.add(windowRainMesh);
-  root.add(windowGroup);
-
-  // DESK_LAMP_WARM (-0.58, -0.24)
+  // 2. ARTICULATED BRASS BANKER'S DESK LAMP (DESK_LAMP_WARM at -0.58, 0, -0.24)
   const lamp = new Group();
   lamp.name = "DESK_LAMP_WARM";
   lamp.userData.propId = "DESK_LAMP_WARM";
   lamp.position.set(-0.58, 0, -0.24);
-  lamp.rotation.y = 0.55;
-  const lampBase = new Mesh(t.geo(new CylinderGeometry(0.068, 0.075, 0.018, 22)), brassMat);
-  lampBase.position.y = 0.009;
-  lampBase.castShadow = true;
-  lamp.add(lampBase);
-  const armLower = new Mesh(t.geo(new CylinderGeometry(0.007, 0.008, 0.22, 10)), brassMat);
-  armLower.position.set(-0.012, 0.115, 0);
-  armLower.rotation.z = 0.18;
-  armLower.castShadow = true;
-  lamp.add(armLower);
-  const armUpper = new Mesh(t.geo(new CylinderGeometry(0.006, 0.007, 0.19, 10)), brassMat);
-  armUpper.position.set(0.045, 0.285, 0);
-  armUpper.rotation.z = -0.78;
-  armUpper.castShadow = true;
-  lamp.add(armUpper);
-  const shade = new Mesh(
-    t.geo(new ConeGeometry(0.068, 0.09, 20, 1, true)),
-    t.mat(new MeshStandardMaterial({ color: 0x314a3f, roughness: 0.45, metalness: 0.4, side: DoubleSide })),
+  lamp.rotation.y = -0.16;
+
+  const lampAo = new Mesh(
+    t.geo(new PlaneGeometry(0.21, 0.21)),
+    t.mat(new MeshBasicMaterial({ map: textures.contactShadow, transparent: true, opacity: 0.48, depthWrite: false })),
   );
-  shade.position.set(0.115, 0.315, 0);
-  shade.rotation.z = 0.35;
-  shade.castShadow = true;
-  lamp.add(shade);
-  const lampBulbMaterial = t.mat(new MeshStandardMaterial({
-    color: 0xffe4b5,
-    emissive: 0xffb96a,
-    emissiveIntensity: initialDark ? 2.4 : 0.05,
-    roughness: 0.2,
+  lampAo.rotation.x = -Math.PI / 2; lampAo.position.y = 0.002; lampAo.raycast = noopRay;
+  lamp.add(lampAo);
+
+  const baseLow = new Mesh(t.geo(new CylinderGeometry(0.065, 0.076, 0.014, 24)), brassMat);
+  baseLow.position.y = 0.007; baseLow.castShadow = baseLow.receiveShadow = true; lamp.add(baseLow);
+  const baseTop = new Mesh(t.geo(new CylinderGeometry(0.044, 0.06, 0.011, 24)), brassMat);
+  baseTop.position.y = 0.019; baseTop.castShadow = true; lamp.add(baseTop);
+  const toggleBtn = new Mesh(t.geo(new CylinderGeometry(0.004, 0.005, 0.016, 10)), brassMat);
+  toggleBtn.position.set(0.048, 0.018, 0.018); toggleBtn.rotation.z = -0.35; lamp.add(toggleBtn);
+
+  const armLower = new Mesh(t.geo(new CylinderGeometry(0.007, 0.0085, 0.215, 12)), brassMat);
+  armLower.position.set(-0.012, 0.125, 0); armLower.rotation.z = 0.16; armLower.castShadow = true; lamp.add(armLower);
+  const knuckle = new Mesh(t.geo(new SphereGeometry(0.013, 14, 12)), brassMat);
+  knuckle.position.set(-0.028, 0.23, 0); knuckle.castShadow = true; lamp.add(knuckle);
+  const armUpper = new Mesh(t.geo(new CylinderGeometry(0.006, 0.007, 0.185, 12)), brassMat);
+  armUpper.position.set(0.042, 0.295, 0); armUpper.rotation.z = -0.82; armUpper.castShadow = true; lamp.add(armUpper);
+  const shadeCap = new Mesh(t.geo(new CylinderGeometry(0.016, 0.024, 0.022, 16)), brassMat);
+  shadeCap.position.set(0.108, 0.355, 0); shadeCap.rotation.z = 0.32; lamp.add(shadeCap);
+
+  const shadeOuter = new Mesh(
+    t.geo(new ConeGeometry(0.074, 0.096, 26, 1, true)),
+    t.mat(new MeshStandardMaterial({ color: 0x204235, roughness: 0.32, metalness: 0.36 })),
+  );
+  shadeOuter.position.set(0.118, 0.312, 0); shadeOuter.rotation.z = 0.32; lamp.add(shadeOuter);
+
+  const shadeInnerMat = t.mat(new MeshStandardMaterial({
+    color: 0xe7bc6d, emissive: 0xffb35c, emissiveIntensity: initialDark ? 0.9 : 0.12, roughness: 0.35, metalness: 0.72, side: DoubleSide,
   }));
-  const bulb = new Mesh(t.geo(new SphereGeometry(0.022, 14, 12)), lampBulbMaterial);
-  bulb.name = "LAMP_BULB_EMISSIVE";
-  bulb.position.set(0.125, 0.285, 0);
-  lamp.add(bulb);
+  const shadeInner = new Mesh(t.geo(new ConeGeometry(0.071, 0.092, 24, 1, true)), shadeInnerMat);
+  shadeInner.position.set(0.118, 0.31, 0); shadeInner.rotation.z = 0.32; lamp.add(shadeInner);
+
+  const lampBulbMaterial = t.mat(new MeshStandardMaterial({
+    color: 0xfff0cc, emissive: 0xffb96a, emissiveIntensity: initialDark ? 2.5 : 0.12, roughness: 0.18,
+  }));
+  const bulb = new Mesh(t.geo(new SphereGeometry(0.02, 16, 12)), lampBulbMaterial);
+  bulb.name = "LAMP_BULB_EMISSIVE"; bulb.position.set(0.122, 0.288, 0); lamp.add(bulb);
+
+  const lampHaloMat = t.mat(new SpriteMaterial({
+    map: textures.softGlow, color: 0xffca7a, transparent: true, opacity: initialDark ? 0.56 : 0.12, blending: AdditiveBlending, depthWrite: false,
+  }));
+  const lampHaloMesh = new Sprite(lampHaloMat);
+  lampHaloMesh.position.set(0.122, 0.286, 0); lampHaloMesh.scale.set(0.16, 0.16, 1); lampHaloMesh.raycast = noopRay;
+  lamp.add(lampHaloMesh);
+
+  const lampConeMat = t.mat(new MeshBasicMaterial({
+    color: 0xffc677, transparent: true, opacity: initialDark ? 0.075 : 0.024, blending: AdditiveBlending, depthWrite: false, side: DoubleSide,
+  }));
+  const lampConeMesh = new Mesh(t.geo(new ConeGeometry(0.24, 0.34, 28, 1, true)), lampConeMat);
+  lampConeMesh.position.set(0.175, 0.142, 0); lampConeMesh.rotation.z = 0.32;
+  lampConeMesh.renderOrder = 2; lampConeMesh.raycast = noopRay;
+  lamp.add(lampConeMesh);
   root.add(lamp);
 
-  // Tabletop props
-  const built = buildDeskProps(screens, t);
-  root.add(built.group);
+  // 3. KYOTO STUDIO ROOM + 4-LAYER PARALLAX EXTERIOR & HERO TABLETOP PROPS
+  const roomDecor = buildKyotoRoomDecor(textures, t, initialDark);
+  const built = buildDeskProps(screens, textures, t);
+  root.add(roomDecor.group, built.group);
 
-  // Matcha rising steam wisps
-  const steamGeo = t.geo(new SphereGeometry(0.014, 8, 8));
-  const steamWisps: Array<{ mesh: Mesh; mat: MeshBasicMaterial; phase: number }> = [];
-  for (let i = 0; i < 5; i++) {
-    const sm = t.mat(new MeshBasicMaterial({ color: 0xeef5ef, transparent: true, opacity: 0.16, depthWrite: false }));
+  // 4. BILLOWY MATCHA STEAM PLUMES (6 soft PlaneGeometry sprites)
+  const steamGeo = t.geo(new PlaneGeometry(0.052, 0.052));
+  const steamPlumes: Array<{ mesh: Mesh; mat: MeshBasicMaterial; phase: number; yaw: number }> = [];
+  for (let i = 0; i < 6; i++) {
+    const sm = t.mat(new MeshBasicMaterial({ map: textures.softGlow, color: 0xeef6ef, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
     const mesh = new Mesh(steamGeo, sm);
-    built.steamAnchor.add(mesh);
-    steamWisps.push({ mesh, mat: sm, phase: i * 0.2 });
+    mesh.raycast = noopRay; built.steamAnchor.add(mesh);
+    steamPlumes.push({ mesh, mat: sm, phase: i / 6, yaw: (i * Math.PI) / 3 });
   }
 
-  const steamUpdate = (dt: number, elapsed: number): void => {
-    for (const wisp of steamWisps) {
-      wisp.phase = (wisp.phase + dt * 0.28) % 1;
-      const p = wisp.phase;
-      wisp.mesh.position.set(
-        Math.sin(elapsed * 1.4 + p * 6.28) * 0.016,
-        0.01 + p * 0.16,
-        Math.cos(elapsed * 1.1 + p * 4.5) * 0.012,
-      );
-      const scale = 0.65 + p * 1.5;
-      wisp.mesh.scale.set(scale, scale * 1.15, scale);
-      wisp.mat.opacity = Math.sin(p * Math.PI) * 0.18;
-    }
+  // 5. SUBTLE GLOWING DESK HOVER RING
+  const hoverRing = new Mesh(
+    t.geo(new RingGeometry(0.058, 0.072, 36)),
+    t.mat(new MeshBasicMaterial({ color: 0x8ad1a2, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })),
+  );
+  hoverRing.name = "DESK_HOVER_RING";
+  hoverRing.rotation.x = -Math.PI / 2;
+  hoverRing.position.set(0, 0.004, 0);
+  hoverRing.renderOrder = 3;
+  hoverRing.raycast = noopRay;
+  root.add(hoverRing);
 
-    if (windowRainMesh.visible) {
-      const attr = rainGeo.getAttribute("position");
-      if (attr instanceof BufferAttribute) {
-        const arr = attr.array as Float32Array;
-        for (let i = 0; i < rainCount; i++) {
-          const idx = i * 6;
-          const dy = dt * (0.9 + (i % 3) * 0.22);
-          arr[idx + 1] = (arr[idx + 1] ?? 0) - dy;
-          arr[idx + 4] = (arr[idx + 4] ?? 0) - dy;
-          if ((arr[idx + 4] ?? 0) < -0.41) {
-            const len = 0.055 + (i % 4) * 0.018;
-            arr[idx + 1] = 0.41;
-            arr[idx + 4] = 0.41 - len;
-          }
-        }
-        attr.needsUpdate = true;
-      }
-    }
-  };
+  let darkBlend = initialDark ? 1 : 0;
 
   const setTheme = (isDark: boolean, lampOn: boolean): void => {
-    wallMat.color.setHex(isDark ? 0x1e2824 : 0xebe6dc);
-    feltMat.color.setHex(isDark ? 0x16241f : 0x243b33);
-    valleyMat.color.setHex(isDark ? 0x5d7977 : 0xffffff);
-    glassMat.color.setHex(isDark ? 0x16292d : 0xddebe6);
-    glassMat.opacity = isDark ? 0.28 : 0.1;
-    windowRainMesh.visible = isDark;
-    lampBulbMaterial.emissiveIntensity = lampOn ? (isDark ? 2.4 : 1.1) : 0.04;
+    feltMat.color.setHex(isDark ? 0x9ab5aa : 0xeff5f0);
+    roomDecor.setTheme(isDark);
+    lampBulbMaterial.emissiveIntensity = lampOn ? (isDark ? 2.5 : 1.15) : 0.04;
+    shadeInnerMat.emissiveIntensity = lampOn ? (isDark ? 0.9 : 0.32) : 0.02;
+    lampHaloMesh.visible = lampOn;
+    lampHaloMat.opacity = isDark ? 0.56 : 0.22;
+    lampConeMesh.visible = lampOn;
+    lampConeMat.opacity = isDark ? 0.075 : 0.028;
   };
 
-  const interactiveRoots: Object3D[] = [...built.interactiveRoots, lamp, windowGroup];
+  const update = (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean): void => {
+    darkBlend += ((isDark ? 1 : 0) - darkBlend) * (1 - Math.exp(-3.6 * dt));
+    roomDecor.update(dt, elapsed, darkBlend, isDark);
+
+    for (const plume of steamPlumes) {
+      plume.phase = (plume.phase + dt * 0.24) % 1;
+      const p = plume.phase;
+      plume.mesh.position.set(
+        Math.sin(elapsed * 1.1 + p * 6.28 + plume.yaw) * 0.015,
+        0.012 + p * 0.165,
+        Math.cos(elapsed * 0.9 + p * 4.8 + plume.yaw) * 0.012,
+      );
+      plume.mesh.rotation.set(0, plume.yaw + elapsed * 0.18, p * 1.2);
+      const scale = 0.65 + p * 1.75;
+      plume.mesh.scale.set(scale, scale * 1.12, 1);
+      plume.mat.opacity = Math.sin(p * Math.PI) * (isDark ? 0.22 : 0.16);
+    }
+
+    if (built.toneArm) {
+      const targetArmY = audioPlaying ? 0.42 : 0.04;
+      built.toneArm.rotation.y += (targetArmY - built.toneArm.rotation.y) * (1 - Math.exp(-5.0 * dt));
+    }
+
+    if (lampOn) {
+      const pulse = 0.16 + Math.sin(elapsed * 2.2) * 0.005;
+      lampHaloMesh.scale.set(pulse, pulse, 1);
+    }
+  };
+
+  const interactiveRoots: Object3D[] = [...built.interactiveRoots, lamp, roomDecor.windowGroup];
 
   return {
     root,
     interactiveRoots,
     vinylDisc: built.vinylDisc,
+    toneArm: built.toneArm,
     lampBulbMaterial,
+    lampHaloMesh,
+    lampConeMesh,
     figurineGroup: built.figurineGroup,
-    windowRainMesh,
-    steamUpdate,
+    windowRainMesh: roomDecor.windowRainMesh,
+    hoverRing,
+    update,
     setTheme,
     dispose: () => {
-      disposed = true;
+      roomDecor.dispose();
+      textures.dispose();
       t.disposeAll();
     },
   };

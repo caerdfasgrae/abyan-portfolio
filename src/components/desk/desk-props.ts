@@ -1,17 +1,10 @@
 import type { Locale } from "@/i18n";
 
 export type DeskPropId =
-  | "DESK_MONITOR_ARISU"
-  | "DESK_PHONE_CELENGAN"
-  | "DESK_WATCH_AMAZFIT"
-  | "DESK_MATCHA_CHAWAN"
-  | "DESK_TURNTABLE_LOFI"
-  | "DESK_HANDHELD_GAME"
-  | "DESK_FIGURINE_ARISU"
-  | "DESK_PLAQUE_PEDAS"
-  | "DESK_NOTEBOOK_CV"
-  | "DESK_LAMP_WARM"
-  | "DESK_WINDOW_VALLEY";
+  | "DESK_MONITOR_ARISU" | "DESK_PHONE_CELENGAN" | "DESK_WATCH_AMAZFIT"
+  | "DESK_MATCHA_CHAWAN" | "DESK_TURNTABLE_LOFI" | "DESK_HANDHELD_GAME"
+  | "DESK_FIGURINE_ARISU" | "DESK_PLAQUE_PEDAS" | "DESK_NOTEBOOK_CV"
+  | "DESK_LAMP_WARM" | "DESK_WINDOW_VALLEY";
 
 export interface DeskPropSpec {
   id: DeskPropId;
@@ -45,8 +38,8 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_MONITOR_ARISU",
     index: "01",
     kind: "drawer",
-    focusTarget: [-0.08, 0.24, -0.14],
-    cameraPosition: [-0.08, 0.34, 0.62],
+    focusTarget: [-0.08, 0.25, -0.14],
+    cameraPosition: [-0.04, 0.31, 0.5],
     label: { en: "Arisu AI Monitor", id: "Monitor Arisu AI", ja: "Arisu AI モニター" },
     shortLabel: { en: "Arisu AI", id: "Arisu AI", ja: "Arisu AI" },
     hint: { en: "Inspect computer-use & workflow automation", id: "Lihat otomasi computer-use & alur kerja", ja: "コンピュータ操作とワークフロー自動化を見る" },
@@ -75,7 +68,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "02",
     kind: "drawer",
     focusTarget: [0.3, 0.09, 0.02],
-    cameraPosition: [0.46, 0.22, 0.56],
+    cameraPosition: [0.42, 0.2, 0.44],
     label: { en: "CelenganKita Phone", id: "Ponsel CelenganKita", ja: "CelenganKita スマホ" },
     shortLabel: { en: "CelenganKita", id: "CelenganKita", ja: "CelenganKita" },
     hint: { en: "Shared savings & expense tracking app", id: "Aplikasi tabungan & pengeluaran bersama", ja: "共同貯金・家計管理アプリ" },
@@ -99,8 +92,8 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_WATCH_AMAZFIT",
     index: "03",
     kind: "drawer",
-    focusTarget: [0.18, 0.04, 0.12],
-    cameraPosition: [0.28, 0.18, 0.46],
+    focusTarget: [0.18, 0.05, 0.12],
+    cameraPosition: [0.24, 0.16, 0.38],
     label: { en: "Amazfit Bip Max Watch", id: "Jam Amazfit Bip Max", ja: "Amazfit Bip Max" },
     shortLabel: { en: "Bip Max", id: "Bip Max", ja: "Bip Max" },
     hint: { en: "Live local clock · WIP Zepp OS concept", id: "Jam lokal live · konsep WIP Zepp OS", ja: "現地時刻ライブ表示・WIP Zepp OS構想" },
@@ -123,8 +116,8 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_MATCHA_CHAWAN",
     index: "04",
     kind: "drawer",
-    focusTarget: [-0.42, 0.05, 0.1],
-    cameraPosition: [-0.52, 0.24, 0.56],
+    focusTarget: [-0.42, 0.06, 0.1],
+    cameraPosition: [-0.48, 0.22, 0.46],
     label: { en: "Matcha Chawan", id: "Chawan Matcha", ja: "抹茶茶碗" },
     shortLabel: { en: "About", id: "Tentang", ja: "自己紹介" },
     hint: { en: "Jakarta–Saitama journey & calm engineering craft", id: "Perjalanan Jakarta–Saitama & craft rekayasa", ja: "ジャカルタ〜埼玉の歩みとものづくり" },
@@ -147,7 +140,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "05",
     kind: "toggle-audio",
     focusTarget: [-0.5, 0.05, -0.12],
-    cameraPosition: [-0.62, 0.28, 0.44],
+    cameraPosition: [-0.56, 0.26, 0.36],
     label: { en: "Lo-Fi Turntable", id: "Turntable Lo-Fi", ja: "Lo-Fi ターンテーブル" },
     shortLabel: { en: "Lo-Fi", id: "Lo-Fi", ja: "Lo-Fi" },
     hint: { en: "Toggle ambient Lo-Fi & rain audio", id: "Nyalakan/matikan audio Lo-Fi & hujan", ja: "Lo-Fiと雨音の環境音を切替" },
@@ -170,7 +163,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "06",
     kind: "drawer",
     focusTarget: [-0.24, 0.03, 0.18],
-    cameraPosition: [-0.3, 0.2, 0.56],
+    cameraPosition: [-0.24, 0.22, 0.46],
     label: { en: "Handheld Console", id: "Konsol Genggam", ja: "携帯ゲーム機" },
     shortLabel: { en: "Hobbies", id: "Hobi", ja: "趣味・AR" },
     hint: { en: "Changhong AR Unity & creative side builds", id: "Changhong AR Unity & proyek kreatif", ja: "Changhong AR Unityと個人制作" },
@@ -192,8 +185,8 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_FIGURINE_ARISU",
     index: "07",
     kind: "greet",
-    focusTarget: [0.46, 0.08, -0.14],
-    cameraPosition: [0.58, 0.22, 0.44],
+    focusTarget: [0.46, 0.07, -0.14],
+    cameraPosition: [0.5, 0.17, 0.27],
     label: { en: "Arisu Figurine", id: "Figur Arisu", ja: "Arisu フィギュア" },
     shortLabel: { en: "Say Hi", id: "Sapa", ja: "あいさつ" },
     hint: { en: "Tap for a friendly desk mascot nod", id: "Ketuk untuk sapaan maskot meja", ja: "クリックでマスコットが会釈" },
@@ -216,7 +209,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "08",
     kind: "drawer",
     focusTarget: [0.36, 0.09, -0.22],
-    cameraPosition: [0.44, 0.22, 0.36],
+    cameraPosition: [0.38, 0.19, 0.28],
     label: { en: "PeDaS 2026 Plaque", id: "Plakat PeDaS 2026", ja: "PeDaS 2026 盾" },
     shortLabel: { en: "Honors", id: "Prestasi", ja: "受賞・OSS" },
     hint: { en: "1st Place National PeDaS 2026 & public repos", id: "Juara 1 Nasional PeDaS 2026 & repo publik", ja: "PeDaS 2026 全国1位・公開OSS" },
@@ -243,7 +236,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "09",
     kind: "drawer",
     focusTarget: [0.48, 0.03, 0.1],
-    cameraPosition: [0.58, 0.34, 0.56],
+    cameraPosition: [0.52, 0.28, 0.44],
     label: { en: "Notebook & CV", id: "Buku Catatan & CV", ja: "ノートと履歴書" },
     shortLabel: { en: "Resume", id: "Resume", ja: "職務経歴" },
     hint: { en: "Experience timeline & printable A4 resume", id: "Linimasa pengalaman & resume A4 siap cetak", ja: "経歴タイムラインと印刷用A4レジュメ" },
@@ -267,8 +260,8 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     id: "DESK_LAMP_WARM",
     index: "10",
     kind: "toggle-lamp",
-    focusTarget: [-0.58, 0.24, -0.24],
-    cameraPosition: [-0.42, 0.36, 0.48],
+    focusTarget: [-0.5, 0.2, -0.22],
+    cameraPosition: [-0.38, 0.36, 0.5],
     label: { en: "Warm Brass Lamp", id: "Lampu Kuningan Hangat", ja: "真鍮デスクランプ" },
     shortLabel: { en: "Lamp", id: "Lampu", ja: "ランプ" },
     hint: { en: "Toggle warm study lamp light", id: "Nyalakan/matikan lampu meja hangat", ja: "デスクランプの点灯・消灯を切替" },
@@ -283,7 +276,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     index: "11",
     kind: "toggle-theme",
     focusTarget: [0, 0.42, -0.36],
-    cameraPosition: [0, 0.44, 0.92],
+    cameraPosition: [0.06, 0.4, 0.78],
     label: { en: "Matcha Valley Window", id: "Jendela Lembah Matcha", ja: "抹茶谷の窓" },
     shortLabel: { en: "Window", id: "Jendela", ja: "窓・天気" },
     hint: { en: "Switch Midnight Rain ↔ Morning Mist", id: "Ganti Hujan Tengah Malam ↔ Kabut Pagi", ja: "深夜の雨 ↔ 朝の霧を切替" },

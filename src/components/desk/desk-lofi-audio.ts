@@ -1,282 +1,286 @@
 export interface DeskLofiAudioController {
   start: () => Promise<boolean>;
   stop: () => void;
+  setMode: (isDark: boolean) => void;
   isPlaying: () => boolean;
   dispose: () => void;
 }
 
-type AudioContextConstructor = typeof AudioContext;
-
-interface ChordVoicing {
-  notes: number[];
+type AudioContextCtor = typeof AudioContext;
+type NoiseMode = "rain" | "breeze" | "vinyl";
+type ChordVoicing = readonly [bass: number, notes: readonly number[]];
+interface AudioGraph {
+  ctx: AudioContext;
+  masterGain: GainNode;
+  rainGain: GainNode;
+  rainLowpass: BiquadFilterNode;
+  breezeGain: GainNode;
+  pianoGain: GainNode;
+  sources: AudioScheduledSourceNode[];
+  nodes: AudioNode[];
 }
 
-// Cozy Japanese Lo-Fi progression: Cmaj9 -> Am9 -> Fmaj7 -> G6
+// 8-bar Japanese jazz-lofi: Cmaj9 -> A7b13/Am9 -> Dm9 -> G13 -> Em9 -> Am9 -> Fmaj9 -> G6/9
 const CHORD_LOOP: readonly ChordVoicing[] = [
-  { notes: [261.63, 329.63, 392.0, 493.88, 587.33] },
-  { notes: [220.0, 261.63, 329.63, 392.0, 493.88] },
-  { notes: [174.61, 220.0, 261.63, 329.63, 392.0] },
-  { notes: [196.0, 246.94, 293.66, 329.63, 392.0] },
+  [130.81, [196.0, 246.94, 293.66, 329.63]], [110.0, [196.0, 246.94, 277.18, 349.23]],
+  [146.83, [174.61, 220.0, 261.63, 329.63]], [98.0, [174.61, 220.0, 246.94, 329.63]],
+  [164.81, [196.0, 246.94, 293.66, 369.99]], [110.0, [196.0, 246.94, 261.63, 329.63]],
+  [174.61, [220.0, 261.63, 329.63, 392.0]], [98.0, [220.0, 246.94, 293.66, 329.63]],
 ];
+// Kyoto glass furin wind-chime pentatonic tones: E6 / G6 / B6 / D7
+const FURIN_NOTES: readonly number[] = [1318.51, 1567.98, 1975.53, 2349.32];
+const CFG = {
+  chordMs: 3200, chimeMinMs: 7000, chimeSpanMs: 5000, fadeSec: 0.35, xfadeSec: 0.8,
+  master: 0.24, piano: 0.44, rain: 0.34, rainDarkHz: 680, rainLightHz: 420,
+  breeze: 0.16, vinyl: 0.045, silent: 0.0001,
+} as const;
 
-const CHORD_INTERVAL_MS = 3200;
-const FADE_SECONDS = 0.35;
-const MASTER_TARGET_GAIN = 0.22;
-const RAIN_TARGET_GAIN = 0.34;
-const PIANO_TARGET_GAIN = 0.42;
-
-function getAudioContextCtor(): AudioContextConstructor | null {
+const drop = (nodes: readonly AudioNode[]) => nodes.forEach((n) => n.disconnect());
+const getAudioContextCtor = (): AudioContextCtor | null => {
   if (typeof window === "undefined") return null;
-  const win = window as Window & {
-    AudioContext?: AudioContextConstructor;
-    webkitAudioContext?: AudioContextConstructor;
-  };
-  return win.AudioContext ?? win.webkitAudioContext ?? null;
-}
-
-function createRainNoiseBuffer(ctx: AudioContext): AudioBuffer {
-  const durationSec = 3;
-  const frameCount = Math.floor(ctx.sampleRate * durationSec);
-  const buffer = ctx.createBuffer(1, frameCount, ctx.sampleRate);
-  const channel = buffer.getChannelData(0);
-
-  // Soft pink-ish rain texture using a gentle running average filter
-  let b0 = 0;
-  let b1 = 0;
-  let b2 = 0;
-  for (let i = 0; i < frameCount; i += 1) {
-    const white = Math.random() * 2 - 1;
-    b0 = 0.997 * b0 + white * 0.029;
-    b1 = 0.985 * b1 + white * 0.032;
-    b2 = 0.95 * b2 + white * 0.048;
-    const sample = (b0 + b1 + b2 + white * 0.12) * 0.45;
-    channel[i] = Math.max(-1, Math.min(1, sample));
+  const w = window as Window & { AudioContext?: AudioContextCtor; webkitAudioContext?: AudioContextCtor };
+  return w.AudioContext ?? w.webkitAudioContext ?? null;
+};
+const chain = (...nodes: AudioNode[]): void => {
+  for (let i = 0; i < nodes.length - 1; i += 1) {
+    const a = nodes[i], b = nodes[i + 1];
+    if (a && b) a.connect(b);
   }
-  return buffer;
+};
+const ramp = (param: AudioParam, target: number, now: number, sec: number, exp = false): void => {
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(Math.max(CFG.silent, param.value), now);
+  if (exp) param.exponentialRampToValueAtTime(Math.max(CFG.silent, target), now + sec);
+  else param.linearRampToValueAtTime(target, now + sec);
+};
+const makeGain = (ctx: AudioContext, value: number, now: number): GainNode => {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(value, now);
+  return g;
+};
+const makeEnv = (ctx: AudioContext, t: number, atk: number, peak: number, dur: number, mid?: readonly [number, number]): GainNode => {
+  const g = makeGain(ctx, CFG.silent, t);
+  g.gain.linearRampToValueAtTime(peak, t + atk);
+  if (mid) g.gain.exponentialRampToValueAtTime(mid[1], t + mid[0]);
+  g.gain.exponentialRampToValueAtTime(CFG.silent, t + dur);
+  return g;
+};
+const makeFilter = (ctx: AudioContext, type: BiquadFilterType, hz: number, q: number, now: number, endHz?: number, dur?: number): BiquadFilterNode => {
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.setValueAtTime(hz, now);
+  f.Q.setValueAtTime(q, now);
+  if (endHz && dur) f.frequency.exponentialRampToValueAtTime(endHz, now + dur);
+  return f;
+};
+const spawnOsc = (ctx: AudioContext, type: OscillatorType, hz: number, t: number, stopAt: number, dest: AudioNode, detune = 0): OscillatorNode => {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(hz, t);
+  if (detune) osc.detune.setValueAtTime(detune, t);
+  osc.connect(dest);
+  osc.start(t);
+  osc.stop(stopAt);
+  return osc;
+};
+
+function startNoiseLoop(ctx: AudioContext, mode: NoiseMode, now: number, dest: AudioNode): AudioBufferSourceNode {
+  const len = Math.floor(ctx.sampleRate * 4);
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buffer.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, burst = 0;
+  for (let i = 0; i < len; i += 1) {
+    const w = Math.random() * 2 - 1;
+    if (mode === "vinyl") {
+      b0 = 0.94 * b0 + w * 0.012;
+      if (Math.random() < 0.00055) burst = (Math.random() > 0.5 ? 1 : -1) * (0.18 + Math.random() * 0.36);
+      ch[i] = Math.max(-1, Math.min(1, b0 + burst));
+      burst *= 0.72;
+    } else {
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.95 * b2 + w * 0.048;
+      if (mode === "rain" && Math.random() < 0.00085) burst = 0.09 + Math.random() * 0.14;
+      ch[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.11) * 0.44 + (burst > 0.001 ? w * burst : 0)));
+      burst *= 0.91;
+    }
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  src.connect(dest);
+  src.start(now);
+  return src;
 }
 
-export function createDeskLofiAudio(): DeskLofiAudioController {
-  let ctx: AudioContext | null = null;
-  let masterGain: GainNode | null = null;
-  let rainGain: GainNode | null = null;
-  let pianoGain: GainNode | null = null;
-  let compressor: DynamicsCompressorNode | null = null;
-  let rainSource: AudioBufferSourceNode | null = null;
-  let rainLowpass: BiquadFilterNode | null = null;
-  let rainHighpass: BiquadFilterNode | null = null;
-  let chordTimer: number | null = null;
-  let chordIndex = 0;
-  let playing = false;
-  let disposed = false;
+export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController {
+  let graph: AudioGraph | null = null;
+  let chordTimer: number | null = null, chimeTimer: number | null = null;
+  let chordIndex = 0, darkMode = initialDark, playing = false, disposed = false;
 
-  const ensureGraph = (): AudioContext | null => {
-    if (disposed) return null;
-    if (ctx) return ctx;
+  const clearTimers = (chords = true, chimes = true) => {
+    if (typeof window === "undefined") return;
+    if (chords && chordTimer !== null) { window.clearInterval(chordTimer); chordTimer = null; }
+    if (chimes && chimeTimer !== null) { window.clearTimeout(chimeTimer); chimeTimer = null; }
+  };
 
+  const applyAmbience = (active: AudioGraph, sec: number) => {
+    const now = active.ctx.currentTime;
+    ramp(active.rainGain.gain, darkMode ? CFG.rain : CFG.silent, now, sec);
+    ramp(active.rainLowpass.frequency, darkMode ? CFG.rainDarkHz : CFG.rainLightHz, now, sec, true);
+    ramp(active.breezeGain.gain, darkMode ? CFG.silent : CFG.breeze, now, sec);
+  };
+
+  const ensureGraph = (): AudioGraph | null => {
+    if (disposed || graph) return disposed ? null : graph;
     const AudioCtx = getAudioContextCtor();
     if (!AudioCtx) return null;
-
     try {
-      const nextCtx = new AudioCtx();
-      const nextCompressor = nextCtx.createDynamicsCompressor();
-      nextCompressor.threshold.setValueAtTime(-16, nextCtx.currentTime);
-      nextCompressor.knee.setValueAtTime(18, nextCtx.currentTime);
-      nextCompressor.ratio.setValueAtTime(3.5, nextCtx.currentTime);
-      nextCompressor.attack.setValueAtTime(0.015, nextCtx.currentTime);
-      nextCompressor.release.setValueAtTime(0.24, nextCtx.currentTime);
+      const ctx = new AudioCtx(), now = ctx.currentTime;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-16, now); comp.knee.setValueAtTime(18, now); comp.ratio.setValueAtTime(3.5, now);
+      comp.attack.setValueAtTime(0.015, now); comp.release.setValueAtTime(0.24, now);
+      const masterGain = makeGain(ctx, CFG.silent, now);
+      chain(masterGain, comp, ctx.destination);
 
-      const nextMaster = nextCtx.createGain();
-      nextMaster.gain.setValueAtTime(0.0001, nextCtx.currentTime);
-      nextMaster.connect(nextCompressor);
-      nextCompressor.connect(nextCtx.destination);
+      // Midnight rain patter on window glass
+      const rainHp = makeFilter(ctx, "highpass", 140, 0.6, now);
+      const rainLowpass = makeFilter(ctx, "lowpass", darkMode ? CFG.rainDarkHz : CFG.rainLightHz, 0.7, now);
+      const rainGain = makeGain(ctx, darkMode ? CFG.rain : CFG.silent, now);
+      chain(rainHp, rainLowpass, rainGain, masterGain);
+      const rainSrc = startNoiseLoop(ctx, "rain", now, rainHp);
 
-      const nextRainGain = nextCtx.createGain();
-      nextRainGain.gain.setValueAtTime(RAIN_TARGET_GAIN, nextCtx.currentTime);
-      nextRainGain.connect(nextMaster);
+      // Morning mist gentle breathing breeze
+      const breezeBp = makeFilter(ctx, "bandpass", 540, 1.35, now);
+      const breezeGain = makeGain(ctx, darkMode ? CFG.silent : CFG.breeze, now);
+      const breezeLfo = ctx.createOscillator(), breezeLfoG = makeGain(ctx, 130, now);
+      breezeLfo.frequency.setValueAtTime(0.13, now);
+      breezeLfo.connect(breezeLfoG); breezeLfoG.connect(breezeBp.frequency);
+      chain(breezeBp, breezeGain, masterGain);
+      const breezeSrc = startNoiseLoop(ctx, "breeze", now, breezeBp);
+      breezeLfo.start(now);
 
-      const nextRainHighpass = nextCtx.createBiquadFilter();
-      nextRainHighpass.type = "highpass";
-      nextRainHighpass.frequency.setValueAtTime(140, nextCtx.currentTime);
-      nextRainHighpass.Q.setValueAtTime(0.6, nextCtx.currentTime);
+      // Subtle vintage vinyl dust/crackle (~0.045 gain, 2400 Hz bandpass)
+      const vinylBp = makeFilter(ctx, "bandpass", 2400, 1.1, now);
+      const vinylGain = makeGain(ctx, CFG.vinyl, now);
+      chain(vinylBp, vinylGain, masterGain);
+      const vinylSrc = startNoiseLoop(ctx, "vinyl", now, vinylBp);
 
-      const nextRainLowpass = nextCtx.createBiquadFilter();
-      nextRainLowpass.type = "lowpass";
-      nextRainLowpass.frequency.setValueAtTime(720, nextCtx.currentTime);
-      nextRainLowpass.Q.setValueAtTime(0.7, nextCtx.currentTime);
+      const pianoGain = makeGain(ctx, CFG.piano, now);
+      pianoGain.connect(masterGain);
 
-      nextRainHighpass.connect(nextRainLowpass);
-      nextRainLowpass.connect(nextRainGain);
-
-      const nextRainSource = nextCtx.createBufferSource();
-      nextRainSource.buffer = createRainNoiseBuffer(nextCtx);
-      nextRainSource.loop = true;
-      nextRainSource.connect(nextRainHighpass);
-      nextRainSource.start(nextCtx.currentTime);
-
-      const nextPianoGain = nextCtx.createGain();
-      nextPianoGain.gain.setValueAtTime(PIANO_TARGET_GAIN, nextCtx.currentTime);
-      nextPianoGain.connect(nextMaster);
-
-      ctx = nextCtx;
-      compressor = nextCompressor;
-      masterGain = nextMaster;
-      rainGain = nextRainGain;
-      rainHighpass = nextRainHighpass;
-      rainLowpass = nextRainLowpass;
-      rainSource = nextRainSource;
-      pianoGain = nextPianoGain;
-
-      return nextCtx;
-    } catch {
-      return null;
-    }
+      graph = {
+        ctx, masterGain, rainGain, rainLowpass, breezeGain, pianoGain,
+        sources: [rainSrc, breezeSrc, breezeLfo, vinylSrc],
+        nodes: [
+          rainSrc, rainHp, rainLowpass, rainGain, breezeSrc, breezeBp, breezeLfo,
+          breezeLfoG, breezeGain, vinylSrc, vinylBp, vinylGain, pianoGain, masterGain, comp,
+        ],
+      };
+      return graph;
+    } catch { return null; }
   };
 
   const triggerChord = () => {
-    if (!ctx || !pianoGain || !playing || disposed) return;
+    if (!graph || !playing || disposed) return;
     const voicing = CHORD_LOOP[chordIndex % CHORD_LOOP.length];
     if (!voicing) return;
     chordIndex = (chordIndex + 1) % CHORD_LOOP.length;
 
-    const baseTime = ctx.currentTime + 0.03;
-    const noteGainPeak = 0.16 / Math.max(1, voicing.notes.length * 0.45);
+    const [bassHz, notes] = voicing;
+    const { ctx, pianoGain } = graph;
+    const t0 = ctx.currentTime + 0.03, dur = 3.05;
 
-    voicing.notes.forEach((freq, idx) => {
-      if (!ctx || !pianoGain) return;
-      const startTime = baseTime + idx * 0.034;
-      const duration = 2.95;
+    // Gentle warm bass root note
+    const bFilt = makeFilter(ctx, "lowpass", 380, 0.7, t0, 200, dur);
+    const bEnv = makeEnv(ctx, t0, 0.06, 0.135, dur, [0.72, 0.072]);
+    const bHarmG = makeGain(ctx, 0.11, t0);
+    chain(bFilt, bEnv, pianoGain); bHarmG.connect(bFilt);
+    const bOsc = spawnOsc(ctx, "sine", bassHz, t0, t0 + dur + 0.06, bFilt);
+    const bHarm = spawnOsc(ctx, "triangle", bassHz * 2, t0, t0 + dur + 0.06, bHarmG);
+    bOsc.onended = () => drop([bOsc, bHarm, bHarmG, bFilt, bEnv]);
 
-      const oscFundamental = ctx.createOscillator();
-      oscFundamental.type = "sine";
-      oscFundamental.frequency.setValueAtTime(freq, startTime);
-      oscFundamental.detune.setValueAtTime((idx % 2 === 0 ? -1 : 1) * 2.5, startTime);
-
-      const oscOvertone = ctx.createOscillator();
-      oscOvertone.type = "triangle";
-      oscOvertone.frequency.setValueAtTime(freq * 2, startTime);
-      oscOvertone.detune.setValueAtTime((idx % 2 === 0 ? 1 : -1) * 3.5, startTime);
-
-      const overtoneGain = ctx.createGain();
-      overtoneGain.gain.setValueAtTime(0.14, startTime);
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1180, startTime);
-      filter.frequency.exponentialRampToValueAtTime(520, startTime + duration);
-      filter.Q.setValueAtTime(0.8, startTime);
-
-      const env = ctx.createGain();
-      env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(noteGainPeak, startTime + 0.075);
-      env.gain.exponentialRampToValueAtTime(noteGainPeak * 0.48, startTime + 0.65);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      oscFundamental.connect(filter);
-      oscOvertone.connect(overtoneGain);
-      overtoneGain.connect(filter);
-      filter.connect(env);
-      env.connect(pianoGain);
-
-      oscFundamental.start(startTime);
-      oscOvertone.start(startTime);
-      oscFundamental.stop(startTime + duration + 0.08);
-      oscOvertone.stop(startTime + duration + 0.08);
-
-      oscFundamental.onended = () => {
-        oscFundamental.disconnect();
-        oscOvertone.disconnect();
-        overtoneGain.disconnect();
-        filter.disconnect();
-        env.disconnect();
-      };
+    // Warm Rhodes chord notes: bell-tine attack, low-pass sweep & organic strum
+    const peak = 0.16 / Math.max(1, notes.length * 0.48), cutoff = darkMode ? 1160 : 1420;
+    notes.forEach((hz, idx) => {
+      const t = t0 + idx * 0.036 + Math.random() * 0.016;
+      const filt = makeFilter(ctx, "lowpass", cutoff, 0.85, t, 450, dur);
+      const env = makeEnv(ctx, t, 0.045, peak, dur, [0.6, peak * 0.46]);
+      const bodyG = makeGain(ctx, 0.13, t), tineG = makeEnv(ctx, t, 0.008, 0.085, 0.18);
+      chain(filt, env, pianoGain); bodyG.connect(filt); tineG.connect(filt);
+      const detune = (idx % 2 ? 2.4 : -2.4) + (Math.random() - 0.5) * 2;
+      const main = spawnOsc(ctx, "sine", hz, t, t + dur + 0.06, filt, detune);
+      const body = spawnOsc(ctx, "triangle", hz * 2, t, t + dur + 0.06, bodyG, idx % 2 ? -3.2 : 3.2);
+      const tine = spawnOsc(ctx, "sine", hz * (hz < 260 ? 4 : 3), t, t + 0.24, tineG);
+      main.onended = () => drop([main, body, bodyG, tine, tineG, filt, env]);
     });
   };
 
-  const clearChordTimer = () => {
-    if (chordTimer !== null) {
-      window.clearInterval(chordTimer);
-      chordTimer = null;
-    }
+  const triggerFurinChime = () => {
+    if (!graph || !playing || darkMode || disposed) return;
+    const hz = FURIN_NOTES[Math.floor(Math.random() * FURIN_NOTES.length)];
+    if (hz === undefined) return;
+    const { ctx, masterGain } = graph;
+    const t = ctx.currentTime + 0.02;
+    const env = makeEnv(ctx, t, 0.008, 0.028, 2.2), rimG = makeGain(ctx, 0.14, t);
+    rimG.gain.exponentialRampToValueAtTime(CFG.silent, t + 0.45);
+    chain(rimG, env, masterGain);
+    const osc = spawnOsc(ctx, "sine", hz, t, t + 2.25, env);
+    const rim = spawnOsc(ctx, "sine", hz * 2.756, t, t + 0.5, rimG);
+    osc.onended = () => drop([osc, rim, rimG, env]);
+  };
+
+  const scheduleNextChime = () => {
+    clearTimers(false, true);
+    if (!playing || darkMode || disposed || typeof window === "undefined") return;
+    chimeTimer = window.setTimeout(() => {
+      chimeTimer = null;
+      triggerFurinChime();
+      scheduleNextChime();
+    }, CFG.chimeMinMs + Math.random() * CFG.chimeSpanMs);
   };
 
   const start = async (): Promise<boolean> => {
-    if (disposed) return false;
-    const activeCtx = ensureGraph();
-    if (!activeCtx || !masterGain) return false;
-
+    const active = disposed ? null : ensureGraph();
+    if (!active) return false;
     try {
-      if (activeCtx.state === "suspended") {
-        await activeCtx.resume();
+      if (active.ctx.state === "suspended") await active.ctx.resume();
+      if (disposed || graph !== active || active.ctx.state !== "running") return false;
+      ramp(active.masterGain.gain, CFG.master, active.ctx.currentTime, CFG.fadeSec);
+      applyAmbience(active, CFG.fadeSec);
+      if (!playing) {
+        playing = true;
+        clearTimers(true, false);
+        triggerChord();
+        chordTimer = window.setInterval(triggerChord, CFG.chordMs);
+        if (!darkMode) scheduleNextChime();
       }
-      if (activeCtx.state !== "running") {
-        return false;
-      }
-
-      const now = activeCtx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(MASTER_TARGET_GAIN, now + FADE_SECONDS);
-
-      playing = true;
-      clearChordTimer();
-      triggerChord();
-      chordTimer = window.setInterval(triggerChord, CHORD_INTERVAL_MS);
       return true;
-    } catch {
-      playing = false;
-      return false;
-    }
+    } catch { playing = false; return false; }
   };
 
   const stop = () => {
-    playing = false;
-    clearChordTimer();
-    if (!ctx || !masterGain) return;
-    try {
-      const now = ctx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(0.0001, now + FADE_SECONDS);
-    } catch {
-      // Ignore Web Audio scheduling errors during teardown
-    }
+    playing = false; clearTimers();
+    if (graph) { try { ramp(graph.masterGain.gain, CFG.silent, graph.ctx.currentTime, CFG.fadeSec); } catch {} }
   };
 
-  const isPlaying = () => playing;
+  const setMode = (isDark: boolean) => {
+    if (disposed || darkMode === isDark) return;
+    darkMode = isDark;
+    if (graph) { try { applyAmbience(graph, CFG.xfadeSec); } catch {} }
+    if (darkMode) clearTimers(false, true);
+    else if (playing) scheduleNextChime();
+  };
 
   const dispose = () => {
     if (disposed) return;
-    disposed = true;
-    playing = false;
-    clearChordTimer();
-
-    try {
-      rainSource?.stop();
-    } catch {
-      // Source may already be stopped
-    }
-    rainSource?.disconnect();
-    rainHighpass?.disconnect();
-    rainLowpass?.disconnect();
-    rainGain?.disconnect();
-    pianoGain?.disconnect();
-    masterGain?.disconnect();
-    compressor?.disconnect();
-
-    const closingCtx = ctx;
-    ctx = null;
-    masterGain = null;
-    rainGain = null;
-    pianoGain = null;
-    compressor = null;
-    rainSource = null;
-    rainLowpass = null;
-    rainHighpass = null;
-
-    if (closingCtx && closingCtx.state !== "closed") {
-      void closingCtx.close().catch(() => {});
-    }
+    disposed = true; playing = false; clearTimers();
+    const active = graph; graph = null;
+    if (!active) return;
+    for (const src of active.sources) { try { src.stop(); } catch {} }
+    drop(active.nodes);
+    if (active.ctx.state !== "closed") void active.ctx.close().catch(() => {});
   };
 
-  return { start, stop, isPlaying, dispose };
+  return { start, stop, setMode, isPlaying: () => playing, dispose };
 }

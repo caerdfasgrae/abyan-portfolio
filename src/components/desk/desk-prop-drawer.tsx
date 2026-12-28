@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { DeskPropSpec } from "@/components/desk/desk-props";
@@ -10,71 +10,75 @@ export interface DeskPropDrawerProps {
   prop: DeskPropSpec | null;
   locale: Locale;
   onClose: () => void;
+  onPrev?: () => void;
+  onNext?: () => void;
+  tourPosition?: string;
 }
 
 const DRAWER_COPY: Record<
   Locale,
-  {
-    closeLabel: string;
-    detailsHeading: string;
-    linksHeading: string;
-    defaultCta: string;
-    wipLabel: string;
-  }
+  { closeLabel: string; detailsHeading: string; linksHeading: string; defaultCta: string; wipLabel: string; prev: string; next: string; tourLabel: string }
 > = {
   en: {
-    closeLabel: "Close inspector drawer",
-    detailsHeading: "Notes & Highlights",
-    linksHeading: "Public Links",
-    defaultCta: "Open Case Study",
-    wipLabel: "Work in Progress",
+    closeLabel: "Close inspector drawer", detailsHeading: "Notes & Highlights", linksHeading: "Public Links",
+    defaultCta: "Open Case Study", wipLabel: "Work in Progress", prev: "Previous", next: "Next", tourLabel: "Guided exhibition tour",
   },
   id: {
-    closeLabel: "Tutup panel inspeksi",
-    detailsHeading: "Catatan & Poin Utama",
-    linksHeading: "Tautan Publik",
-    defaultCta: "Buka Studi Kasus",
-    wipLabel: "Sedang Dikerjakan",
+    closeLabel: "Tutup panel inspeksi", detailsHeading: "Catatan & Poin Utama", linksHeading: "Tautan Publik",
+    defaultCta: "Buka Studi Kasus", wipLabel: "Sedang Dikerjakan", prev: "Sebelumnya", next: "Berikutnya", tourLabel: "Tur pameran terpandu",
   },
   ja: {
-    closeLabel: "インスペクタを閉じる",
-    detailsHeading: "メモとハイライト",
-    linksHeading: "公開リンク",
-    defaultCta: "ケーススタディを見る",
-    wipLabel: "制作中",
+    closeLabel: "インスペクタを閉じる", detailsHeading: "メモとハイライト", linksHeading: "公開リンク",
+    defaultCta: "ケーススタディを見る", wipLabel: "制作中", prev: "前へ", next: "次へ", tourLabel: "ガイド付き展示ツアー",
   },
 };
 
-export function DeskPropDrawer({ prop, locale, onClose }: DeskPropDrawerProps) {
+export function DeskPropDrawer({
+  prop,
+  locale,
+  onClose,
+  onPrev,
+  onNext,
+  tourPosition,
+}: DeskPropDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const isOpen = prop !== null;
   const copy = DRAWER_COPY[locale];
 
   useEffect(() => {
     if (!isOpen) return;
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+    return () => window.clearTimeout(focusTimer);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "Escape") {
         onClose();
+      } else if (event.key === "ArrowLeft" && onPrev) {
+        event.preventDefault();
+        onPrev();
+      } else if (event.key === "ArrowRight" && onNext) {
+        event.preventDefault();
+        onNext();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 30);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.clearTimeout(focusTimer);
-    };
-  }, [isOpen, onClose]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose, onNext, onPrev]);
 
   const bullets = prop ? prop.bullets[locale] : [];
   const primaryHref = prop?.primaryHref ? prop.primaryHref(locale) : null;
   const primaryLabel = prop?.primaryCta ? prop.primaryCta[locale] : copy.defaultCta;
   const wipNotice = prop?.wipNotice ? prop.wipNotice[locale] : null;
   const externalLinks = prop?.externalLinks ?? [];
+  const hasTour = Boolean(onPrev && onNext);
 
   return (
     <div
@@ -177,16 +181,44 @@ export function DeskPropDrawer({ prop, locale, onClose }: DeskPropDrawerProps) {
               ) : null}
             </div>
 
-            {primaryHref ? (
-              <footer className="border-t border-hairline bg-rail px-5 py-4 sm:px-6">
-                <Link
-                  href={primaryHref}
-                  onClick={onClose}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-matcha px-5 py-2.5 text-sm font-medium text-on-matcha transition-colors duration-150 hover:bg-matcha-hover"
-                >
-                  <span>{primaryLabel}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
+            {primaryHref || hasTour ? (
+              <footer className="flex flex-col gap-3 border-t border-hairline bg-rail px-5 py-4 sm:px-6">
+                {primaryHref ? (
+                  <Link
+                    href={primaryHref}
+                    onClick={onClose}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-matcha px-5 py-2.5 text-sm font-medium text-on-matcha transition-colors duration-150 hover:bg-matcha-hover"
+                  >
+                    <span>{primaryLabel}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : null}
+
+                {hasTour ? (
+                  <nav aria-label={copy.tourLabel} className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={onPrev}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
+                    >
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{copy.prev}</span>
+                    </button>
+                    {tourPosition ? (
+                      <span className="font-mono font-tabular text-xs tracking-[0.12em] text-muted">
+                        {tourPosition}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={onNext}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-matcha hover:text-matcha"
+                    >
+                      <span>{copy.next}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  </nav>
+                ) : null}
               </footer>
             ) : null}
           </>

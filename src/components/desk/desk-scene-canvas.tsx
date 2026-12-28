@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ACESFilmicToneMapping, Clock, Color, DirectionalLight, FogExp2,
-  HemisphereLight, MathUtils, type Object3D, PerspectiveCamera,
-  PointLight, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, BoxGeometry, Clock, Color, DirectionalLight, FogExp2,
+  HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, type Object3D,
+  PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Raycaster,
+  Scene, SpotLight, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import type { Locale } from "@/i18n";
 import { DESK_PROPS, type DeskPropId } from "./desk-props";
@@ -12,191 +13,172 @@ import { createDeskScreenTextures } from "./desk-screen-textures";
 import { createProceduralDeskScene } from "./desk-procedural-room";
 import { loadOptionalDeskGlbBundles } from "./desk-glb-loader";
 
+export type DeskCameraPreset = "overview" | "workspace" | "lofi" | "window";
 export interface DeskSceneCanvasProps {
-  locale: Locale;
-  isDark: boolean;
-  lampOn: boolean;
-  audioPlaying: boolean;
-  selectedPropId: DeskPropId | null;
-  resetToken: number;
-  figurineNodToken: number;
-  onSelectProp: (id: DeskPropId) => void;
-  onHoverProp: (id: DeskPropId | null) => void;
+  locale: Locale; isDark: boolean; lampOn: boolean; audioPlaying: boolean;
+  selectedPropId: DeskPropId | null; cameraPreset: DeskCameraPreset;
+  resetToken: number; figurineNodToken: number;
+  onSelectProp: (id: DeskPropId) => void; onHoverProp: (id: DeskPropId | null) => void;
   onModeFallback?: (fallback: boolean) => void;
 }
 
-const DEFAULT_TARGET = new Vector3(0, 0.92, -0.15);
-const DEFAULT_AZ = 0.2;
-const DEFAULT_POL = 1.24;
-const DEFAULT_RAD = 4.15;
-const MIN_AZ = MathUtils.degToRad(-32);
-const MAX_AZ = MathUtils.degToRad(32);
-const MIN_POL = MathUtils.degToRad(58);
-const MAX_POL = MathUtils.degToRad(82);
-const DARK_BG = new Color("#0d1816");
-const LIGHT_BG = new Color("#e7ebe6");
-
+const PRESETS: Record<DeskCameraPreset, { az: number; pol: number; rad: number; tgt: [number, number, number] }> = {
+  overview: { az: 0.12, pol: 1.18, rad: 1.78, tgt: [0.0, 0.25, -0.08] },
+  workspace: { az: -0.06, pol: 1.13, rad: 1.16, tgt: [0.04, 0.18, -0.02] },
+  lofi: { az: -0.34, pol: 1.16, rad: 1.08, tgt: [-0.42, 0.12, -0.02] },
+  window: { az: 0.14, pol: 1.38, rad: 1.18, tgt: [0.0, 0.52, -0.36] },
+};
+const MIN_AZ = MathUtils.degToRad(-32), MAX_AZ = MathUtils.degToRad(32), MIN_POL = MathUtils.degToRad(58), MAX_POL = MathUtils.degToRad(82);
+const THEME_LIGHT = {
+  dark: { bg: new Color("#0b1514"), sky: new Color("#4c6b7a"), gnd: new Color("#182420"), key: new Color("#88b8d6"), fog: 0.055, hemi: 0.55, keyI: 0.95, lampOn: 4.2, mon: 0.62, lantern: 1.15, expOn: 1.12, expOff: 1.04, env: 0.52 },
+  light: { bg: new Color("#e6ebe5"), sky: new Color("#f7faf6"), gnd: new Color("#9eab9d"), key: new Color("#ffe6bc"), fog: 0.032, hemi: 1.12, keyI: 2.15, lampOn: 1.45, mon: 0.12, lantern: 0.08, expOn: 1.04, expOff: 1.04, env: 0.85 },
+};
 const FALLBACK_COPY: Record<Locale, { title: string; body: string }> = {
   en: { title: "Calm Static Studio View", body: "Motion or WebGL2 is unavailable here. Use the Quick Prop Explorer below to inspect every project and artifact." },
   id: { title: "Tampilan Studio Statis", body: "Animasi atau WebGL2 tidak tersedia di perangkat ini. Gunakan Penjelajah Objek di bawah untuk melihat setiap proyek." },
   ja: { title: "静止スタジオビュー", body: "この環境ではモーションまたはWebGL2が無効です。下のクイックエクスプローラーから各アイテムを確認できます。" },
 };
+const ENV_PANELS = [
+  [0.18, 2.2, 2.2, -2.5, 1.35, -0.9, "#ffb96a", 2.4], // warm brass bounce
+  [3.8, 2.2, 0.18, 0.4, 1.9, -3.4, "#9cc8dc", 1.8],   // cool sky window
+  [6.0, 0.18, 6.0, 0, -2.4, 0, "#2d4a3f", 0.9],       // soft pine floor
+  [5.0, 0.18, 4.0, 0, 3.2, 0.8, "#dfd7c8", 0.85],     // subtle ceiling fill
+] as const;
 
 function findPropId(obj: Object3D | null): DeskPropId | null {
-  for (let cur = obj; cur; cur = cur.parent) {
-    const id = cur.userData?.propId;
-    if (typeof id === "string" && id in DESK_PROPS) return id as DeskPropId;
-  }
+  for (let cur = obj; cur; cur = cur.parent) { const id = cur.userData?.propId; if (typeof id === "string" && id in DESK_PROPS) return id as DeskPropId; }
   return null;
 }
-
 function writeOrbitPos(az: number, pol: number, rad: number, tgt: Vector3, out: Vector3) {
-  const sinP = Math.sin(pol);
-  out.set(tgt.x + rad * sinP * Math.sin(az), tgt.y + rad * Math.cos(pol), tgt.z + rad * sinP * Math.cos(az));
+  const s = Math.sin(pol); out.set(tgt.x + rad * s * Math.sin(az), tgt.y + rad * Math.cos(pol), tgt.z + rad * s * Math.cos(az));
+}
+function bakeStudioEnvironment(renderer: WebGLRenderer) {
+  const pmrem = new PMREMGenerator(renderer), envScene = new Scene();
+  envScene.background = new Color("#121f1c");
+  const geos: BoxGeometry[] = [], mats: MeshBasicMaterial[] = [];
+  for (const [w, h, d, x, y, z, hex, gain] of ENV_PANELS) {
+    const g = new BoxGeometry(w, h, d), m = new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(gain) }), mesh = new Mesh(g, m);
+    mesh.position.set(x, y, z); envScene.add(mesh); geos.push(g); mats.push(m);
+  }
+  const envRT = pmrem.fromScene(envScene, 0.04);
+  return { texture: envRT.texture, dispose: () => { envRT.dispose(); pmrem.dispose(); geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); } };
+}
+function createCinemaRig(scene: Scene, res: number) {
+  const lamp = new SpotLight("#FFB96A", 4.2, 2.8, Math.PI * 0.36, 0.72, 1.6);
+  lamp.position.set(-0.46, 0.29, -0.22); lamp.target.position.set(-0.2, 0, 0.02);
+  lamp.castShadow = true; lamp.shadow.mapSize.set(res, res); lamp.shadow.bias = -0.0005; lamp.shadow.normalBias = 0.015;
+  Object.assign(lamp.shadow.camera, { near: 0.08, far: 2.8 });
+  const key = new DirectionalLight("#88b8d6", 0.95);
+  key.position.set(0.55, 1.3, -1.75); key.target.position.set(0, 0.06, 0);
+  key.castShadow = true; key.shadow.mapSize.set(res, res); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.015;
+  Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.1, bottom: -1.1, near: 0.2, far: 5.5 });
+  const monitor = new PointLight("#7ed6a5", 0.62, 1.1, 2); monitor.position.set(-0.08, 0.24, 0.06);
+  const lantern = new PointLight("#ffad66", 1.15, 2.4, 1.8); lantern.position.set(0.76, 0.78, -0.18);
+  const hemi = new HemisphereLight("#4c6b7a", "#182420", 0.55);
+  scene.add(hemi, key, key.target, lamp, lamp.target, monitor, lantern);
+  return { lamp, key, monitor, lantern, hemi };
 }
 
 export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const propsRef = useRef(props);
-  propsRef.current = props;
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const tooltipTextRef = useRef<HTMLSpanElement | null>(null);
+  const propsRef = useRef(props); propsRef.current = props;
   const [fallbackActive, setFallbackActive] = useState(false);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const container = containerRef.current; if (!container) return;
     const triggerFallback = () => { setFallbackActive(true); propsRef.current.onModeFallback?.(true); };
-
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let glOk = false;
     try { glOk = Boolean(document.createElement("canvas").getContext("webgl2", { powerPreference: "low-power" })); } catch { glOk = false; }
     if (reduced || !glOk) { triggerFallback(); return; }
-    setFallbackActive(false);
-    propsRef.current.onModeFallback?.(false);
+    setFallbackActive(false); propsRef.current.onModeFallback?.(false);
 
     const constrained = window.innerWidth < 768 || (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4);
     let renderer: WebGLRenderer;
-    try {
-      renderer = new WebGLRenderer({ antialias: !constrained, alpha: false, powerPreference: "low-power" });
-    } catch { triggerFallback(); return; }
-
+    try { renderer = new WebGLRenderer({ antialias: !constrained, alpha: false, powerPreference: "low-power" }); } catch { triggerFallback(); return; }
     renderer.setPixelRatio(constrained ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping;
     const canvas = renderer.domElement;
     canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
     canvas.setAttribute("aria-label", "Interactive 3D developer desk scene");
     container.appendChild(canvas);
 
-    const scene = new Scene();
-    const fog = new FogExp2(DARK_BG.getHex(), 0.068);
-    scene.fog = fog;
-    scene.background = DARK_BG.clone();
-    const camera = new PerspectiveCamera(42, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 40);
+    const scene = new Scene(), studioEnv = bakeStudioEnvironment(renderer);
+    scene.environment = studioEnv.texture;
+    const bgColor = (propsRef.current.isDark ? THEME_LIGHT.dark.bg : THEME_LIGHT.light.bg).clone();
+    const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? 0.055 : 0.032);
+    scene.fog = fog; scene.background = bgColor;
+    const camera = new PerspectiveCamera(37, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.08, 25);
     renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight), false);
 
-    const hemi = new HemisphereLight("#5c7a8c", "#182420", 0.65);
-    const keyDir = new DirectionalLight("#9ab8d4", 0.9);
-    keyDir.position.set(2.8, 3.8, -2.2);
-    const rimDir = new DirectionalLight("#6f9982", 0.38);
-    rimDir.position.set(-3.2, 2.1, 2.6);
-    const lamp = new PointLight("#FFB96A", 3.2, 7.5, 1.6);
-    lamp.position.set(-1.18, 1.68, -0.35);
-    scene.add(hemi, keyDir, rimDir, lamp);
-
+    const rig = createCinemaRig(scene, constrained ? 512 : 1024);
     const screens = createDeskScreenTextures(propsRef.current.isDark);
     const handles = createProceduralDeskScene(screens, propsRef.current.isDark);
     scene.add(handles.root);
     const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens);
+    const figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
 
-    const applyLighting = (dark: boolean, lampOn: boolean) => {
-      const bg = dark ? DARK_BG : LIGHT_BG;
-      if (scene.background instanceof Color) scene.background.copy(bg);
-      else scene.background = bg.clone();
-      fog.color.copy(bg);
-      fog.density = dark ? 0.068 : 0.042;
-      hemi.color.set(dark ? "#5c7a8c" : "#f7faf6");
-      hemi.groundColor.set(dark ? "#182420" : "#a8b3a6");
-      hemi.intensity = dark ? 0.65 : 1.18;
-      keyDir.color.set(dark ? "#9ab8d4" : "#fff1d6");
-      keyDir.intensity = dark ? 0.9 : 1.72;
-      rimDir.color.set(dark ? "#6f9982" : "#c7d8cf");
-      rimDir.intensity = dark ? 0.38 : 0.52;
-      lamp.intensity = dark ? (lampOn ? 3.2 : 0.08) : lampOn ? 1.1 : 0.0;
-      renderer.toneMappingExposure = dark ? 1.08 : 1.02;
-      if (handles.windowRainMesh) handles.windowRainMesh.visible = dark;
-      handles.setTheme(dark, lampOn);
+    const lerpLights = (dark: boolean, lampOn: boolean, a: number) => {
+      const t = dark ? THEME_LIGHT.dark : THEME_LIGHT.light;
+      bgColor.lerp(t.bg, a); fog.color.copy(bgColor); fog.density = MathUtils.lerp(fog.density, t.fog, a);
+      rig.hemi.color.lerp(t.sky, a); rig.hemi.groundColor.lerp(t.gnd, a); rig.hemi.intensity = MathUtils.lerp(rig.hemi.intensity, t.hemi, a);
+      rig.key.color.lerp(t.key, a); rig.key.intensity = MathUtils.lerp(rig.key.intensity, t.keyI, a);
+      rig.lamp.intensity = MathUtils.lerp(rig.lamp.intensity, lampOn ? t.lampOn : 0, a);
+      rig.monitor.intensity = MathUtils.lerp(rig.monitor.intensity, t.mon, a); rig.lantern.intensity = MathUtils.lerp(rig.lantern.intensity, t.lantern, a);
+      renderer.toneMappingExposure = MathUtils.lerp(renderer.toneMappingExposure, lampOn ? t.expOn : t.expOff, a);
+      scene.environmentIntensity = MathUtils.lerp(scene.environmentIntensity, t.env, a);
     };
-    applyLighting(propsRef.current.isDark, propsRef.current.lampOn);
+    handles.setTheme(propsRef.current.isDark, propsRef.current.lampOn);
+    lerpLights(propsRef.current.isDark, propsRef.current.lampOn, 1);
 
-    let az = DEFAULT_AZ, pol = DEFAULT_POL, rad = DEFAULT_RAD;
-    const goalTarget = DEFAULT_TARGET.clone(), goalCam = new Vector3();
-    const curTarget = DEFAULT_TARGET.clone(), curCam = new Vector3();
-    let mode: "orbit" | "focus" = "orbit";
-    writeOrbitPos(az, pol, rad, DEFAULT_TARGET, curCam);
-    camera.position.copy(curCam);
-    camera.lookAt(curTarget);
+    const initP = PRESETS[propsRef.current.cameraPreset];
+    let az = initP.az, pol = initP.pol, rad = initP.rad, mode: "orbit" | "focus" = "orbit";
+    const presetTarget = new Vector3(initP.tgt[0], initP.tgt[1], initP.tgt[2]);
+    const goalTarget = presetTarget.clone(), goalCam = new Vector3(), curTarget = presetTarget.clone(), curCam = new Vector3();
+    writeOrbitPos(az, pol, rad + 0.34, presetTarget, curCam); // opening dolly-in 2.12 -> 1.78
+    camera.position.copy(curCam); camera.lookAt(curTarget);
 
-    let lastDark = propsRef.current.isDark, lastLamp = propsRef.current.lampOn;
-    let lastSelected = propsRef.current.selectedPropId;
-    let lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken;
-    let nodTimer = 0;
-
-    const raycaster = new Raycaster();
-    const ndc = new Vector2(-10, -10);
-    let dragging = false, ptrId: number | null = null, prevX = 0, prevY = 0, travel = 0;
-    let hovered: DeskPropId | null = null;
+    let lastDark = propsRef.current.isDark, lastLamp = propsRef.current.lampOn, lastPreset = propsRef.current.cameraPreset;
+    let lastSelected: DeskPropId | null = null, lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken, nodTimer = 0;
+    const raycaster = new Raycaster(), ndc = new Vector2(-10, -10), projVec = new Vector3();
+    let dragging = false, ptrId: number | null = null, prevX = 0, prevY = 0, travel = 0, hovered: DeskPropId | null = null;
+    let pointerIsMouse = false, ptrNormX = 0, ptrNormY = 0, parAz = 0, parPol = 0;
+    let ringOp = 0, tipOp = 0, tipX = -999, tipY = -999, lastTipText = "";
 
     const updateNdc = (cx: number, cy: number) => {
-      const r = canvas.getBoundingClientRect();
-      if (r.width && r.height) ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      const r = canvas.getBoundingClientRect(); if (r.width && r.height) ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     };
-    const pick = () => {
-      raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(handles.interactiveRoots, true)[0];
-      return hit ? findPropId(hit.object) : null;
-    };
-    const setHover = (next: DeskPropId | null) => {
-      if (next !== hovered) { hovered = next; propsRef.current.onHoverProp(next); }
-      if (!dragging) canvas.style.cursor = next ? "pointer" : "grab";
-    };
-
-    const onDown = (e: PointerEvent) => {
-      dragging = true; ptrId = e.pointerId; prevX = e.clientX; prevY = e.clientY; travel = 0;
+    const pick = () => { raycaster.setFromCamera(ndc, camera); const hit = raycaster.intersectObjects(handles.interactiveRoots, true)[0]; return hit ? findPropId(hit.object) : null; };
+    const setHover = (next: DeskPropId | null) => { if (next !== hovered) { hovered = next; propsRef.current.onHoverProp(next); } if (!dragging) canvas.style.cursor = next ? "pointer" : "grab"; };
+    const ac = new AbortController(), sig = { signal: ac.signal };
+    canvas.addEventListener("pointerdown", (e) => {
+      pointerIsMouse = e.pointerType === "mouse"; dragging = true; ptrId = e.pointerId; prevX = e.clientX; prevY = e.clientY; travel = 0;
       canvas.setPointerCapture?.(e.pointerId); canvas.style.cursor = "grabbing";
-    };
-    const onMove = (e: PointerEvent) => {
-      updateNdc(e.clientX, e.clientY);
+    }, sig);
+    canvas.addEventListener("pointermove", (e) => {
+      pointerIsMouse = e.pointerType === "mouse"; updateNdc(e.clientX, e.clientY);
+      if (pointerIsMouse) { ptrNormX = MathUtils.clamp(ndc.x, -1, 1); ptrNormY = MathUtils.clamp(ndc.y, -1, 1); }
       if (dragging && e.pointerId === ptrId) {
-        const dx = e.clientX - prevX, dy = e.clientY - prevY;
-        prevX = e.clientX; prevY = e.clientY; travel += Math.hypot(dx, dy);
-        if (travel >= 6) { mode = "orbit"; goalTarget.copy(DEFAULT_TARGET); }
-        az = MathUtils.clamp(az - dx * 0.0052, MIN_AZ, MAX_AZ);
-        pol = MathUtils.clamp(pol - dy * 0.0044, MIN_POL, MAX_POL);
-        return;
+        const dx = e.clientX - prevX, dy = e.clientY - prevY; prevX = e.clientX; prevY = e.clientY; travel += Math.hypot(dx, dy);
+        if (travel >= 6) { mode = "orbit"; goalTarget.copy(presetTarget); }
+        az = MathUtils.clamp(az - dx * 0.0046, MIN_AZ, MAX_AZ); pol = MathUtils.clamp(pol - dy * 0.0038, MIN_POL, MAX_POL); return;
       }
-      setHover(pick());
-    };
+      if (pointerIsMouse) setHover(pick());
+    }, sig);
     const onUp = (e: PointerEvent) => {
       const clicked = dragging && e.pointerId === ptrId && travel < 6;
       if (ptrId !== null) { try { canvas.releasePointerCapture?.(ptrId); } catch { /* noop */ } }
       dragging = false; ptrId = null;
       if (clicked) { updateNdc(e.clientX, e.clientY); const p = pick(); if (p) propsRef.current.onSelectProp(p); }
-      setHover(pick());
+      setHover(pointerIsMouse ? pick() : null);
     };
-    const onLeave = () => { if (!dragging) setHover(null); };
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault(); mode = "orbit"; rad = MathUtils.clamp(rad + e.deltaY * 0.0022, 2.25, 5.5);
-    };
-    const onContextLost = (e: Event) => { e.preventDefault(); triggerFallback(); };
-
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
-    canvas.addEventListener("pointerleave", onLeave);
-    canvas.addEventListener("wheel", onWheel, { passive: false });
-    canvas.addEventListener("webglcontextlost", onContextLost);
-
+    canvas.addEventListener("pointerup", onUp, sig); canvas.addEventListener("pointercancel", onUp, sig);
+    canvas.addEventListener("pointerleave", () => { ptrNormX = 0; ptrNormY = 0; if (!dragging) setHover(null); }, sig);
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); mode = "orbit"; goalTarget.copy(presetTarget); rad = MathUtils.clamp(rad + e.deltaY * 0.0014, 0.85, 2.35); }, { passive: false, signal: ac.signal });
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); triggerFallback(); }, sig);
     const resizeObs = new ResizeObserver(() => {
       const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
       camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
@@ -205,77 +187,97 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
     let inView = true, visible = document.visibilityState === "visible", rafId: number | null = null, elapsed = 0;
     const clock = new Clock();
-
     const frame = () => {
       if (!inView || !visible) { rafId = null; return; }
       const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
       const latest = propsRef.current;
-
-      if (latest.isDark !== lastDark || latest.lampOn !== lastLamp) {
-        lastDark = latest.isDark; lastLamp = latest.lampOn; applyLighting(lastDark, lastLamp);
-      }
-      if (latest.resetToken !== lastReset) {
-        lastReset = latest.resetToken; mode = "orbit";
-        az = DEFAULT_AZ; pol = DEFAULT_POL; rad = DEFAULT_RAD; goalTarget.copy(DEFAULT_TARGET);
+      if (latest.isDark !== lastDark || latest.lampOn !== lastLamp) { lastDark = latest.isDark; lastLamp = latest.lampOn; handles.setTheme(lastDark, lastLamp); }
+      if (latest.resetToken !== lastReset || latest.cameraPreset !== lastPreset) {
+        lastReset = latest.resetToken; lastPreset = latest.cameraPreset;
+        const p = PRESETS[lastPreset]; az = p.az; pol = p.pol; rad = p.rad; presetTarget.set(p.tgt[0], p.tgt[1], p.tgt[2]); mode = "orbit"; goalTarget.copy(presetTarget);
       }
       if (latest.selectedPropId !== lastSelected) {
         lastSelected = latest.selectedPropId;
         if (lastSelected) {
           const s = DESK_PROPS[lastSelected]; mode = "focus";
-          goalTarget.set(s.focusTarget[0], s.focusTarget[1], s.focusTarget[2]);
-          goalCam.set(s.cameraPosition[0], s.cameraPosition[1], s.cameraPosition[2]);
-        } else { mode = "orbit"; goalTarget.copy(DEFAULT_TARGET); }
+          goalTarget.set(s.focusTarget[0], s.focusTarget[1], s.focusTarget[2]); goalCam.set(s.cameraPosition[0], s.cameraPosition[1], s.cameraPosition[2]);
+        } else { mode = "orbit"; goalTarget.copy(presetTarget); }
       }
       if (latest.figurineNodToken !== lastNod) { lastNod = latest.figurineNodToken; nodTimer = 0.9; }
 
-      const damp = 1 - Math.exp(-5.5 * dt);
-      if (mode === "orbit") writeOrbitPos(az, pol, rad, goalTarget, goalCam);
-      curTarget.lerp(goalTarget, damp); curCam.lerp(goalCam, damp);
-      camera.position.copy(curCam); camera.lookAt(curTarget);
+      lerpLights(lastDark, lastLamp, 1 - Math.exp(-5.4 * dt));
+      const idlePar = mode === "orbit" && !dragging && pointerIsMouse, pd = 1 - Math.exp(-4.5 * dt);
+      parAz = MathUtils.lerp(parAz, idlePar ? -ptrNormX * 0.024 : 0, pd); parPol = MathUtils.lerp(parPol, idlePar ? -ptrNormY * 0.015 : 0, pd);
+      if (mode === "orbit") writeOrbitPos(az + parAz, MathUtils.clamp(pol + parPol, MIN_POL - 0.02, MAX_POL + 0.02), rad, goalTarget, goalCam);
+      const damp = 1 - Math.exp(-5.2 * dt);
+      curTarget.lerp(goalTarget, damp); curCam.lerp(goalCam, damp); camera.position.copy(curCam); camera.lookAt(curTarget);
 
+      if (handles.hoverRing) {
+        const ringId = hovered ?? latest.selectedPropId, showRing = ringId !== null && ringId !== "DESK_WINDOW_VALLEY";
+        if (showRing) {
+          const ft = DESK_PROPS[ringId].focusTarget, rd = ringOp < 0.02 ? 1 : 1 - Math.exp(-12 * dt);
+          handles.hoverRing.position.set(MathUtils.lerp(handles.hoverRing.position.x, ft[0], rd), 0.004, MathUtils.lerp(handles.hoverRing.position.z, ft[2], rd));
+        }
+        ringOp = MathUtils.lerp(ringOp, showRing ? 0.82 : 0, 1 - Math.exp(-10 * dt));
+        handles.hoverRing.visible = ringOp > 0.01;
+        if (handles.hoverRing.visible) { handles.hoverRing.rotation.z += dt * 0.65; if (!Array.isArray(handles.hoverRing.material)) handles.hoverRing.material.opacity = ringOp; }
+      }
       if (latest.audioPlaying && handles.vinylDisc) handles.vinylDisc.rotation.y += dt * 1.65;
       if (handles.figurineGroup) {
+        const b = Math.sin(elapsed * 2.1); handles.figurineGroup.scale.set(1 - b * 0.01, 1 + b * 0.018, 1 - b * 0.01);
         if (nodTimer > 0) {
-          nodTimer = Math.max(0, nodTimer - dt);
-          const p = 1 - nodTimer / 0.9;
-          handles.figurineGroup.rotation.x = Math.sin(p * Math.PI * 3) * 0.16 * (1 - p);
-        } else handles.figurineGroup.rotation.x = 0;
+          nodTimer = Math.max(0, nodTimer - dt); const p = 1 - nodTimer / 0.9;
+          handles.figurineGroup.rotation.x = Math.sin(p * Math.PI * 3) * 0.18 * (1 - p);
+          handles.figurineGroup.position.y = figBaseY + Math.abs(Math.sin(p * Math.PI * 2)) * 0.012 * (1 - p);
+        } else { handles.figurineGroup.rotation.x = MathUtils.lerp(handles.figurineGroup.rotation.x, 0, Math.min(1, dt * 8)); handles.figurineGroup.position.y = figBaseY + Math.max(0, b) * 0.0025; }
       }
 
-      handles.steamUpdate(dt, elapsed);
+      handles.update(dt, elapsed, latest.isDark, latest.lampOn, latest.audioPlaying);
       screens.update(elapsed, latest.isDark);
       renderer.render(scene, camera);
+
+      const tipEl = tooltipRef.current, tipTextEl = tooltipTextRef.current;
+      if (tipEl && tipTextEl) {
+        let showTip = false;
+        if (hovered && pointerIsMouse && !dragging) {
+          const spec = DESK_PROPS[hovered], ft = spec.focusTarget; projVec.set(ft[0], ft[1] + 0.11, ft[2]).project(camera);
+          if (projVec.z >= -1 && projVec.z <= 1) {
+            showTip = true;
+            const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight), td = tipOp < 0.02 ? 1 : 1 - Math.exp(-16 * dt);
+            tipX = MathUtils.lerp(tipX, MathUtils.clamp((projVec.x * 0.5 + 0.5) * w, 88, Math.max(88, w - 88)), td);
+            tipY = MathUtils.lerp(tipY, MathUtils.clamp((-projVec.y * 0.5 + 0.5) * h, 68, Math.max(68, h - 96)), td);
+            const txt = `${spec.index} · ${spec.label[latest.locale]}`; if (txt !== lastTipText) { lastTipText = txt; tipTextEl.textContent = txt; }
+          }
+        }
+        tipOp = MathUtils.lerp(tipOp, showTip ? 1 : 0, 1 - Math.exp(-14 * dt));
+        tipEl.style.opacity = tipOp > 0.01 ? tipOp.toFixed(3) : "0";
+        if (tipOp > 0.01) tipEl.style.transform = `translate3d(${tipX.toFixed(1)}px, ${tipY.toFixed(1)}px, 0) translate(-50%, -100%)`;
+      }
       rafId = window.requestAnimationFrame(frame);
     };
 
     const startLoop = () => { if (rafId === null && inView && visible) { clock.getDelta(); rafId = window.requestAnimationFrame(frame); } };
-    const io = new IntersectionObserver((entries) => { inView = entries[0] ? entries[0].isIntersecting : true; if (inView) startLoop(); }, { threshold: 0.05 });
+    const io = new IntersectionObserver((e) => { inView = e[0] ? e[0].isIntersecting : true; if (inView) startLoop(); }, { threshold: 0.05 });
     io.observe(container);
-    const onVis = () => { visible = document.visibilityState === "visible"; if (visible) startLoop(); };
-    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("visibilitychange", () => { visible = document.visibilityState === "visible"; if (visible) startLoop(); }, sig);
     startLoop();
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      document.removeEventListener("visibilitychange", onVis);
-      io.disconnect(); resizeObs.disconnect();
-      canvas.removeEventListener("pointerdown", onDown);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("wheel", onWheel);
-      canvas.removeEventListener("webglcontextlost", onContextLost);
-      cleanupGlb(); handles.dispose(); screens.dispose(); renderer.dispose();
+      ac.abort(); io.disconnect(); resizeObs.disconnect(); scene.environment = null;
+      cleanupGlb(); handles.dispose(); screens.dispose(); studioEnv.dispose(); renderer.dispose();
       if (canvas.parentNode === container) container.removeChild(canvas);
     };
   }, []);
 
   const copy = FALLBACK_COPY[props.locale];
   return (
-    <div ref={containerRef} className="relative h-full w-full min-h-[420px] select-none overflow-hidden">
+    <div ref={containerRef} className="relative h-full w-full select-none overflow-hidden">
+      <div ref={tooltipRef} aria-hidden="true" style={{ opacity: 0, transform: "translate3d(-999px, -999px, 0)" }} className="pointer-events-none absolute top-0 left-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-matcha/45 bg-rail/95 px-2.5 py-1 font-mono text-[11px] font-medium text-ink shadow-md will-change-transform">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-matcha" /><span ref={tooltipTextRef} />
+      </div>
       {fallbackActive ? (
-        <div className="flex h-full min-h-[420px] w-full flex-col items-center justify-center border border-hairline bg-rail px-6 py-12 text-center" role="status">
+        <div className="flex h-full w-full flex-col items-center justify-center bg-canvas px-6 py-12 text-center" role="status">
           <p className="editorial-kicker mb-3">Phase 2 · Fallback</p>
           <h2 className="font-display text-2xl font-medium text-ink">{copy.title}</h2>
           <p className="mt-2 max-w-md text-sm text-muted">{copy.body}</p>

@@ -1,18 +1,20 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { DeskSceneCanvasProps } from "./desk-scene-canvas";
+import type { DeskCameraPreset, DeskSceneCanvasProps } from "./desk-scene-canvas";
+
+export type { DeskCameraPreset, DeskSceneCanvasProps };
 
 function DeskLoadingSkeleton() {
   return (
     <div
-      className="flex h-full min-h-[420px] w-full flex-col items-center justify-center border border-hairline bg-rail px-6 py-12 text-center"
+      className="flex h-full w-full flex-col items-center justify-center bg-canvas px-6 text-center"
       role="status"
       aria-live="polite"
     >
       <div className="mb-4 h-px w-12 bg-matcha/60" aria-hidden="true" />
       <p className="font-mono text-xs tracking-[0.14em] text-muted uppercase">
-        Loading 3D Desk Studio…
+        Loading Kyoto 3D Studio…
       </p>
       <p className="mt-2 font-mono text-[11px] text-muted/80">
         Midnight Lo-Fi · Morning Mist

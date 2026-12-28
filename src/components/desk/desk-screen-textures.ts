@@ -15,183 +15,208 @@ interface ScreenCanvas {
   texture: CanvasTexture;
 }
 
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const SANS = "system-ui, -apple-system, sans-serif";
+const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as const;
+
 function makeScreen(width: number, height: number): ScreenCanvas {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    throw new Error("Could not initialize 2D canvas context for desk screen texture");
-  }
+  if (!ctx) throw new Error("Could not initialize 2D canvas context for desk screen texture");
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
   return { canvas, ctx, texture };
 }
 
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  const rr = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
   ctx.closePath();
 }
 
-function drawArisuScreen(s: ScreenCanvas, isDark: boolean, blinkOn: boolean): void {
+function fillRRect(
+  ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number,
+  fill: string | CanvasGradient, stroke?: string, lw = 1,
+): void {
+  ctx.fillStyle = fill;
+  rrect(ctx, x, y, w, h, r);
+  ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string): void {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function txt(
+  ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
+  color: string, font: string, align: CanvasTextAlign = "left",
+): void {
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.font = font;
+  ctx.fillText(text, x, y);
+}
+
+function drawArisuScreen(s: ScreenCanvas, isDark: boolean, tick: number): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = isDark ? "#0d1614" : "#f4f7f5";
+  ctx.fillStyle = isDark ? "#08100d" : "#0e1915";
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = isDark ? "#162420" : "#dde7e2";
-  ctx.fillRect(0, 0, w, 34);
-  ["#e57373", "#f0b96a", "#6fb58f"].forEach((color, idx) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(20 + idx * 18, 17, 5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.fillStyle = isDark ? "#b8d0c5" : "#254037";
-  ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText("arisu-mcp  ·  local-first study", 84, 21);
 
-  ctx.fillStyle = isDark ? "#13201c" : "#e7efeb";
-  roundedRect(ctx, 16, 48, 148, h - 64, 10);
-  ctx.fill();
-  ctx.fillStyle = isDark ? "#87c9a7" : "#236b4a";
-  ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText("NODES", 28, 72);
-  [["computer-use", "READY"], ["arisu-flow", "IDLE"], ["watch-sync", "WIP"]].forEach(([name, status], i) => {
-    const y = 98 + i * 48;
-    ctx.fillStyle = isDark ? "#1b2e28" : "#d8e5de";
-    roundedRect(ctx, 26, y, 128, 36, 7);
-    ctx.fill();
-    ctx.fillStyle = isDark ? "#e2eee8" : "#182923";
-    ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(name ?? "", 34, y + 16);
-    ctx.fillStyle = status === "WIP" ? "#e8b468" : "#67c294";
-    ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(status ?? "", 34, y + 30);
+  // macOS window header bar
+  ctx.fillStyle = isDark ? "#12201b" : "#182922";
+  ctx.fillRect(0, 0, w, 38);
+  ctx.fillStyle = "rgba(130,212,168,0.14)";
+  ctx.fillRect(0, 37, w, 1);
+  ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 22 + i * 19, 19, 5.5, c));
+  txt(ctx, "arisu-mcp  ·  kyoto-study", 88, 23, "#cde0d6", `600 13px ${MONO}`);
+  fillRRect(ctx, w - 122, 9, 106, 20, 10, "rgba(110,206,155,0.16)");
+  txt(ctx, "● LOCAL MCP", w - 110, 22, "#7be0ab", `700 10px ${MONO}`);
+
+  // Left MCP node graph sidebar
+  fillRRect(ctx, 16, 52, 184, h - 68, 12, "#101c18", "rgba(138,209,162,0.18)");
+  txt(ctx, "MCP NODE GRAPH", 30, 74, "#7fd3a6", `700 11px ${MONO}`);
+  ctx.strokeStyle = "rgba(127,211,166,0.35)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(39, 106);
+  ctx.lineTo(39, 212);
+  ctx.stroke();
+
+  ([
+    ["computer-use", "READY · SOCK", "#6dd49e"],
+    ["arisu-flow", "ACTIVE · DAG", "#7ec4d4"],
+    ["watch-sync", "WIP · ZEPP", "#f0b462"],
+  ] as const).forEach(([name, status, c], i) => {
+    const y = 88 + i * 54;
+    fillRRect(ctx, 48, y, 140, 42, 8, "#172822");
+    dot(ctx, 39, y + 21, 4.5, c);
+    txt(ctx, name, 58, y + 18, "#edf6f1", `600 12px ${MONO}`);
+    txt(ctx, status, 58, y + 33, c, `600 10px ${MONO}`);
   });
 
-  ctx.fillStyle = isDark ? "#0a120f" : "#ffffff";
-  roundedRect(ctx, 178, 48, w - 194, h - 64, 10);
-  ctx.fill();
-  const lines = [
-    "$ arisu flow status",
-    "✓ MCP bridge: local socket ready",
-    "✓ Tools: screen, input, shell",
-    "✓ Guardrails: active",
-    "",
-    '$ echo "Tokyo ↔ Jakarta"',
-    "  Calm software, warm matcha.",
-  ];
-  lines.forEach((line, idx) => {
-    ctx.fillStyle =
-      idx === 0 || idx === 5
-        ? (isDark ? "#ffb96a" : "#b56a1c")
-        : line.startsWith("✓")
-          ? (isDark ? "#7fd3a6" : "#1d7a4f")
-          : (isDark ? "#cfe0d7" : "#273b33");
-    ctx.font = "500 13px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillText(line, 194, 82 + idx * 28);
-  });
-  ctx.fillStyle = isDark ? "#ffb96a" : "#254037";
-  ctx.fillText(blinkOn ? "> _" : ">", 194, 282);
+  // Animated activity equalizer bars
+  txt(ctx, "LO-FI / ACTIVITY", 30, 274, "#7a9e8d", `600 10px ${MONO}`);
+  for (let i = 0; i < 12; i++) {
+    const bh = Math.round(10 + (0.28 + 0.72 * Math.abs(Math.sin(tick * 0.65 + i * 0.72))) * 34);
+    fillRRect(ctx, 30 + i * 13, 326 - bh, 8, bh, 3, i % 3 === 0 ? "#f2b866" : "#6ed49e");
+  }
+
+  // Right terminal / IDE pane
+  fillRRect(ctx, 214, 52, w - 230, h - 68, 12, "#0b1411", "rgba(138,209,162,0.16)");
+  fillRRect(ctx, 214, 52, w - 230, 30, 12, "#13221d");
+  ctx.fillRect(214, 70, w - 230, 12);
+  txt(ctx, "terminal  ·  arisu-flow/session.ts", 230, 71, "#9bc2b0", `600 11px ${MONO}`);
+  ([
+    ["$ arisu-mcp start --local", "#ffb96a"],
+    ["✓ bridge: unix://arisu.sock ready", "#7ee0ab"],
+    ["✓ tools: screen · input · workflow", "#7ee0ab"],
+    ["✓ guardrails: confirm-gate active", "#7ee0ab"],
+    ["$ arisu flow run study-sync", "#ffb96a"],
+    ["  nodes: [computer-use] → [arisu-flow]", "#cde2d8"],
+    ["  note: calm craft · Tokyo ↔ Jakarta", "#9fc2b2"],
+  ] as const).forEach(([line, c], i) => txt(ctx, line, 232, 114 + i * 30, c, `500 14px ${MONO}`));
+  txt(ctx, ">", 232, 332, "#ffb96a", `700 14px ${MONO}`);
+  if (tick % 4 < 2) { ctx.fillStyle = "#7ee0ab"; ctx.fillRect(248, 319, 9, 16); }
   texture.needsUpdate = true;
 }
 
-function drawCelenganScreen(s: ScreenCanvas, isDark: boolean): void {
+function drawCelenganScreen(s: ScreenCanvas): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = isDark ? "#101a16" : "#f7f5f0";
+  ctx.fillStyle = "#FFFDF8";
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = isDark ? "#7fd3a6" : "#1d6b47";
-  ctx.font = "700 18px system-ui, -apple-system, sans-serif";
-  ctx.fillText("CelenganKita", 22, 46);
-  ctx.fillStyle = isDark ? "#93ada0" : "#5c7066";
-  ctx.font = "500 12px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Shared monthly goals", 22, 66);
+  txt(ctx, "09:41", 24, 34, "#1d2e26", `700 13px ${SANS}`);
+  fillRRect(ctx, w / 2 - 46, 14, 92, 24, 12, "#111614");
+  dot(ctx, w / 2 + 26, 26, 4.5, "#24352d");
+  fillRRect(ctx, w - 44, 24, 20, 10, 3, "#1d2e26");
+  txt(ctx, "CelenganKita", 22, 74, "#1a4231", `800 22px ${SANS}`);
+  txt(ctx, "Shared household vault", 22, 94, "#697a70", `500 13px ${SANS}`);
 
-  // Balance card
-  ctx.fillStyle = isDark ? "#1a2d25" : "#1e4b38";
-  roundedRect(ctx, 20, 88, w - 40, 112, 16);
-  ctx.fill();
-  ctx.fillStyle = "#b9d7c8";
-  ctx.font = "500 12px system-ui, -apple-system, sans-serif";
-  ctx.fillText("SHARED BALANCE", 36, 118);
-  ctx.fillStyle = "#f5f8f6";
-  ctx.font = "700 28px system-ui, -apple-system, sans-serif";
-  ctx.fillText("78% Saved", 36, 158);
-  ctx.fillStyle = "#8de0b3";
-  ctx.font = "500 12px system-ui, -apple-system, sans-serif";
-  ctx.fillText("On track this month", 36, 182);
+  const grad = ctx.createLinearGradient(20, 112, w - 20, 272);
+  grad.addColorStop(0, "#173c2e");
+  grad.addColorStop(1, "#235440");
+  fillRRect(ctx, 20, 112, w - 40, 158, 22, grad);
+  txt(ctx, "SHARED BALANCE", 38, 142, "#a8d2bf", `600 11px ${SANS}`);
+  fillRRect(ctx, w - 92, 126, 54, 24, 12, "rgba(240,138,60,0.24)");
+  txt(ctx, "76%", w - 77, 143, "#ffbc78", `700 13px ${MONO}`);
+  txt(ctx, "Rp 6.450.000", 38, 186, "#fffdf8", `800 30px ${SANS}`);
+  txt(ctx, "Monthly goal · Rp 8.500.000", 38, 212, "#b9dbc9", `500 12px ${SANS}`);
+  fillRRect(ctx, 38, 230, w - 76, 12, 6, "rgba(255,255,255,0.18)");
+  fillRRect(ctx, 38, 230, Math.round((w - 76) * 0.76), 12, 6, "#ef8a3c");
 
-  // Progress bars
-  const goals: Array<[string, number, string]> = [
-    ["Kyoto Trip", 0.82, "#7fd3a6"],
-    ["Home Fund", 0.64, "#f2b86d"],
-    ["Emergency", 0.91, "#7cc0d8"],
-  ];
-  goals.forEach(([label, pct, color], i) => {
-    const y = 236 + i * 74;
-    ctx.fillStyle = isDark ? "#172620" : "#ebe8e0";
-    roundedRect(ctx, 20, y, w - 40, 58, 12);
-    ctx.fill();
-    ctx.fillStyle = isDark ? "#dfece5" : "#1e2e27";
-    ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-    ctx.fillText(label, 34, y + 24);
-    ctx.fillStyle = isDark ? "#9cb5a9" : "#566b60";
-    ctx.fillText(`${Math.round(pct * 100)}%`, w - 66, y + 24);
-    ctx.fillStyle = isDark ? "#263d33" : "#d3dfd8";
-    roundedRect(ctx, 34, y + 36, w - 68, 9, 4.5);
-    ctx.fill();
-    ctx.fillStyle = color;
-    roundedRect(ctx, 34, y + 36, Math.max(12, (w - 68) * pct), 9, 4.5);
-    ctx.fill();
+  txt(ctx, "RECENT OCR RECEIPTS", 24, 304, "#5f7067", `700 12px ${SANS}`);
+  ([
+    ["Grocery Receipt", "OCR · Verified today", "-48rb", "#c85630", "#f4dfd4"],
+    ["Dream Savings", "Shared auto-transfer", "+500rb", "#1d734b", "#d9efe3"],
+    ["Matcha & Bento", "OCR · Split 50/50", "-62rb", "#c85630", "#f4dfd4"],
+  ] as const).forEach(([title, sub, amt, c, bg], i) => {
+    const y = 320 + i * 82;
+    fillRRect(ctx, 20, y, w - 40, 68, 16, "#f5f0e5");
+    dot(ctx, 48, y + 34, 13, bg);
+    dot(ctx, 48, y + 34, 4.5, c);
+    txt(ctx, title, 72, y + 30, "#1c2c24", `700 14px ${SANS}`);
+    txt(ctx, sub, 72, y + 49, "#6e7e75", `500 12px ${SANS}`);
+    txt(ctx, amt, w - 34, y + 40, c, `700 15px ${MONO}`, "right");
   });
+  ctx.textAlign = "left";
+  fillRRect(ctx, w / 2 - 48, h - 20, 96, 5, 2.5, "#d5cfc1");
   texture.needsUpdate = true;
 }
 
-function drawAmazfitScreen(s: ScreenCanvas, isDark: boolean, now: Date): void {
+function drawAmazfitScreen(s: ScreenCanvas, now: Date): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = isDark ? "#070b0a" : "#111b18";
+  const cx = w / 2, cy = h / 2 - 6, r = 116;
+  ctx.fillStyle = "#050807";
   ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#1c2f27";
+  ctx.lineWidth = 3;
+  rrect(ctx, 8, 8, w - 16, h - 16, 40);
+  ctx.stroke();
+
+  const sec = now.getSeconds();
+  const start = -Math.PI / 2, end = start + (sec / 60) * Math.PI * 2;
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = "#16261f";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#76d6a1";
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(cx, cy, r, start, Math.max(start + 0.06, end)); ctx.stroke();
+  dot(ctx, cx + Math.cos(end) * r, cy + Math.sin(end) * r, 5, "#d8ffea");
 
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
-  const ss = String(now.getSeconds()).padStart(2, "0");
+  const ss = String(sec).padStart(2, "0");
+  const dateStr = `${DAYS[now.getDay()] ?? "MON"} · ${String(now.getDate()).padStart(2, "0")} ${MONTHS[now.getMonth()] ?? "DEC"}`;
 
-  ctx.strokeStyle = isDark ? "#2d4c3e" : "#4f856b";
-  ctx.lineWidth = 4;
-  roundedRect(ctx, 10, 10, w - 20, h - 20, 34);
-  ctx.stroke();
-
-  ctx.fillStyle = "#e8b468";
-  ctx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("WIP · ZEPP OS", w / 2, 54);
-
-  ctx.fillStyle = "#f2faf5";
-  ctx.font = "700 54px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText(`${hh}:${mm}`, w / 2, 146);
-
-  ctx.fillStyle = "#7fd3a6";
-  ctx.font = "600 28px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText(`:${ss}`, w / 2, 190);
-
-  ctx.fillStyle = "#95b2a4";
-  ctx.font = "500 14px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Arisu Watch Concept", w / 2, 236);
+  txt(ctx, "Arisu", cx, 88, "#9bd8b8", `600 16px ${SANS}`, "center");
+  txt(ctx, `${hh}:${mm}`, cx, 162, "#f4fbf7", `700 56px ${MONO}`, "center");
+  txt(ctx, `:${ss}`, cx, 198, "#76d6a1", `700 24px ${MONO}`, "center");
+  txt(ctx, dateStr, cx, 224, "#789688", `600 12px ${MONO}`, "center");
+  fillRRect(ctx, cx - 72, 242, 144, 28, 14, "rgba(217,102,76,0.24)", "#d9664c", 1.5);
+  txt(ctx, "WIP · ZEPP OS", cx, 260, "#ffd9ce", `700 12px ${MONO}`, "center");
   ctx.textAlign = "left";
   texture.needsUpdate = true;
 }
@@ -199,90 +224,70 @@ function drawAmazfitScreen(s: ScreenCanvas, isDark: boolean, now: Date): void {
 function drawHandheldScreen(s: ScreenCanvas, isDark: boolean): void {
   const { ctx, canvas, texture } = s;
   const { width: w, height: h } = canvas;
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  if (isDark) {
-    grad.addColorStop(0, "#102421");
-    grad.addColorStop(1, "#1e3a33");
-  } else {
-    grad.addColorStop(0, "#245443");
-    grad.addColorStop(1, "#3b755d");
+  const px = 6, sunX = 258, sunY = 74;
+  const bands = isDark
+    ? ["#1e1530", "#3a2042", "#753147", "#b84e44", "#df7f47", "#f2b863"]
+    : ["#244c49", "#3d6f66", "#6b9983", "#b8b07b", "#e3b36e", "#f7d794"];
+  bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * 18, w, 20); });
+
+  ctx.fillStyle = isDark ? "#ffde8a" : "#fff4cc";
+  for (let dy = -24; dy <= 24; dy += px) {
+    const span = Math.floor(Math.sqrt(Math.max(0, 576 - dy * dy)) / px) * px;
+    ctx.fillRect(sunX - span, sunY + dy, span * 2, px);
   }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = isDark ? "#281f38" : "#2e5450";
+  ctx.fillRect(0, 108, w, 30);
+  ctx.fillStyle = isDark ? "#f2b35e" : "#ffe6a3";
+  for (let row = 0; row < 4; row++) ctx.fillRect(sunX - (22 - row * 4) + (row % 2) * 4, 112 + row * 6, 44 - row * 8, 4);
 
-  ctx.strokeStyle = "rgba(255, 214, 153, 0.45)";
-  ctx.lineWidth = 3;
-  roundedRect(ctx, 14, 14, w - 28, h - 28, 12);
-  ctx.stroke();
+  const hill = (baseY: number, amp: number, freq: number, phase: number, color: string) => {
+    ctx.fillStyle = color;
+    for (let x = 0; x < w; x += px) {
+      const y = Math.round((baseY - Math.sin(x * freq + phase) * amp) / px) * px;
+      ctx.fillRect(x, y, px, h - y);
+    }
+  };
+  hill(114, 22, 0.014, 0.4, isDark ? "#28393a" : "#3a6354");
+  hill(138, 16, 0.019, 2.2, isDark ? "#1a2b27" : "#274d3e");
+  hill(156, 10, 0.026, 4.1, "#101e1a");
+  ctx.fillStyle = "#0a1411";
+  [44, 72, 116, 314, 344].forEach((tx, i) => {
+    const th = 24 + (i % 3) * 8;
+    ctx.fillRect(tx, 152 - th, 6, th);
+    ctx.fillRect(tx - 6, 158 - th, 18, 12);
+    ctx.fillRect(tx - 12, 166 - th, 30, 10);
+  });
 
-  ctx.fillStyle = "#ffd38f";
-  ctx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText("UNITY · AR SHOWCASE", 30, 56);
-
-  ctx.fillStyle = "#f2faf5";
-  ctx.font = "700 28px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Changhong AR", 30, 102);
-
-  ctx.fillStyle = "#b8d9c8";
-  ctx.font = "500 14px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Interactive 3D product preview", 30, 134);
-
-  ctx.fillStyle = "#7fd3a6";
-  ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-  ctx.fillText("PRESS TO INSPECT", 30, 162);
+  fillRRect(ctx, 12, 10, 224, 28, 7, "rgba(8,16,13,0.74)");
+  txt(ctx, "CHANGHONG AR · UNITY", 24, 29, "#ffd98a", `700 12px ${MONO}`);
+  fillRRect(ctx, 12, h - 32, 174, 22, 6, "rgba(8,16,13,0.74)");
+  txt(ctx, "▶ INSPECT 3D BUILD", 22, h - 17, "#8ce0b2", `700 11px ${MONO}`);
   texture.needsUpdate = true;
 }
 
 export function createDeskScreenTextures(initialDark: boolean): DeskScreenTextures {
-  const arisu = makeScreen(512, 320);
-  const celengan = makeScreen(256, 512);
-  const amazfit = makeScreen(256, 288);
-  const handheld = makeScreen(384, 192);
+  const arisu = makeScreen(640, 384), celengan = makeScreen(320, 600);
+  const amazfit = makeScreen(288, 320), handheld = makeScreen(384, 192);
+  let lastDark = initialDark, lastSecond = -1, lastTick = -1;
 
-  let lastDark = initialDark;
-  let lastSecond = -1;
-  let lastBlink = true;
-
-  drawArisuScreen(arisu, initialDark, true);
-  drawCelenganScreen(celengan, initialDark);
-  drawAmazfitScreen(amazfit, initialDark, new Date());
+  drawArisuScreen(arisu, initialDark, 0);
+  drawCelenganScreen(celengan);
+  drawAmazfitScreen(amazfit, new Date());
   drawHandheldScreen(handheld, initialDark);
 
   const update = (elapsed: number, isDark: boolean): void => {
     const themeChanged = isDark !== lastDark;
-    if (themeChanged) {
-      lastDark = isDark;
-      drawCelenganScreen(celengan, isDark);
-      drawHandheldScreen(handheld, isDark);
-    }
-
-    const blinkOn = Math.floor(elapsed * 2) % 2 === 0;
-    if (themeChanged || blinkOn !== lastBlink) {
-      lastBlink = blinkOn;
-      drawArisuScreen(arisu, isDark, blinkOn);
-    }
-
-    const now = new Date();
-    const sec = now.getSeconds();
-    if (themeChanged || sec !== lastSecond) {
-      lastSecond = sec;
-      drawAmazfitScreen(amazfit, isDark, now);
-    }
+    if (themeChanged) { lastDark = isDark; drawHandheldScreen(handheld, isDark); }
+    const tick = Math.floor(elapsed * 4);
+    if (themeChanged || tick !== lastTick) { lastTick = tick; drawArisuScreen(arisu, isDark, tick); }
+    const now = new Date(), sec = now.getSeconds();
+    if (themeChanged || sec !== lastSecond) { lastSecond = sec; drawAmazfitScreen(amazfit, now); }
   };
 
   const dispose = (): void => {
-    arisu.texture.dispose();
-    celengan.texture.dispose();
-    amazfit.texture.dispose();
-    handheld.texture.dispose();
+    arisu.texture.dispose(); celengan.texture.dispose();
+    amazfit.texture.dispose(); handheld.texture.dispose();
   };
 
-  return {
-    arisu: arisu.texture,
-    celengan: celengan.texture,
-    amazfit: amazfit.texture,
-    handheld: handheld.texture,
-    update,
-    dispose,
-  };
+  return { arisu: arisu.texture, celengan: celengan.texture, amazfit: amazfit.texture, handheld: handheld.texture, update, dispose };
 }

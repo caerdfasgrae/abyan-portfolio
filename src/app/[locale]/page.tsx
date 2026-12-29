@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ExperienceTimeline } from "@/components/home/experience-timeline";
 import { HonorsSection } from "@/components/home/honors-section";
 import { MatchaHero } from "@/components/home/matcha-hero";
+import { StudioDeskInvitation } from "@/components/home/studio-desk-invitation";
 import { SystemsShowcase } from "@/components/home/systems-showcase";
 import { EditorialScrollChoreography } from "@/components/motion/editorial-scroll-choreography";
 import { getDictionary, isLocale } from "@/i18n";
@@ -21,8 +22,9 @@ export default async function HomeLocalePage({
     <EditorialScrollChoreography>
       <MatchaHero locale={locale} dict={dict} />
       <SystemsShowcase locale={locale} dict={dict} />
-      <HonorsSection dict={dict} />
-      <ExperienceTimeline dict={dict} />
+      <HonorsSection locale={locale} dict={dict} />
+      <ExperienceTimeline locale={locale} dict={dict} />
+      <StudioDeskInvitation locale={locale} />
     </EditorialScrollChoreography>
   );
 }

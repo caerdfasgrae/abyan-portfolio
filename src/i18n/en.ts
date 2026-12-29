@@ -20,7 +20,7 @@ export const en: Dictionary = {
     switchThemeToLight: "Switch to light mode",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    railTagline: "Software Engineer · Full-Stack & Agent Tooling",
+    railTagline: "Software Engineer · Full-Stack & MCP",
   },
   hero: {
     locationLine: "Jakarta, Indonesia · Software Engineer",

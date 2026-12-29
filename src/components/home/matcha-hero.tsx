@@ -11,26 +11,26 @@ interface ProofItem {
 
 const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
   en: [
-    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
-    { value: "PeDaS 2026", label: "1st Place National (APTIKOM × PANDI)" },
-    { value: "Open Source", label: "Arisu AI (MCP & YAML) · CelenganKita" },
+    { value: "PT Softem", label: "Java 21 / Spring Boot Intern" },
+    { value: "PeDaS 2026", label: "1st Place National · APTIKOM × PANDI" },
+    { value: "Open Source", label: "Arisu MCP & YAML · CelenganKita" },
   ],
   id: [
-    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
-    { value: "PeDaS 2026", label: "Juara 1 Nasional (APTIKOM × PANDI)" },
-    { value: "Open Source", label: "Arisu AI (MCP & YAML) · CelenganKita" },
+    { value: "PT Softem", label: "Magang Java 21 / Spring Boot" },
+    { value: "PeDaS 2026", label: "Juara 1 Nasional · APTIKOM × PANDI" },
+    { value: "Open Source", label: "Arisu MCP & YAML · CelenganKita" },
   ],
   ja: [
-    { value: "PT Softem", label: "ソフトウェアエンジニア・インターン (Java 21 / Spring)" },
-    { value: "PeDaS 2026", label: "全国第1位 (APTIKOM × PANDI)" },
-    { value: "Open Source", label: "Arisu AI (MCP・YAML) · CelenganKita" },
+    { value: "PT Softem", label: "Java 21 / Spring Boot インターン" },
+    { value: "PeDaS 2026", label: "全国第1位 · APTIKOM × PANDI" },
+    { value: "Open Source", label: "Arisu MCP・YAML · CelenganKita" },
   ],
 };
 
 const HERO_KICKER: Record<Locale, string> = {
-  en: "00 / INTRO",
-  id: "00 / PROFIL",
-  ja: "00 / プロフィール",
+  en: "01 / INTRO",
+  id: "01 / PROFIL",
+  ja: "01 / プロフィール",
 };
 
 const HERO_DESK_CTA: Record<Locale, string> = {
@@ -53,7 +53,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
   return (
     <section
       id="intro"
-      className="relative flex min-h-[calc(100dvh-65px)] scroll-mt-[65px] items-center overflow-hidden bg-canvas lg:min-h-dvh lg:scroll-mt-0"
+      className="relative flex min-h-[calc(100dvh-65px)] scroll-mt-[74px] items-center overflow-hidden bg-canvas lg:min-h-dvh lg:scroll-mt-0"
     >
       <MatchaKomorebiLoader ariaLabel={dict.hero.sceneCaption} />
 
@@ -114,7 +114,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             </Link>
             <Link
               href={`/${locale}/desk`}
-              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-matcha/45 bg-matcha/10 px-4 py-2.5 text-xs font-semibold text-ink hover:border-matcha hover:bg-matcha/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm"
+              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-matcha/55 bg-canvas/88 px-4 py-2.5 text-xs font-semibold text-ink shadow-xs hover:border-matcha hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm dark:bg-canvas/72 dark:hover:bg-surface"
             >
               <Box className="h-4 w-4 shrink-0 text-matcha" aria-hidden="true" />
               <span className="truncate">{deskCta}</span>
@@ -149,7 +149,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
       <a
         href="#systems"
         aria-label={scrollCue.ariaLabel}
-        className="craft-interactive absolute bottom-8 right-10 z-20 hidden min-h-[44px] items-center gap-3 rounded-full bg-canvas/75 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] text-ink/85 hover:bg-canvas/90 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha lg:inline-flex xl:right-14"
+        className="craft-interactive absolute bottom-6 right-10 z-20 hidden min-h-[44px] items-center gap-3 rounded-full bg-canvas/75 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] text-ink/85 hover:bg-canvas/90 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha lg:inline-flex xl:right-14 xl:bottom-8 [@media(max-height:700px)]:hidden"
       >
         <span className="uppercase">{scrollCue.label}</span>
         <span

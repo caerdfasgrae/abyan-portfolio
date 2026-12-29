@@ -1,23 +1,17 @@
 import type { Dictionary, Locale } from "@/i18n";
 
 const EXPERIENCE_META: Record<Locale, { kicker: string; gpaLabel: string }> = {
-  en: { kicker: "03 / EXPERIENCE & EDUCATION", gpaLabel: "Academic" },
-  id: { kicker: "03 / PENGALAMAN & PENDIDIKAN", gpaLabel: "Akademik" },
-  ja: { kicker: "03 / 経歴・学歴", gpaLabel: "成績" },
+  en: { kicker: "04 / EXPERIENCE & EDUCATION", gpaLabel: "Academic" },
+  id: { kicker: "04 / PENGALAMAN & PENDIDIKAN", gpaLabel: "Akademik" },
+  ja: { kicker: "04 / 経歴・学歴", gpaLabel: "成績" },
 };
 
-function detectLocale(dict: Dictionary): Locale {
-  if (dict.nav.intro === "Profil") return "id";
-  if (dict.nav.intro === "プロフィール") return "ja";
-  return "en";
-}
-
-export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
-  const meta = EXPERIENCE_META[detectLocale(dict)];
+export function ExperienceTimeline({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const meta = EXPERIENCE_META[locale];
   return (
     <section
       id="experience"
-      className="scroll-mt-[65px] border-b border-hairline bg-canvas lg:scroll-mt-0"
+      className="scroll-mt-[74px] border-b border-hairline bg-canvas lg:scroll-mt-0"
     >
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div data-scroll-reveal>

@@ -1,13 +1,13 @@
 # DESIGN.md — Matcha & Rain Monograph (`abyan-portfolio` v4.1)
 
 **Governance:** `design-forge` v2.0 (Mode 1 · *The Floor + Reflex Gates + Finish Checks*)  
-**Materiality:** Rainy Moss Garden (*Matcha & Rain Monograph*) + Studio-Grade 3D Interactive Desk (`Jakarta & Saitama`)  
+**Materiality:** Rainy Moss Garden (*Matcha & Rain Monograph*) + Studio-Grade 3D Interactive Desk (`Software Engineer · Full-Stack & MCP`)  
 **Layout Topology:** Sticky Left-Rail Monograph (with ScrollSpy, `01`–`06` Catalogue Index & Reading Hairline; collapsed on `/[locale]/desk` for `>= 80%` *Ma*) + Inverted Deep-Pine Visual Showcase Band + Unboxed Editorial Honors, Open-Source & Career
 
 ---
 
 ## 1. Material Atmosphere & Vibe
-Inspired by a quiet Japanese moss garden during morning mist and a rainy nocturnal Jakarta–Saitama study: cool rain-washed mist paper (`#F4F6F1`), soft dew stone (`#E8EFE8`), deep wet pine (`#132322`), fresh ceremonial matcha (`#27543A` / `#7FA67E` / `#8AD1A2`), and one sparing accent of *Tsubaki* camellia rose (`#9E3348` / `#F2A3B3`). Calm, restrained (*Weniger, aber besser*), human-crafted, and completely removed from generic dark-neon tech templates.
+Inspired by a quiet Japanese moss garden during morning mist and a rainy nocturnal engineering study: cool rain-washed mist paper (`#F4F6F1`), soft dew stone (`#E8EFE8`), deep wet pine (`#132322`), fresh ceremonial matcha (`#27543A` / `#7FA67E` / `#8AD1A2`), and one sparing accent of *Tsubaki* camellia rose (`#9E3348` / `#F2A3B3`). Calm, restrained (*Weniger, aber besser*), human-crafted, and completely removed from generic dark-neon tech templates.
 
 ---
 

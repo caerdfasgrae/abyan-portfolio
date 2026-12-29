@@ -4,15 +4,15 @@ import { useRef } from "react";
 import type { ArchitectureEdge, ArchitectureNode } from "@/data/projects.types";
 import type { Locale } from "@/i18n";
 
-const NODE_W = 180;
-const NODE_H = 84;
+const NODE_W = 186;
+const NODE_H = 92;
 
 function scaleX(rawX: number): number {
-  return Math.round(rawX * 1.24 - 12);
+  return Math.round(rawX * 1.41 - 14);
 }
 
 function scaleY(rawY: number): number {
-  return Math.round(rawY * 1.06 + 6);
+  return Math.round(rawY * 1.16 + 10);
 }
 
 interface ArchitectureSvgCanvasProps {
@@ -54,7 +54,7 @@ export function ArchitectureSvgCanvas({
   return (
     <div className="hidden overflow-x-auto p-6 md:block">
       <svg
-        viewBox="0 0 960 272"
+        viewBox="0 0 1060 296"
         role="img"
         aria-label={`${projectTitle} system architecture diagram`}
         className="mx-auto w-full max-w-5xl"
@@ -79,8 +79,8 @@ export function ArchitectureSvgCanvas({
         <rect
           x="0"
           y="0"
-          width="960"
-          height="272"
+          width="1060"
+          height="296"
           rx="8"
           fill={`url(#grid-${projectSlug})`}
         />

@@ -20,7 +20,7 @@ export const ja: Dictionary = {
     switchThemeToLight: "ライトモードに切替",
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",
-    railTagline: "ソフトウェアエンジニア · フルスタック & MCP自動化",
+    railTagline: "ソフトウェアエンジニア · Full-Stack & MCP",
   },
   hero: {
     locationLine: "ジャカルタ拠点 · ソフトウェアエンジニア",

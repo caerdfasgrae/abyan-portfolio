@@ -6,6 +6,6 @@ export function CelenganDevicePreview({ locale = "en" }: { locale?: Locale }) {
   return <CelenganInteractivePreview locale={locale} />;
 }
 
-export function ArisuDevicePreview() {
-  return <ArisuInteractivePreview />;
+export function ArisuDevicePreview({ locale = "en" }: { locale?: Locale }) {
+  return <ArisuInteractivePreview locale={locale} />;
 }

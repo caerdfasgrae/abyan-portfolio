@@ -546,3 +546,32 @@ test("branding stays focused on Software & AI Engineering and portrait caption c
     }
   }
 });
+
+test("Lite Mode Full Craft: unified 01–04 kickers, zero arisu-local, trophy lightbox & 3D studio invitation", () => {
+  const hero = fs.readFileSync(path.join(ROOT, "src", "components", "home", "matcha-hero.tsx"), "utf8");
+  const systems = fs.readFileSync(path.join(ROOT, "src", "components", "home", "systems-showcase.tsx"), "utf8");
+  const honors = fs.readFileSync(path.join(ROOT, "src", "components", "home", "honors-section.tsx"), "utf8");
+  const experience = fs.readFileSync(path.join(ROOT, "src", "components", "home", "experience-timeline.tsx"), "utf8");
+  assert.ok(hero.includes("01 / INTRO"), "Hero kicker must be 01 / INTRO");
+  assert.ok(systems.includes("02 / FEATURED SYSTEMS"), "Systems kicker must be 02 / FEATURED SYSTEMS");
+  assert.ok(honors.includes("03 / HONORS & OPEN SOURCE"), "Honors kicker must be 03 / HONORS & OPEN SOURCE");
+  assert.ok(experience.includes("04 / EXPERIENCE & EDUCATION"), "Experience kicker must be 04 / EXPERIENCE & EDUCATION");
+
+  for (const file of collectFiles(path.join(ROOT, "src"), [".ts", ".tsx"])) {
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(content.includes("arisu-local"), false, `Legacy 'arisu-local' found in ${path.relative(ROOT, file)}`);
+  }
+
+  for (const rel of [
+    "src/components/home/honor-trophy-card.tsx",
+    "src/components/home/studio-desk-invitation.tsx",
+  ]) {
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `missing Lite Mode craft component: ${rel}`);
+    const content = fs.readFileSync(full, "utf8");
+    assert.equal(content.includes("transition-all"), false, `${rel} must not use transition-all`);
+    assert.equal(/\bh-screen\b/.test(content), false, `${rel} must use dvh instead of h-screen`);
+    assert.equal(content.includes("animate-pulse"), false, `${rel} must not use animate-pulse`);
+    assert.equal(content.includes("<Sparkles"), false, `${rel} must not render <Sparkles>`);
+  }
+});

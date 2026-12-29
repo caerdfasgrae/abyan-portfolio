@@ -20,7 +20,7 @@ export const id: Dictionary = {
     switchThemeToLight: "Ganti ke mode terang",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
-    railTagline: "Software Engineer · Full-Stack & Agent Tooling",
+    railTagline: "Software Engineer · Full-Stack & MCP",
   },
   hero: {
     locationLine: "Jakarta, Indonesia · Software Engineer",

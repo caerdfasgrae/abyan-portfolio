@@ -251,7 +251,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
       </header>
 
       {/* Desktop Sticky Left Monograph Rail (>= lg) */}
-      <aside className="no-print relative z-30 hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[276px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-hairline lg:bg-rail lg:px-7 lg:py-8">
+      <aside className="no-print relative z-30 hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[276px] lg:shrink-0 lg:flex-col lg:justify-between lg:border-r lg:border-hairline lg:bg-rail lg:px-7 lg:py-6 xl:py-8">
         <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 bottom-0 w-[2px] bg-transparent">
           <div className="h-full w-full origin-top bg-matcha/85" style={{ transform: "scaleY(var(--scroll-progress, 0))" }} />
         </div>
@@ -262,16 +262,16 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
             <img src="/brand/logo-mark.png" alt="AZ" width={40} height={40} className="h-[40px] w-[40px] rounded-[4px] border border-hairline object-cover" />
           </Link>
 
-          <h2 className="mt-5 font-display text-[22px] leading-tight text-ink">Abyan Nandana Zachary</h2>
-          <p className="mt-2 text-xs leading-relaxed text-muted">{dict.nav.railTagline}</p>
+          <h2 className="mt-4 font-display text-[22px] leading-tight text-ink xl:mt-5">Abyan Nandana Zachary</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">{dict.nav.railTagline}</p>
 
-          <nav aria-label={meta.primaryNavAria} className="mt-7 border-t border-hairline pt-5">
-            <p className="mb-2.5 px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{meta.indexLabel}</p>
+          <nav aria-label={meta.primaryNavAria} className="mt-5 border-t border-hairline pt-4 xl:mt-7 xl:pt-5">
+            <p className="mb-2 px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{meta.indexLabel}</p>
             <ul className="space-y-0.5">{navItems.map((item) => renderNavItem(item, "desktop"))}</ul>
           </nav>
         </div>
 
-        <div className="space-y-3.5 border-t border-hairline pt-5">
+        <div className="space-y-3 border-t border-hairline pt-4">
           {/* Availability + timezone note */}
           <div className="space-y-1 text-[11px] leading-snug text-muted">
             <p className="flex items-center gap-2 text-ink">

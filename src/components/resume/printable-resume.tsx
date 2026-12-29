@@ -37,13 +37,16 @@ export function PrintableResume({
         {dict.resume.privacyBanner}
       </p>
 
-      <article className="bg-surface p-5 sm:p-10 print:p-0">
+      <article className="rounded-2xl border border-hairline bg-surface p-5 shadow-sm sm:p-10 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-col-reverse gap-4 border-b-2 border-ink pb-5 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
           <div className="min-w-0">
             <h1 className="font-display text-3xl text-ink sm:text-4xl">
               Abyan Nandana Zachary
             </h1>
-            <p className="mt-2 break-words font-mono text-xs text-muted">
+            <p className="mt-1 font-mono text-xs font-medium text-matcha">
+              Software Engineer · Full-Stack, Java Backend &amp; MCP Automation
+            </p>
+            <p className="mt-1.5 break-words font-mono text-xs text-muted">
               Jakarta, Indonesia · abyannz2003@gmail.com · github.com/caerdfasgrae ·
               linkedin.com/in/abyannandanaz
             </p>
@@ -103,27 +106,23 @@ export function PrintableResume({
           <div className="mt-4 space-y-4 print:mt-2.5 print:space-y-2.5">
             {CASE_STUDIES.map((project) => (
               <div key={project.slug} className="print-break-inside-avoid">
-                <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                  <h3 className="text-sm font-semibold text-ink">
-                    {project.title[locale]} — {project.tagline[locale]}
-                  </h3>
-                  <span className="font-mono text-[11px] text-muted">
-                    {project.stack.slice(0, 4).join(" · ")}
-                  </span>
-                </div>
+                <h3 className="text-sm font-semibold text-ink">
+                  {project.title[locale]} — {project.tagline[locale]}
+                </h3>
+                <p className="mt-0.5 font-mono text-[11px] text-matcha/90 print:text-muted">
+                  {project.stack.slice(0, 5).join(" · ")}
+                </p>
                 <p className="mt-1 text-sm text-muted">{project.summary[locale]}</p>
               </div>
             ))}
             {dict.work.archiveItems.map((item) => (
               <div key={item.id} className="print-break-inside-avoid">
-                <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-                  <h3 className="text-sm font-semibold text-ink">
-                    {item.title} — {item.category}
-                  </h3>
-                  <span className="font-mono text-[11px] text-muted">
-                    {item.stack.slice(0, 4).join(" · ")}
-                  </span>
-                </div>
+                <h3 className="text-sm font-semibold text-ink">
+                  {item.title} — {item.category}
+                </h3>
+                <p className="mt-0.5 font-mono text-[11px] text-matcha/90 print:text-muted">
+                  {item.stack.slice(0, 5).join(" · ")}
+                </p>
                 <p className="mt-1 text-sm text-muted">{item.summary}</p>
               </div>
             ))}

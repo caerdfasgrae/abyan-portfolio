@@ -108,7 +108,7 @@ export function SystemsShowcase({
   return (
     <GallerySpotlightBand
       id="systems"
-      className="scroll-mt-[65px] bg-stage text-stage-ink lg:scroll-mt-0"
+      className="scroll-mt-[74px] bg-stage text-stage-ink lg:scroll-mt-0"
     >
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-24 lg:px-14 lg:py-28">
         <div
@@ -218,7 +218,11 @@ export function SystemsShowcase({
                 </div>
 
                 <div className={isEven ? "lg:order-1 lg:col-span-6" : "lg:col-span-6"}>
-                  {project.deviceKind === "phone" ? <CelenganDevicePreview locale={locale} /> : <ArisuDevicePreview />}
+                  {project.deviceKind === "phone" ? (
+                    <CelenganDevicePreview locale={locale} />
+                  ) : (
+                    <ArisuDevicePreview locale={locale} />
+                  )}
                 </div>
               </article>
             );
@@ -238,11 +242,11 @@ export function SystemsShowcase({
               <article
                 key={item.id}
                 data-stagger-item
-                className="flex flex-col justify-between gap-5 rounded-2xl border border-stage-hairline bg-stage-subtle/50 p-5 sm:p-6"
+                className="flex flex-col justify-between gap-5 rounded-2xl bg-stage-subtle/60 p-5 sm:p-6"
               >
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                   {item.imageSrc ? (
-                    <div className="mx-auto shrink-0 rounded-2xl border border-stage-hairline bg-[#0a1312] p-2.5 shadow-inner sm:mx-0">
+                    <div className="mx-auto shrink-0 rounded-2xl bg-[#0a1312] p-2.5 shadow-inner sm:mx-0">
                       <div className="relative w-[104px] overflow-hidden rounded-[20px] border-[3px] border-[#263c3a] bg-[#070e0d] p-0.5 shadow-lg">
                         <div aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-7 -translate-x-1/2 rounded-full bg-[#070e0d]/95 ring-1 ring-white/10" />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -277,7 +281,7 @@ export function SystemsShowcase({
 
                 <ul className="flex flex-wrap gap-1.5 border-t border-stage-hairline/80 pt-3.5">
                   {item.stack.map((tech) => (
-                    <li key={tech} className="rounded-md border border-stage-hairline bg-stage-subtle/60 px-2 py-0.5 font-mono text-[10px] leading-snug text-stage-muted">
+                    <li key={tech} className="rounded-md bg-stage/65 px-2 py-0.5 font-mono text-[10px] leading-snug text-stage-muted">
                       {tech}
                     </li>
                   ))}

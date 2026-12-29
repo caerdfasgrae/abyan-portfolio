@@ -7,125 +7,100 @@ import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
 type ArisuMode = "lens" | "flow" | "watch";
+type WatchFaceKey = "awake" | "sleepy" | "app" | "mic";
 
-interface ModeDetail {
-  tab: string;
-  repo: string;
-  status: Record<Locale, string>;
-  cmd: string;
-  result: Record<Locale, string>;
-  trace: Record<Locale, string>;
-  watchLine: Record<Locale, string>;
-}
+const WATCH_FACES: readonly WatchFaceKey[] = ["awake", "sleepy", "app", "mic"];
+const WATCH_URLS: Record<WatchFaceKey, string> = {
+  awake: "/textures/desk/watch-awake.webp",
+  sleepy: "/textures/desk/watch-sleepy.webp",
+  app: "/textures/desk/watch-app.webp",
+  mic: "/textures/desk/watch-mic-wip.webp",
+};
 
-const MODE_DETAILS: Record<ArisuMode, ModeDetail> = {
+const WATCH_LABELS: Record<WatchFaceKey, Record<Locale, string>> = {
+  awake: { en: "Awake", id: "Aktif", ja: "起動中" },
+  sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
+  app: { en: "Zepp App", id: "App Zepp", ja: "Zeppアプリ" },
+  mic: { en: "Mic WIP", id: "Mic WIP", ja: "マイク検証" },
+};
+
+const MODE_WATCH_MAP: Record<ArisuMode, WatchFaceKey> = {
+  lens: "awake",
+  flow: "app",
+  watch: "mic",
+};
+
+const MODE_DETAILS: Record<
+  ArisuMode,
+  {
+    tab: string;
+    repo: string;
+    status: Record<Locale, string>;
+    cmd: string;
+    result: Record<Locale, string>;
+    trace: Record<Locale, string>;
+  }
+> = {
   lens: {
     tab: "Lens v3",
     repo: "arisu-computer-use",
-    status: {
-      en: "0 credits · 4ms",
-      id: "0 kredit · 4ms",
-      ja: "課金ゼロ · 4ms",
-    },
+    status: { en: "0 credits · 4ms", id: "0 kredit · 4ms", ja: "課金ゼロ · 4ms" },
     cmd: "arisu_lens.scrape(url)",
-    result: {
-      en: "Win32 UIA · CDP · YT/Docs",
-      id: "Win32 UIA · CDP · Web/YT",
-      ja: "Win32 UIA · CDP · Web/YT",
-    },
-    trace: {
-      en: "ok · 4ms · 12 nodes extracted",
-      id: "ok · 4ms · 12 node terbaca",
-      ja: "ok · 4ms · 12ノード取得",
-    },
-    watchLine: {
-      en: "Desktop MCP Ready",
-      id: "MCP Desktop Aktif",
-      ja: "デスクトップMCP稼働中",
-    },
+    result: { en: "Win32 UIA · CDP · YT/Docs", id: "Win32 UIA · CDP · Web/YT", ja: "Win32 UIA · CDP · Web/YT" },
+    trace: { en: "ok · 4ms · 12 nodes extracted", id: "ok · 4ms · 12 node terbaca", ja: "ok · 4ms · 12ノード取得" },
   },
   flow: {
     tab: "Flow v0.2",
     repo: "arisu-flow",
-    status: {
-      en: "stdio MCP · OK",
-      id: "stdio MCP · OK",
-      ja: "stdio MCP · OK",
-    },
+    status: { en: "stdio MCP · OK", id: "stdio MCP · OK", ja: "stdio MCP · OK" },
     cmd: "arisu-flow run radar.yaml",
-    result: {
-      en: "mcp.call -> Telegram ✓",
-      id: "mcp.call -> Telegram ✓",
-      ja: "mcp.call -> Telegram ✓",
-    },
-    trace: {
-      en: "ok · 240ms · digest queued",
-      id: "ok · 240ms · ringkasan terkirim",
-      ja: "ok · 240ms · 通知を送信",
-    },
-    watchLine: {
-      en: "Digest Sent · 08:00",
-      id: "Ringkasan Terkirim · 08:00",
-      ja: "ダイジェスト送信 · 08:00",
-    },
+    result: { en: "mcp.call -> Telegram ✓", id: "mcp.call -> Telegram ✓", ja: "mcp.call -> Telegram ✓" },
+    trace: { en: "ok · 240ms · digest queued", id: "ok · 240ms · ringkasan terkirim", ja: "ok · 240ms · 通知を送信" },
   },
   watch: {
     tab: "Watch WIP",
     repo: "Zepp OS R&D",
-    status: {
-      en: "BLE Queue · WIP",
-      id: "Antrean BLE · WIP",
-      ja: "BLE転送 · 開発中",
-    },
+    status: { en: "BLE Queue · WIP", id: "Antrean BLE · WIP", ja: "BLE転送 · 開発中" },
     cmd: "ble.transferFile(tts.mp3)",
-    result: {
-      en: "BLE audio & small-screen UI WIP",
-      id: "Audio BLE & UI layar kecil WIP",
-      ja: "BLE音声・小画面UI 改修中",
-    },
-    trace: {
-      en: "wip · chunk 1/4 buffered (BLE)",
-      id: "wip · paket 1/4 masuk buffer BLE",
-      ja: "wip · チャンク 1/4 転送中 (BLE)",
-    },
-    watchLine: {
-      en: "BLE Audio & UI R&D",
-      id: "Riset Audio BLE & UI",
-      ja: "BLE音声・UI試作中",
-    },
+    result: { en: "BLE audio & small-screen UI WIP", id: "Audio BLE & UI layar kecil WIP", ja: "BLE音声・小画面UI 改修中" },
+    trace: { en: "wip · chunk 1/4 buffered (BLE)", id: "wip · paket 1/4 masuk buffer BLE", ja: "wip · チャンク 1/4 転送中 (BLE)" },
   },
 };
 
 const PREVIEW_COPY: Record<
   Locale,
   {
-    watchFooter: string;
+    watchAria: string;
     tablistAria: string;
     readyPrompt: string;
     running: string;
     runBtn: string;
+    tapCycle: string;
   }
 > = {
   en: {
-    watchFooter: "Amazfit Prototype",
+    watchAria: "Cycle real Amazfit Bip Max watchface screens",
     tablistAria: "Arisu AI modules",
     readyPrompt: "Ready · press Run",
     running: "Running...",
     runBtn: "Run",
+    tapCycle: "Tap watch to cycle",
   },
   id: {
-    watchFooter: "Prototipe Amazfit",
+    watchAria: "Ganti tampilan asli smartwatch Amazfit Bip Max",
     tablistAria: "Modul Arisu AI",
     readyPrompt: "Siap · tekan Jalankan",
     running: "Menjalankan...",
     runBtn: "Jalankan",
+    tapCycle: "Ketuk jam untuk ganti layar",
   },
   ja: {
-    watchFooter: "Amazfit 試作機",
+    watchAria: "Amazfit Bip Max 実機画面を切り替え",
     tablistAria: "Arisu AI モジュール",
     readyPrompt: "待機中 · 実行を押す",
     running: "実行中...",
     runBtn: "実行",
+    tapCycle: "タップで実機画面を切替",
   },
 };
 
@@ -142,19 +117,19 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
   const copy = PREVIEW_COPY[locale];
 
   const [mode, setMode] = useState<ArisuMode>("lens");
+  const [watchFace, setWatchFace] = useState<WatchFaceKey>("awake");
   const [clock, setClock] = useState("14:32");
   const [running, setRunning] = useState(false);
   const [lastTrace, setLastTrace] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const active = MODE_DETAILS[mode];
-  const watchFocused = mode === "watch";
+  const watchFocused = mode === "watch" || watchFace === "mic";
+  const showClockOverlay = watchFace === "awake" || watchFace === "sleepy";
 
   useEffect(() => {
     setClock(formatLocalClock(new Date()));
-    const interval = setInterval(() => {
-      setClock(formatLocalClock(new Date()));
-    }, 30_000);
+    const interval = setInterval(() => setClock(formatLocalClock(new Date())), 30_000);
     return () => {
       clearInterval(interval);
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -163,9 +138,16 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
 
   const handleSelectMode = (next: ArisuMode) => {
     setMode(next);
+    setWatchFace(MODE_WATCH_MAP[next]);
     setRunning(false);
     setLastTrace(null);
     if (timerRef.current) clearTimeout(timerRef.current);
+  };
+
+  const handleCycleWatch = () => {
+    const idx = WATCH_FACES.indexOf(watchFace);
+    const next = WATCH_FACES[(idx + 1) % WATCH_FACES.length]!;
+    setWatchFace(next);
   };
 
   const handleRun = () => {
@@ -181,52 +163,57 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
   return (
     <DewGlassStage>
       <div className="flex flex-wrap items-center justify-center gap-5">
-        {/* Amazfit Smartwatch Prototype */}
+        {/* Real Amazfit Bip Max Smartwatch Preview */}
         <div className="flex flex-col items-center">
-          <div className="h-4 w-14 rounded-t-md bg-[#0a1413] ring-1 ring-white/5" />
+          <div className="h-3.5 w-14 rounded-t-md bg-[#0a1413] ring-1 ring-white/5" aria-hidden="true" />
           <div className="relative flex items-center">
-            <div
-              className={`flex h-[178px] w-[150px] flex-col justify-between rounded-[32px] border-[5px] bg-[#0B1215] p-3.5 text-[#F4F6F1] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-200 ${
-                watchFocused ? "border-[#F2A3B3]/75" : "border-[#263f3d]"
+            <button
+              type="button"
+              onClick={handleCycleWatch}
+              aria-label={copy.watchAria}
+              className={`craft-interactive relative h-[196px] w-[166px] cursor-pointer overflow-hidden rounded-[34px] border-[5px] bg-[#0B1215] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.65)] ${
+                watchFocused ? "border-[#F2A3B3]/75" : "border-[#263f3d] hover:border-stage-matcha/70"
               }`}
             >
-              <div className="flex items-center justify-between font-mono text-[10px] text-[#8AD1A2]">
-                <span>Arisu</span>
-                <span className="font-tabular">{clock}</span>
-              </div>
-              <div className="space-y-1.5 text-center">
-                <span className="inline-block rounded-full border border-[#F2A3B3]/50 bg-[#F2A3B3]/15 px-2 py-0.5 font-mono text-[9px] text-[#F2A3B3]">
-                  WIP · Zepp OS
-                </span>
-                <p className="text-[11px] leading-snug text-[#E5EFEA]">
-                  {active.watchLine[locale]}
-                </p>
-              </div>
-              <p className="text-center font-mono text-[9px] text-[#8FA8A0]">
-                {copy.watchFooter}
-              </p>
-            </div>
-            {/* Realistic knurled side crown */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={WATCH_URLS[watchFace]}
+                alt={`Amazfit Bip Max — ${WATCH_LABELS[watchFace][locale]}`}
+                width={512}
+                height={600}
+                className="h-full w-full object-cover"
+              />
+              {showClockOverlay ? (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b121e]/95 via-[#0b121e]/70 to-transparent px-2 pt-4 pb-2 text-center">
+                  <span className="font-mono text-lg font-bold tracking-wider text-[#f4f2f8] font-tabular">
+                    {clock}
+                  </span>
+                </div>
+              ) : null}
+            </button>
             <div
               aria-hidden="true"
-              className="absolute -right-[7px] top-[58px] h-7 w-[6px] rounded-r-sm border border-l-0 border-white/15 bg-[#314a47] shadow-sm"
+              className="absolute -right-[7px] top-[64px] h-7 w-[6px] rounded-r-sm border border-l-0 border-white/15 bg-[#314a47] shadow-sm"
             />
           </div>
-          <div className="h-4 w-14 rounded-b-md bg-[#0a1413] ring-1 ring-white/5" />
+          <div className="h-3.5 w-14 rounded-b-md bg-[#0a1413] ring-1 ring-white/5" aria-hidden="true" />
+          <div className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] text-stage-muted">
+            <span className={`rounded-full border px-2 py-0.5 text-[8.5px] font-semibold ${watchFocused ? "border-stage-camellia/50 text-stage-camellia" : "border-stage-hairline text-stage-matcha"}`}>
+              {WATCH_LABELS[watchFace][locale]}
+            </span>
+            <span>{copy.tapCycle}</span>
+          </div>
         </div>
 
         {/* Interactive Open-Source Desktop MCP & Flow Frame */}
         <div className="w-full max-w-[244px] rounded-2xl border border-stage-hairline bg-stage-subtle p-3.5 text-stage-ink shadow-xl">
-          {/* Subtle monochromatic window chrome */}
           <div className="mb-2.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5" aria-hidden="true">
               <span className="h-2 w-2 rounded-full bg-stage-hairline" />
               <span className="h-2 w-2 rounded-full bg-stage-hairline" />
               <span className="h-2 w-2 rounded-full bg-stage-matcha/50" />
             </div>
-            <span className="font-mono text-[9.5px] text-stage-muted">
-              arisu-local
-            </span>
+            <span className="font-mono text-[9.5px] text-stage-muted">arisu-mcp</span>
           </div>
 
           <div
@@ -246,9 +233,7 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
                   aria-controls={`arisu-panel-${key}`}
                   onClick={() => handleSelectMode(key)}
                   className={`craft-interactive min-h-[32px] cursor-pointer rounded-md px-1 py-1 font-mono text-[9.5px] font-semibold ${
-                    selected
-                      ? "bg-stage-matcha text-[#132322]"
-                      : "text-stage-muted hover:text-stage-ink"
+                    selected ? "bg-stage-matcha text-[#132322]" : "text-stage-muted hover:text-stage-ink"
                   }`}
                 >
                   {MODE_DETAILS[key].tab}

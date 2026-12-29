@@ -133,7 +133,7 @@ export default async function CaseStudyDetailPage({
               {project.deviceKind === "phone" ? (
                 <CelenganDevicePreview locale={locale} />
               ) : (
-                <ArisuDevicePreview />
+                <ArisuDevicePreview locale={locale} />
               )}
             </div>
           </div>

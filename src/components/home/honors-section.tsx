@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary, Locale } from "@/i18n";
+import { HonorTrophyCard } from "./honor-trophy-card";
 
 const HONORS_META: Record<
   Locale,
@@ -14,7 +15,7 @@ const HONORS_META: Record<
   }
 > = {
   en: {
-    kicker: "02 / HONORS & OPEN SOURCE",
+    kicker: "03 / HONORS & OPEN SOURCE",
     nationalBadge: "National #1 · 2026",
     rankLabel: "Rank",
     publicLabel: "PUBLIC",
@@ -22,7 +23,7 @@ const HONORS_META: Record<
     copyPrefix: "Copy GitHub URL for",
   },
   id: {
-    kicker: "02 / PRESTASI & OPEN SOURCE",
+    kicker: "03 / PRESTASI & OPEN SOURCE",
     nationalBadge: "Juara 1 Nasional · 2026",
     rankLabel: "Peringkat",
     publicLabel: "PUBLIK",
@@ -30,7 +31,7 @@ const HONORS_META: Record<
     copyPrefix: "Salin link GitHub",
   },
   ja: {
-    kicker: "02 / 受賞・OSS",
+    kicker: "03 / 受賞・OSS",
     nationalBadge: "全国第1位 · 2026",
     rankLabel: "順位",
     publicLabel: "公開",
@@ -39,14 +40,7 @@ const HONORS_META: Record<
   },
 };
 
-function detectLocale(dict: Dictionary): Locale {
-  if (dict.nav.intro === "Profil") return "id";
-  if (dict.nav.intro === "プロフィール") return "ja";
-  return "en";
-}
-
-export function HonorsSection({ dict }: { dict: Dictionary }) {
-  const locale = detectLocale(dict);
+export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const meta = HONORS_META[locale];
   const certifications = dict.honors.items.filter((i) => i.kind === "certification");
   const repoCount = String(dict.honors.openSourceItems.length).padStart(2, "0");
@@ -54,7 +48,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
   return (
     <section
       id="honors"
-      className="scroll-mt-[65px] border-b border-hairline bg-canvas lg:scroll-mt-0"
+      className="scroll-mt-[74px] border-b border-hairline bg-canvas lg:scroll-mt-0"
     >
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div data-scroll-reveal>
@@ -78,7 +72,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
           />
 
           <div className="grid gap-6 sm:grid-cols-12 sm:items-center sm:gap-8">
-            <div className="min-w-0 sm:col-span-9">
+            <div className="min-w-0 sm:col-span-8">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="inline-flex items-center rounded-full border border-camellia/35 bg-camellia/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-camellia">
                   {meta.nationalBadge}
@@ -114,14 +108,17 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
 
             <div
               data-honor-rank
-              className="flex items-baseline justify-between border-t border-hairline/80 pt-4 sm:col-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+              className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline/80 pt-4 sm:col-span-4 sm:flex-nowrap sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
             >
-              <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted sm:mb-1">
-                {meta.rankLabel}
-              </span>
-              <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular sm:text-7xl lg:text-[5.25rem]">
-                #1
-              </span>
+              <div className="flex flex-col sm:items-end">
+                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted sm:mb-1">
+                  {meta.rankLabel}
+                </span>
+                <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular sm:text-7xl">
+                  #1
+                </span>
+              </div>
+              <HonorTrophyCard locale={locale} />
             </div>
           </div>
         </article>

@@ -11,7 +11,7 @@ export type { DeskCameraPreset, DeskSceneCanvasProps };
 const LOADER_COPY: Record<Locale, { label: string; sub: string; lite: string; resume: string; errTitle: string; errBody: string; stallTitle: string; stallBody: string }> = {
   en: {
     label: "Loading 3D Portfolio Desk",
-    sub: "Jakarta (WIB) — Saitama (JST)",
+    sub: "Software Engineer · Interactive Studio",
     lite: "Switch to Lite Mode",
     resume: "Resume (A4)",
     errTitle: "3D Desk Temporarily Unavailable",
@@ -21,7 +21,7 @@ const LOADER_COPY: Record<Locale, { label: string; sub: string; lite: string; re
   },
   id: {
     label: "Menyiapkan Meja Portofolio 3D",
-    sub: "Jakarta (WIB) — Saitama (JST)",
+    sub: "Software Engineer · Studio Interaktif",
     lite: "Pindah ke Mode Ringan",
     resume: "CV (A4)",
     errTitle: "Meja 3D Sementara Tidak Bisa Dibuka",
@@ -31,7 +31,7 @@ const LOADER_COPY: Record<Locale, { label: string; sub: string; lite: string; re
   },
   ja: {
     label: "3Dポートフォリオデスクを準備中",
-    sub: "Jakarta (WIB) — Saitama (JST)",
+    sub: "ソフトウェアエンジニア · 3Dスタジオ",
     lite: "ライトモードへ切替",
     resume: "履歴書 (A4)",
     errTitle: "3Dデスクを一時的に表示できません",
@@ -123,24 +123,46 @@ export function DeskSceneLoader(props: DeskSceneCanvasProps) {
   const [ready, setReady] = useState(false);
   const [stalled, setStalled] = useState(false);
   const reachedReadyRef = useRef(false);
+  const frameDoneRef = useRef(false);
+  const glbsReadyRef = useRef(false);
   const readyTimerRef = useRef<number | null>(null);
+  const glbSafetyTimerRef = useRef<number | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const copy = LOADER_COPY[props.locale];
 
+  const markReady = useCallback(() => {
+    if (reachedReadyRef.current) return;
+    reachedReadyRef.current = true;
+    propsRef.current.onModeFallback?.(false);
+    setStalled(false);
+    setProgress(100);
+    if (glbSafetyTimerRef.current !== null) {
+      window.clearTimeout(glbSafetyTimerRef.current);
+      glbSafetyTimerRef.current = null;
+    }
+    readyTimerRef.current = window.setTimeout(() => setReady(true), 160);
+  }, []);
+
+  const handleGlbsReady = useCallback(() => {
+    glbsReadyRef.current = true;
+    propsRef.current.onGlbsReady?.();
+    if (frameDoneRef.current) markReady();
+  }, [markReady]);
+
   const handleProgress = useCallback((pct: number) => {
     setProgress((prev) => Math.max(prev, pct));
     propsRef.current.onLoadProgress?.(pct);
-    if (pct >= 100) {
-      // Always clear any prior stall-triggered fallback banner once frame 1 renders
-      propsRef.current.onModeFallback?.(false);
-      setStalled(false);
-      if (!reachedReadyRef.current) {
-        reachedReadyRef.current = true;
-        readyTimerRef.current = window.setTimeout(() => setReady(true), 180);
+    if (pct >= 78 && !frameDoneRef.current) {
+      frameDoneRef.current = true;
+      if (glbsReadyRef.current) {
+        markReady();
+      } else if (glbSafetyTimerRef.current === null) {
+        glbSafetyTimerRef.current = window.setTimeout(markReady, 3200);
       }
     }
-  }, []);
+    if (pct >= 100) markReady();
+  }, [markReady]);
 
   useEffect(() => {
     const stallTimer = window.setTimeout(() => {
@@ -152,13 +174,14 @@ export function DeskSceneLoader(props: DeskSceneCanvasProps) {
     return () => {
       window.clearTimeout(stallTimer);
       if (readyTimerRef.current !== null) window.clearTimeout(readyTimerRef.current);
+      if (glbSafetyTimerRef.current !== null) window.clearTimeout(glbSafetyTimerRef.current);
     };
   }, []);
 
   return (
     <DeskWebGLErrorBoundary locale={props.locale}>
       <div className="relative h-full w-full">
-        <DynamicDeskSceneCanvas {...props} onLoadProgress={handleProgress} />
+        <DynamicDeskSceneCanvas {...props} onLoadProgress={handleProgress} onGlbsReady={handleGlbsReady} />
         {stalled ? (
           <div className="absolute inset-0 z-30">
             <StudioFallbackPanel locale={props.locale} title={copy.stallTitle} body={copy.stallBody} />

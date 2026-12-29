@@ -137,7 +137,7 @@ export const PROJECT_FLOWCHARTS: readonly ProjectFlowchart[] = [
   {
     id: "arisu-ai",
     shortLabel: "Arisu AI",
-    badge: { en: "Local-First AI · MCP", id: "AI Lokal · MCP", ja: "ローカルAI・MCP" },
+    badge: { en: "MCP · Agent Tooling", id: "MCP · Otomasi Agent", ja: "MCP・自動化ツール" },
     title: { en: "Arisu AI Ecosystem", id: "Arisu AI", ja: "Arisu AI" },
     summary: {
       en: "A host agent drives Windows UIA, Chrome CDP, and zero-credit web extraction through MCP, orchestrated by arisu-flow YAML workflows.",

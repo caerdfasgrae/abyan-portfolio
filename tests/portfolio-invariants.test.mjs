@@ -470,3 +470,79 @@ test("default Lite root entry, calm Hero leaf wake physics, and jitter-free dual
     "MagneticCta must separate static wrapperRef measurement from transformed innerRef",
   );
 });
+
+test("Desk v7.2 Full Craft: HTML revalidation headers, ChunkLoadError recovery, living wall props & anti-slop guardrails", () => {
+  const nextConfig = fs.readFileSync(path.join(ROOT, "next.config.mjs"), "utf8");
+  assert.ok(
+    nextConfig.includes("public, max-age=0, must-revalidate"),
+    "next.config.mjs must revalidate HTML routes immediately so stale tabs never hit ChunkLoadError after deploy",
+  );
+  assert.equal(
+    nextConfig.includes("stale-while-revalidate"),
+    false,
+    "next.config.mjs must not serve stale-while-revalidate HTML across deploys",
+  );
+
+  for (const errRel of ["src/app/error.tsx", "src/app/global-error.tsx"]) {
+    const errContent = fs.readFileSync(path.join(ROOT, errRel), "utf8");
+    assert.ok(errContent.includes("ChunkLoadError"), `${errRel} must handle ChunkLoadError recovery`);
+    assert.ok(errContent.includes("sessionStorage"), `${errRel} must guard auto-reload loop via sessionStorage`);
+  }
+
+  const propsContent = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-props.ts"), "utf8");
+  for (const id of ["DESK_WALL_PORTRAIT", "DESK_WALL_PEGBOARD", "DESK_WASHI_LANTERN"]) {
+    assert.ok(propsContent.includes(id), `desk-props.ts must register ${id}`);
+  }
+
+  for (const uiRel of [
+    "src/components/desk/desk-portrait-lightbox.tsx",
+    "src/components/desk/desk-audio-mixer.tsx",
+  ]) {
+    const uiContent = fs.readFileSync(path.join(ROOT, uiRel), "utf8");
+    assert.equal(uiContent.includes("transition-all"), false, `${uiRel} must not use transition-all`);
+    assert.equal(/\bh-screen\b/.test(uiContent), false, `${uiRel} must use dvh instead of h-screen`);
+    assert.equal(uiContent.includes("animate-pulse"), false, `${uiRel} must not use animate-pulse`);
+    assert.equal(uiContent.includes("<Sparkles"), false, `${uiRel} must not render <Sparkles>`);
+  }
+});
+
+test("branding stays focused on Software & AI Engineering and portrait caption cites Shibuya, Tokyo", () => {
+  const lightbox = fs.readFileSync(
+    path.join(ROOT, "src", "components", "desk", "desk-portrait-lightbox.tsx"),
+    "utf8",
+  );
+  const props = fs.readFileSync(
+    path.join(ROOT, "src", "components", "desk", "desk-props.ts"),
+    "utf8",
+  );
+  assert.ok(lightbox.includes("Shibuya") && lightbox.includes("渋谷"), "lightbox must cite Shibuya / 渋谷");
+  assert.ok(props.includes("Shibuya") && props.includes("渋谷"), "desk-props must cite Shibuya / 渋谷");
+
+  const forbiddenBranding = [
+    /Jakarta\s*(↔|&|—)\s*Saitama/i,
+    /JKT\s*↔\s*SAITAMA/i,
+    /Saitama\s+Morning/i,
+    /ジャカルタ\s*(↔|＆|&)\s*埼玉/,
+    /factory\s+floor/i,
+    /local[\s-]first\s+ai/i,
+    /\blocal\s+ai\b/i,
+    /ai\s+lokal/i,
+    /ローカルAI/,
+    /Software\s*&\s*AI\s+Engineer/i,
+    /ソフトウェア\s*&\s*AI\s*エンジニア/,
+  ];
+  const files = [
+    ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx", ".css"]),
+    path.join(ROOT, "public", "llms.txt"),
+  ];
+  for (const file of files) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const re of forbiddenBranding) {
+      assert.equal(
+        re.test(content),
+        false,
+        `Repetitive location branding ${re} found in ${path.relative(ROOT, file)}`,
+      );
+    }
+  }
+});

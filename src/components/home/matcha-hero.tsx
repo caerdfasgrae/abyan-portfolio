@@ -11,19 +11,19 @@ interface ProofItem {
 
 const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
   en: [
-    { value: "PeDaS 2026", label: "1st Place National (APTIKOM × PANDI)" },
-    { value: "Saitama, Japan", label: "6 Months On-Site Internship" },
     { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
+    { value: "PeDaS 2026", label: "1st Place National (APTIKOM × PANDI)" },
+    { value: "Open Source", label: "Arisu AI (MCP & YAML) · CelenganKita" },
   ],
   id: [
+    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
     { value: "PeDaS 2026", label: "Juara 1 Nasional (APTIKOM × PANDI)" },
-    { value: "Saitama, Jepang", label: "Magang Lapangan 6 Bulan" },
-    { value: "PT Softem", label: "Magang Software Engineer (Java 21 / Spring)" },
+    { value: "Open Source", label: "Arisu AI (MCP & YAML) · CelenganKita" },
   ],
   ja: [
-    { value: "PeDaS 2026", label: "全国第1位 (APTIKOM × PANDI)" },
-    { value: "埼玉県・日本", label: "現地インターンシップ 6か月" },
     { value: "PT Softem", label: "ソフトウェアエンジニア・インターン (Java 21 / Spring)" },
+    { value: "PeDaS 2026", label: "全国第1位 (APTIKOM × PANDI)" },
+    { value: "Open Source", label: "Arisu AI (MCP・YAML) · CelenganKita" },
   ],
 };
 

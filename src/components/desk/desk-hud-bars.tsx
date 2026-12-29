@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, ChevronRight, CloudRain, Compass, FileText, HelpCircle, LampDesk, Moon, RotateCcw, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, CloudRain, Compass, FileText, HelpCircle, LampDesk, MapPin, Minus, Moon, Plus, RotateCcw, Sun, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { DeskCameraPreset } from "@/components/desk/desk-scene-canvas";
@@ -8,14 +8,16 @@ import { DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import type { Locale } from "@/i18n";
 
 const FEATURED_IDS: readonly DeskPropId[] = ["DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_WATCH_AMAZFIT"];
-const PROFILE_IDS: readonly DeskPropId[] = ["DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_FIGURINE_ARISU"];
+const PROFILE_IDS: readonly DeskPropId[] = ["DESK_WALL_PORTRAIT", "DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_FIGURINE_ARISU"];
 const CAMERA_PRESETS: readonly DeskCameraPreset[] = ["overview", "workspace", "lofi", "window"];
+const PRESET_KEYS: Record<DeskCameraPreset, string> = { overview: "1", workspace: "2", lofi: "3", window: "4" };
 const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "EN" },
   { id: "ja", label: "日本語" },
   { id: "id", label: "ID" },
 ];
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--desk-bg)]";
+const KBD_CLS = "inline-flex h-[17px] min-w-[17px] items-center justify-center rounded border border-[var(--desk-border)] bg-[var(--desk-bg)]/70 px-1 font-mono text-[9.5px] leading-none opacity-80";
 
 export interface DeskHudCopy {
   back: string; resume: string; resumeAria: string; presetGroup: string;
@@ -23,10 +25,13 @@ export interface DeskHudCopy {
   tour: string; tourAria: string;
   lampOn: string; lampOff: string; rainOn: string; rainOff: string;
   audioOn: string; audioOff: string; themeDark: string; themeLight: string;
-  reset: string; shortcutsTitle: string; shortcutsAria: string; closeShortcuts: string;
+  hotspotsOn: string; hotspotsOff: string;
+  reset: string; shortcutsTitle: string; shortcutsAria: string; shortcutsBtn: string; closeShortcuts: string;
   featuredLabel: string; profileLabel: string; dockAria: string; utilityAria: string;
-  hintShort: string; hint: string;
-  skPresets: string; skTour: string; skStep: string; skEsc: string; skReset: string;
+  hintShort: string; hint: string; discoveredAria: string;
+  zoomIn: string; zoomOut: string;
+  skPresets: string; skTour: string; skLamp: string; skRain: string; skTheme: string;
+  skAudio: string; skHotspots: string; skStep: string; skEsc: string; skReset: string;
 }
 
 function useDualClock() {
@@ -45,9 +50,14 @@ function useDualClock() {
 export function DeskTopBar(props: {
   locale: Locale; copy: DeskHudCopy; isDark: boolean;
   cameraPreset: DeskCameraPreset; selectedPropId: DeskPropId | null; tourActive: boolean;
+  discoveredCount: number; discoverableTotal: number;
   onSelectPreset: (p: DeskCameraPreset) => void; onStartTour: () => void;
+  onZoomIn: () => void; onZoomOut: () => void;
 }) {
-  const { locale, copy, cameraPreset, selectedPropId, tourActive, onSelectPreset, onStartTour } = props;
+  const {
+    locale, copy, cameraPreset, selectedPropId, tourActive,
+    discoveredCount, discoverableTotal, onSelectPreset, onStartTour, onZoomIn, onZoomOut,
+  } = props;
   const clock = useDualClock();
   const presetLabels: Record<DeskCameraPreset, string> = {
     overview: copy.pOverview, workspace: copy.pWorkspace, lofi: copy.pLofi, window: copy.pWindow,
@@ -55,104 +65,165 @@ export function DeskTopBar(props: {
   const pill = "border border-[var(--desk-border)] bg-[var(--desk-panel)] backdrop-blur-md";
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 sm:p-4">
-      <div className="pointer-events-auto flex items-center gap-2">
-        <Link
-          href={`/${locale}`}
-          aria-label={copy.back}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] sm:gap-2 sm:px-3.5 sm:text-xs ${pill} ${FOCUS_RING}`}
-        >
-          <span aria-hidden="true" className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--desk-matcha)]">AZ</span>
-          <span aria-hidden="true" className="h-3 w-px bg-[var(--desk-border)]" />
-          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="whitespace-nowrap">{copy.back}</span>
-        </Link>
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-1.5 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-1 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <Link
+            href={`/${locale}`}
+            aria-label={copy.back}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] sm:gap-2 sm:px-3.5 sm:text-xs ${pill} ${FOCUS_RING}`}
+          >
+            <span aria-hidden="true" className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[var(--desk-matcha)]">AZ</span>
+            <span aria-hidden="true" className="h-3 w-px bg-[var(--desk-border)]" />
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap">{copy.back}</span>
+          </Link>
 
-        <Link
-          href={`/${locale}/resume`}
-          aria-label={copy.resumeAria}
-          className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] sm:inline-flex ${pill} ${FOCUS_RING}`}
-        >
-          <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--desk-matcha)]" aria-hidden="true" />
-          <span className="whitespace-nowrap">{copy.resume}</span>
-          <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
-        </Link>
+          <Link
+            href={`/${locale}/resume`}
+            aria-label={copy.resumeAria}
+            className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] sm:inline-flex ${pill} ${FOCUS_RING}`}
+          >
+            <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--desk-matcha)]" aria-hidden="true" />
+            <span className="whitespace-nowrap">{copy.resume}</span>
+            <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
+          </Link>
 
-        <div className={`hidden min-h-[44px] min-w-[208px] items-center justify-center gap-2 rounded-full px-3.5 font-mono text-[11px] tabular-nums font-tabular text-[var(--desk-muted)] xl:inline-flex ${pill}`}>
-          <span className="inline-flex items-center gap-1">
-            <span>WIB</span>
-            <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.wib ?? "--:--"}</span>
+          <div className={`hidden min-h-[44px] min-w-[208px] items-center justify-center gap-2 rounded-full px-3.5 font-mono text-[11px] tabular-nums font-tabular text-[var(--desk-muted)] xl:inline-flex ${pill}`}>
+            <span className="inline-flex items-center gap-1">
+              <span>WIB</span>
+              <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.wib ?? "--:--"}</span>
+            </span>
+            <span aria-hidden="true" className="opacity-40">·</span>
+            <span className="inline-flex items-center gap-1">
+              <span>JST</span>
+              <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.jst ?? "--:--"}</span>
+            </span>
+          </div>
+        </div>
+
+        <div className={`pointer-events-auto flex items-center gap-1.5 transition-opacity duration-200 sm:gap-2 ${selectedPropId !== null && !tourActive ? "md:pointer-events-none md:opacity-0" : "opacity-100"}`}>
+          <div role="group" aria-label={copy.presetGroup} className={`hidden min-h-[44px] items-center rounded-full p-0.5 md:inline-flex ${pill}`}>
+            {CAMERA_PRESETS.map((preset) => {
+              const active = !tourActive && selectedPropId === null && cameraPreset === preset;
+              return (
+                <button
+                  key={preset} type="button" onClick={() => onSelectPreset(preset)} aria-pressed={active}
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] transition-colors duration-150 lg:px-3 ${FOCUS_RING} ${
+                    active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
+                  }`}
+                >
+                  <span>{presetLabels[preset]}</span>
+                  <kbd className={`hidden lg:inline-flex h-[16px] min-w-[16px] items-center justify-center rounded border px-1 text-[9px] leading-none ${
+                    active ? "border-white/30 bg-black/15 text-current" : "border-[var(--desk-border)] bg-[var(--desk-bg)]/55 text-[var(--desk-muted)]"
+                  }`}>
+                    {PRESET_KEYS[preset]}
+                  </kbd>
+                </button>
+              );
+            })}
+          </div>
+
+          <span
+            aria-label={copy.discoveredAria}
+            className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-tabular text-[var(--desk-muted)] lg:inline-flex ${pill}`}
+          >
+            <MapPin className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />
+            <span className="text-[var(--desk-ink)]">{discoveredCount}</span>
+            <span className="opacity-50">/</span>
+            <span>{discoverableTotal}</span>
           </span>
-          <span aria-hidden="true" className="opacity-40">·</span>
-          <span className="inline-flex items-center gap-1">
-            <span>JST</span>
-            <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.jst ?? "--:--"}</span>
-          </span>
+
+          <button
+            type="button" onClick={onStartTour} aria-pressed={tourActive} aria-label={copy.tourAria}
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] transition-colors duration-150 sm:px-3.5 ${FOCUS_RING} ${
+              tourActive
+                ? "border border-[var(--desk-matcha)] bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]"
+                : `${pill} text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]`
+            }`}
+          >
+            <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{copy.tour}</span>
+            <kbd className={`hidden lg:inline-flex h-[16px] min-w-[16px] items-center justify-center rounded border px-1 text-[9px] leading-none ${
+              tourActive ? "border-white/30 bg-black/15 text-current" : "border-[var(--desk-border)] bg-[var(--desk-bg)]/55 text-[var(--desk-muted)]"
+            }`}>T</kbd>
+          </button>
+
+          <nav aria-label={locale === "ja" ? "言語切替" : locale === "id" ? "Pilihan bahasa" : "Language switcher"} className={`inline-flex min-h-[44px] items-center rounded-full p-0.5 ${pill}`}>
+            {LOCALES.map((loc) => {
+              const active = locale === loc.id;
+              return (
+                <Link
+                  key={loc.id} href={`/${loc.id}/desk`} aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-[40px] min-w-[34px] items-center justify-center rounded-full px-2 font-mono text-[11px] transition-colors duration-150 sm:min-h-[44px] sm:min-w-[38px] sm:px-2.5 ${FOCUS_RING} ${
+                    active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
+                  }`}
+                >
+                  {loc.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </div>
 
-      <div className={`pointer-events-auto flex items-center gap-1.5 transition-opacity duration-200 sm:gap-2 ${selectedPropId !== null && !tourActive ? "md:pointer-events-none md:opacity-0" : "opacity-100"}`}>
-        <div role="group" aria-label={copy.presetGroup} className={`hidden min-h-[44px] items-center rounded-full p-0.5 md:inline-flex ${pill}`}>
-          {CAMERA_PRESETS.map((preset) => {
-            const active = !tourActive && selectedPropId === null && cameraPreset === preset;
-            return (
-              <button
-                key={preset} type="button" onClick={() => onSelectPreset(preset)} aria-pressed={active}
-                className={`inline-flex min-h-[44px] items-center rounded-full px-3 font-mono text-[11px] transition-colors duration-150 ${FOCUS_RING} ${
-                  active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
-                }`}
-              >
-                {presetLabels[preset]}
-              </button>
-            );
-          })}
+      {/* Mobile Camera Presets & Dedicated Zoom Row (< md) */}
+      {selectedPropId === null && !tourActive ? (
+        <div className="pointer-events-auto flex items-center justify-between gap-2 md:hidden">
+          <div role="group" aria-label={copy.presetGroup} className={`flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${pill}`}>
+            {CAMERA_PRESETS.map((preset) => {
+              const active = cameraPreset === preset;
+              return (
+                <button
+                  key={preset} type="button" onClick={() => onSelectPreset(preset)} aria-pressed={active}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center rounded-full px-2.5 font-mono text-[10.5px] transition-colors duration-150 ${FOCUS_RING} ${
+                    active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)]"
+                  }`}
+                >
+                  {presetLabels[preset]}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className={`inline-flex shrink-0 items-center rounded-full p-0.5 ${pill}`}>
+            <button
+              type="button"
+              onClick={onZoomOut}
+              aria-label={copy.zoomOut}
+              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
+            >
+              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onZoomIn}
+              aria-label={copy.zoomIn}
+              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button" onClick={onStartTour} aria-pressed={tourActive} aria-label={copy.tourAria}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] transition-colors duration-150 sm:px-3.5 ${FOCUS_RING} ${
-            tourActive
-              ? "border border-[var(--desk-matcha)] bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]"
-              : `${pill} text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]`
-          }`}
-        >
-          <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">{copy.tour}</span>
-        </button>
-
-        <nav aria-label={locale === "ja" ? "言語切替" : locale === "id" ? "Pilihan bahasa" : "Language switcher"} className={`inline-flex min-h-[44px] items-center rounded-full p-0.5 ${pill}`}>
-          {LOCALES.map((loc) => {
-            const active = locale === loc.id;
-            return (
-              <Link
-                key={loc.id} href={`/${loc.id}/desk`} aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-[40px] min-w-[34px] items-center justify-center rounded-full px-2 font-mono text-[11px] transition-colors duration-150 sm:min-h-[44px] sm:min-w-[38px] sm:px-2.5 ${FOCUS_RING} ${
-                  active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
-                }`}
-              >
-                {loc.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+      ) : null}
     </header>
   );
 }
 
 function UtilityIconButton(props: {
-  label: string; active: boolean; pressed?: boolean; className?: string; dataAudioToggle?: boolean;
+  label: string; shortcut?: string; active: boolean; pressed?: boolean; className?: string; dataAudioToggle?: boolean;
   onClick: () => void; children: React.ReactNode;
 }) {
-  const { label, active, pressed, className = "", dataAudioToggle, onClick, children } = props;
+  const { label, shortcut, active, pressed, className = "", dataAudioToggle, onClick, children } = props;
+  const displayCls = className.includes("hidden") ? "" : "inline-flex";
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={label}
+      aria-label={shortcut ? `${label} (${shortcut})` : label}
       {...(dataAudioToggle ? { "data-audio-toggle": "true" } : {})}
       {...(typeof pressed === "boolean" ? { "aria-pressed": pressed } : {})}
-      className={`group relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full transition-colors duration-150 sm:min-h-[44px] sm:min-w-[44px] ${FOCUS_RING} ${
+      className={`group relative ${displayCls} min-h-[38px] min-w-[38px] items-center justify-center rounded-full transition-colors duration-150 sm:min-h-[44px] sm:min-w-[44px] ${FOCUS_RING} ${
         active
           ? "bg-[var(--desk-matcha)]/18 text-[var(--desk-matcha)]"
           : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
@@ -161,9 +232,10 @@ function UtilityIconButton(props: {
       {children}
       <span
         aria-hidden="true"
-        className="pointer-events-none hidden sm:block absolute top-1/2 right-[calc(100%+10px)] -translate-y-1/2 whitespace-nowrap rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-2.5 py-1 font-mono text-[11px] text-[var(--desk-ink)] opacity-0 backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute top-1/2 right-[calc(100%+10px)] -translate-y-1/2 whitespace-nowrap rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-2.5 py-1 font-mono text-[11px] text-[var(--desk-ink)] opacity-0 backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
-        {label}
+        <span>{label}</span>
+        {shortcut ? <kbd className={KBD_CLS}>{shortcut}</kbd> : null}
       </span>
     </button>
   );
@@ -171,17 +243,21 @@ function UtilityIconButton(props: {
 
 export function DeskUtilityRail(props: {
   copy: DeskHudCopy; isDark: boolean; lampOn: boolean; rainEnabled: boolean; audioPlaying: boolean;
-  showLegend: boolean; onToggleLamp: () => void; onToggleRain: () => void; onToggleTheme: () => void;
-  onToggleAudio: () => void; onReset: () => void; onToggleLegend: () => void;
+  showHotspots: boolean; showLegend: boolean;
+  onToggleLamp: () => void; onToggleRain: () => void; onToggleTheme: () => void;
+  onToggleAudio: () => void; onToggleHotspots: () => void; onReset: () => void; onToggleLegend: () => void;
 }) {
-  const { copy, isDark, lampOn, rainEnabled, audioPlaying, showLegend, onToggleLamp, onToggleRain, onToggleTheme, onToggleAudio, onReset, onToggleLegend } = props;
+  const {
+    copy, isDark, lampOn, rainEnabled, audioPlaying, showHotspots, showLegend,
+    onToggleLamp, onToggleRain, onToggleTheme, onToggleAudio, onToggleHotspots, onReset, onToggleLegend,
+  } = props;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-[74px] z-20 flex flex-col items-center gap-2 sm:pointer-events-auto sm:inset-x-auto sm:right-4 sm:bottom-24 sm:items-end">
+    <div className="pointer-events-none fixed right-2.5 bottom-[74px] z-20 flex flex-col items-end gap-2 sm:absolute sm:right-4 sm:bottom-24">
       {showLegend ? (
         <div
           role="dialog" aria-label={copy.shortcutsTitle}
-          className="pointer-events-auto hidden w-[248px] rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] p-3.5 text-[11px] text-[var(--desk-ink)] backdrop-blur-md md:block"
+          className="pointer-events-auto hidden w-[262px] rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] p-3.5 text-[11px] text-[var(--desk-ink)] backdrop-blur-md md:block"
         >
           <div className="mb-2.5 flex items-center justify-between">
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">{copy.shortcutsTitle}</span>
@@ -192,6 +268,11 @@ export function DeskUtilityRail(props: {
           <dl className="space-y-1.5 font-mono text-[11px]">
             <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">1–4</dt><dd>{copy.skPresets}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">T / 5</dt><dd>{copy.skTour}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">L</dt><dd>{copy.skLamp}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">W</dt><dd>{copy.skRain}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">N</dt><dd>{copy.skTheme}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">M</dt><dd>{copy.skAudio}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">H</dt><dd>{copy.skHotspots}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">← / →</dt><dd>{copy.skStep}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">R</dt><dd>{copy.skReset}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-[var(--desk-muted)]">Esc</dt><dd>{copy.skEsc}</dd></div>
@@ -201,24 +282,27 @@ export function DeskUtilityRail(props: {
 
       <div
         role="toolbar" aria-label={copy.utilityAria}
-        className="pointer-events-auto flex flex-row items-center gap-0.5 rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] p-1 backdrop-blur-md sm:flex-col"
+        className="pointer-events-auto flex flex-col items-center gap-0.5 rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] p-1 backdrop-blur-md"
       >
-        <UtilityIconButton label={lampOn ? copy.lampOn : copy.lampOff} active={lampOn} pressed={lampOn} onClick={onToggleLamp}>
+        <UtilityIconButton label={lampOn ? copy.lampOn : copy.lampOff} shortcut="L" active={lampOn} pressed={lampOn} onClick={onToggleLamp}>
           <LampDesk className="h-4 w-4" aria-hidden="true" />
         </UtilityIconButton>
-        <UtilityIconButton label={rainEnabled ? copy.rainOn : copy.rainOff} active={rainEnabled} pressed={rainEnabled} onClick={onToggleRain}>
+        <UtilityIconButton label={rainEnabled ? copy.rainOn : copy.rainOff} shortcut="W" active={rainEnabled} pressed={rainEnabled} onClick={onToggleRain}>
           <CloudRain className="h-4 w-4" aria-hidden="true" />
         </UtilityIconButton>
-        <UtilityIconButton label={isDark ? copy.themeDark : copy.themeLight} active={false} pressed={isDark} onClick={onToggleTheme}>
+        <UtilityIconButton label={isDark ? copy.themeDark : copy.themeLight} shortcut="N" active={false} pressed={isDark} onClick={onToggleTheme}>
           {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
         </UtilityIconButton>
-        <UtilityIconButton dataAudioToggle label={audioPlaying ? copy.audioOn : copy.audioOff} active={audioPlaying} pressed={audioPlaying} onClick={onToggleAudio}>
+        <UtilityIconButton dataAudioToggle label={audioPlaying ? copy.audioOn : copy.audioOff} shortcut="M" active={audioPlaying} pressed={audioPlaying} onClick={onToggleAudio}>
           {audioPlaying ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
         </UtilityIconButton>
-        <UtilityIconButton label={copy.reset} active={false} onClick={onReset}>
+        <UtilityIconButton label={showHotspots ? copy.hotspotsOn : copy.hotspotsOff} shortcut="H" active={showHotspots} pressed={showHotspots} onClick={onToggleHotspots}>
+          <MapPin className="h-4 w-4" aria-hidden="true" />
+        </UtilityIconButton>
+        <UtilityIconButton label={copy.reset} shortcut="R" active={false} onClick={onReset}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
         </UtilityIconButton>
-        <UtilityIconButton label={copy.shortcutsAria} active={showLegend} pressed={showLegend} onClick={onToggleLegend} className="hidden md:inline-flex">
+        <UtilityIconButton label={copy.shortcutsAria} shortcut="?" active={showLegend} pressed={showLegend} onClick={onToggleLegend} className="hidden md:inline-flex">
           <HelpCircle className="h-4 w-4" aria-hidden="true" />
         </UtilityIconButton>
       </div>
@@ -228,9 +312,11 @@ export function DeskUtilityRail(props: {
 
 export function DeskPropDock(props: {
   locale: Locale; copy: DeskHudCopy; selectedPropId: DeskPropId | null;
-  hoveredLabel: string | null; showHint: boolean; onSelectProp: (id: DeskPropId) => void;
+  hoveredLabel: string | null; showHint: boolean;
+  onSelectProp: (id: DeskPropId) => void;
+  onToggleLegend: () => void;
 }) {
-  const { locale, copy, selectedPropId, hoveredLabel, showHint, onSelectProp } = props;
+  const { locale, copy, selectedPropId, hoveredLabel, showHint, onSelectProp, onToggleLegend } = props;
   const navRef = useRef<HTMLElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -274,12 +360,23 @@ export function DeskPropDock(props: {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4">
       {(hoveredLabel || showHint) ? (
-        <div className="mb-[56px] inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 py-1.5 font-mono text-[11px] text-[var(--desk-ink)] backdrop-blur-md transition-opacity duration-300 sm:mb-0">
+        <div className="pointer-events-auto inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3 py-1 font-mono text-[10.5px] text-[var(--desk-ink)] backdrop-blur-md transition-opacity duration-300 sm:px-3.5 sm:py-1.5 sm:text-[11px]">
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${hoveredLabel ? "bg-[var(--desk-matcha)]" : "bg-[var(--desk-muted)]"}`} aria-hidden="true" />
           {hoveredLabel ? (
             <span className="whitespace-nowrap">{hoveredLabel}</span>
           ) : (
-            <><span className="whitespace-nowrap sm:hidden">{copy.hintShort}</span><span className="hidden whitespace-nowrap sm:inline">{copy.hint}</span></>
+            <>
+              <span className="whitespace-nowrap sm:hidden">{copy.hintShort}</span>
+              <span className="hidden whitespace-nowrap sm:inline">{copy.hint}</span>
+              <button
+                type="button"
+                onClick={onToggleLegend}
+                className={`hidden md:inline-flex items-center gap-1 rounded-full border border-[var(--desk-border)] bg-[var(--desk-bg)]/60 px-2 py-0.5 text-[10px] text-[var(--desk-matcha)] transition-colors duration-150 hover:border-[var(--desk-matcha)] ${FOCUS_RING}`}
+              >
+                <span>{copy.shortcutsBtn}</span>
+                <kbd className="text-[9px] opacity-85">?</kbd>
+              </button>
+            </>
           )}
         </div>
       ) : null}

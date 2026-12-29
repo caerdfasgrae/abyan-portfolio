@@ -5,12 +5,21 @@ export type DeskPropId =
   | "DESK_MONITOR_ARISU" | "DESK_PHONE_CELENGAN" | "DESK_WATCH_AMAZFIT"
   | "DESK_MATCHA_CHAWAN" | "DESK_TURNTABLE_LOFI"
   | "DESK_FIGURINE_ARISU" | "DESK_PLAQUE_PEDAS" | "DESK_NOTEBOOK_CV"
-  | "DESK_LAMP_WARM" | "DESK_WINDOW_VALLEY";
+  | "DESK_LAMP_WARM" | "DESK_WINDOW_VALLEY"
+  | "DESK_WALL_PORTRAIT" | "DESK_WALL_PEGBOARD" | "DESK_WASHI_LANTERN";
 
 export interface DeskPropSpec {
   id: DeskPropId;
   index: string;
-  kind: "drawer" | "toggle-lamp" | "toggle-audio" | "toggle-theme" | "greet";
+  kind:
+    | "drawer"
+    | "toggle-lamp"
+    | "toggle-audio"
+    | "toggle-theme"
+    | "greet"
+    | "lightbox"
+    | "audio-mixer"
+    | "toggle-lantern";
   focusTarget: [number, number, number];
   cameraPosition: [number, number, number];
   label: Record<Locale, string>;
@@ -33,6 +42,7 @@ export const DESK_PROP_IDS: DeskPropId[] = [
   "DESK_MATCHA_CHAWAN", "DESK_TURNTABLE_LOFI",
   "DESK_FIGURINE_ARISU", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV",
   "DESK_LAMP_WARM", "DESK_WINDOW_VALLEY",
+  "DESK_WALL_PORTRAIT", "DESK_WALL_PEGBOARD", "DESK_WASHI_LANTERN",
 ];
 
 export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
@@ -46,13 +56,13 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     label: { en: "Portfolio Monitor", id: "Monitor Portofolio", ja: "ポートフォリオ画面" },
     shortLabel: { en: "Portfolio", id: "Portofolio", ja: "ポートフォリオ" },
     hint: { en: "Zoom in to browse projects, flowcharts & career", id: "Zoom ke monitor untuk lihat proyek, flowchart & karier", ja: "モニターにズームして作品・構成図・経歴を見る" },
-    badge: { en: "Local AI & MCP", id: "AI Lokal & MCP", ja: "ローカルAI・MCP" },
+    badge: { en: "MCP & Automation", id: "MCP & Otomasi", ja: "MCP・自動化" },
     title: { en: "Arisu AI", id: "Arisu AI", ja: "Arisu AI" },
     subtitle: { en: "Open-source MCP computer-use server & YAML workflow runner", id: "Server MCP computer-use open-source & workflow runner YAML", ja: "OSSのMCP操作サーバーとYAMLワークフロー基盤" },
     description: {
-      en: "Local-first tools connecting LLMs to Windows desktop automation, Chrome CDP, and repeatable YAML workflows without cloud credit burn.",
-      id: "Tools local-first untuk menghubungkan LLM ke otomasi desktop Windows, Chrome CDP, dan workflow YAML tanpa boros kredit cloud.",
-      ja: "クラウド課金に頼らず、Windows操作・Chrome CDP・YAMLワークフローをローカル中心で動かすツール群です。",
+      en: "Open-source tools connecting AI coding agents to Windows desktop automation, Chrome CDP, and repeatable YAML workflows without cloud credit burn.",
+      id: "Tools open-source untuk menghubungkan AI agent ke otomasi desktop Windows, Chrome CDP, dan workflow YAML tanpa boros kredit cloud.",
+      ja: "クラウド課金に頼らず、AIエージェントからWindows操作・Chrome CDP・YAMLワークフローを動かせるOSSツール群です。",
     },
     bullets: {
       en: [
@@ -165,30 +175,30 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     cameraPosition: [-0.48, 0.22, 0.46],
     label: { en: "Matcha Chawan", id: "Chawan Matcha", ja: "抹茶茶碗" },
     shortLabel: { en: "About", id: "Profil", ja: "プロフィール" },
-    hint: { en: "Jakarta to Saitama journey & background", id: "Perjalanan Jakarta & Saitama serta profil singkat", ja: "ジャカルタと埼玉での経歴・自己紹介" },
+    hint: { en: "Background, software engineering focus & stack", id: "Profil singkat & fokus Software Engineering", ja: "自己紹介・ソフトウェア開発の経歴" },
     badge: { en: "About Me", id: "Tentang Saya", ja: "プロフィール" },
-    title: { en: "Abyan · Jakarta & Saitama", id: "Abyan · Jakarta & Saitama", ja: "Abyan · ジャカルタと埼玉" },
-    subtitle: { en: "Software Engineer · UNSADA · PT Softem · Ninomiya", id: "Software Engineer · UNSADA · PT Softem · Ninomiya", ja: "ソフトウェアエンジニア · UNSADA · PT Softem · 二宮製作所" },
+    title: { en: "About Abyan", id: "Tentang Abyan", ja: "Abyan について" },
+    subtitle: { en: "Software Engineer · Java / TypeScript / Python", id: "Software Engineer · Java / TypeScript / Python", ja: "ソフトウェアエンジニア · Java / TypeScript / Python" },
     description: {
-      en: "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00). Spent 6 months interning on-site at Ninomiya Manufacturing in Chichibu, Saitama, and now intern as a Java 21 / Spring Boot engineer at PT Softem Mitra Indonesia while building everyday web and local AI tools.",
-      id: "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada (IPK 3,83/4,00). Pernah magang langsung 6 bulan di Ninomiya Manufacturing, Chichibu, Saitama, dan sekarang magang Software Engineer (Java 21 / Spring Boot) di PT Softem Mitra Indonesia sambil bikin aplikasi harian dan tools AI lokal.",
-      ja: "ダルマ・プルサダ大学情報工学科在学中（GPA 3.83/4.00）。埼玉県秩父市の二宮製作所で6か月間の現地インターンを経験し、現在はPT Softem Mitra IndonesiaでJava 21・Spring Bootの業務開発インターンをしながら、WebアプリやローカルAIツールを作っています。",
+      en: "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and Software Engineer Intern at PT Softem Mitra Indonesia working on Java 21 / Spring Boot systems for Japanese enterprise teams. Outside work, I build full-stack web & mobile apps and open-source MCP automation tools.",
+      id: "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada (IPK 3,83/4,00) dan Software Engineer Intern di PT Softem Mitra Indonesia untuk sistem Java 21 / Spring Boot berstandar perusahaan Jepang. Di luar kerja, saya aktif membangun aplikasi full-stack dan tools otomasi MCP open-source.",
+      ja: "ダルマ・プルサダ大学情報工学科在学中（GPA 3.83/4.00）。現在PT Softem Mitra Indonesiaで日本向けJava 21・Spring Boot業務システム開発のインターンをしながら、フルスタックWebアプリやOSSのMCP自動化ツールを制作しています。",
     },
     bullets: {
       en: [
-        "PT Softem Mitra Indonesia: Java 21, Spring Boot & Apache POI reporting (Chohyou) with Japanese QA checklists",
-        "Ninomiya Manufacturing (Chichibu, Saitama): 6 months in a Japanese-speaking factory, iPad log analysis & internal Obentou tool",
-        "Side builds: CelenganKita (Next.js / Supabase / Android) & open-source Arisu AI (Python / MCP)",
+        "PT Softem Mitra Indonesia: Java 21, Spring Boot & Apache POI reporting (Chohyou) with Japanese QA standards",
+        "Full-Stack & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu AI (Python / FastMCP / YAML)",
+        "Cross-cultural readiness: Japanese business Hou-Ren-So workflow and prior 6-month internship experience in Japan",
       ],
       id: [
-        "PT Softem Mitra Indonesia: backend Java 21, Spring Boot & laporan Excel Apache POI (Chohyou) dengan standar QA Jepang",
-        "Ninomiya Manufacturing (Chichibu, Saitama): 6 bulan magang lapangan berbahasa Jepang, analisis log iPad & tool internal Obentou",
-        "Proyek pribadi: CelenganKita (Next.js / Supabase / Android) & Arisu AI open-source (Python / MCP)",
+        "PT Softem Mitra Indonesia: backend Java 21, Spring Boot & laporan Excel Apache POI (Chohyou) berstandar QA Jepang",
+        "Full-Stack & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu AI (Python / FastMCP / YAML)",
+        "Siap kerja lintas budaya: terbiasa dengan alur Hou-Ren-So dan punya pengalaman 6 bulan magang di Jepang",
       ],
       ja: [
         "PT Softem Mitra Indonesia：Java 21・Spring Boot・Apache POI帳票開発と日系品質チェック",
-        "二宮製作所（埼玉県秩父市）：6か月間の日本語環境インターン、iPadログ分析・お弁当注文ツール改善",
-        "個人開発：CelenganKita（Next.js・Supabase・Android）とOSSのArisu AI（Python・MCP）",
+        "フルスタック・OSS開発：CelenganKita（Next.js・Supabase・Android）とArisu AI（Python・FastMCP・YAML）",
+        "異文化チーム対応：報連相ベースの開発習慣と6か月間の日本現地インターン経験",
       ],
     },
   },
@@ -235,7 +245,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     hint: { en: "Hear Arisu say hi, copy email, or connect", id: "Dengar sapaan Arisu, salin email, atau kontak", ja: "Arisuの挨拶を聞く・メールコピー・SNS" },
     badge: { en: "Contact · Say Hi", id: "Kontak · Sapa", ja: "連絡先・ごあいさつ" },
     title: { en: "Say Hi & Connect", id: "Sapa & Kontak", ja: "ごあいさつ・連絡先" },
-    subtitle: { en: "Abyan Nandana Zachary · Jakarta & Saitama", id: "Abyan Nandana Zachary · Jakarta & Saitama", ja: "Abyan Nandana Zachary · ジャカルタ & 埼玉" },
+    subtitle: { en: "Abyan Nandana Zachary · Software Engineer", id: "Abyan Nandana Zachary · Software Engineer", ja: "Abyan Nandana Zachary · ソフトウェアエンジニア" },
     description: {
       en: "Happy to chat about software engineering roles, Indonesia-Japan bridge work, or interesting technical projects. Click Say Hi to hear Arisu greet you, or reach out directly below.",
       id: "Terbuka untuk ngobrol soal kerja Software Engineering, posisi yang menjembatani Indonesia dan Jepang, atau diskusi proyek teknis. Klik Sapa Arisu untuk dengar sambutannya, atau hubungi saya langsung di bawah.",
@@ -302,7 +312,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     hint: { en: "Work experience & printable A4 resume", id: "Pengalaman kerja & CV A4 siap cetak", ja: "実務経歴と印刷用A4経歴書" },
     badge: { en: "CV / Resume A4", id: "CV A4", ja: "A4 経歴書" },
     title: { en: "Experience & Printable CV", id: "Pengalaman & CV (A4)", ja: "経歴・印刷用A4経歴書" },
-    subtitle: { en: "PT Softem · Ninomiya Saitama · UNSADA (GPA 3.83)", id: "PT Softem · Ninomiya Saitama · UNSADA (IPK 3,83)", ja: "PT Softem · 二宮製作所（埼玉） · UNSADA (GPA 3.83)" },
+    subtitle: { en: "PT Softem · UNSADA (GPA 3.83) · Full-Stack & Java", id: "PT Softem · UNSADA (IPK 3,83) · Full-Stack & Java", ja: "PT Softem · UNSADA (GPA 3.83) · フルスタック & Java" },
     description: {
       en: "Quick snapshot of my internships and education, plus a clean A4 page ready to print or save as PDF directly from the browser.",
       id: "Ringkasan pengalaman magang dan kuliah saya, plus halaman CV A4 yang langsung siap dicetak atau disimpan jadi PDF dari browser.",
@@ -311,17 +321,17 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     bullets: {
       en: [
         "PT Softem Mitra Indonesia (Aug 2026 – Present): Software Engineer Intern — Java 21, Spring Boot, Apache POI Chohyou reports & SVN",
-        "Ninomiya Manufacturing, Saitama (Sep 2025 – Mar 2026): 6-month on-site Japan internship, iPad bottleneck logs & Obentou internal tool",
+        "PT Changhong Meiling Electric (May – Jul 2026): Unity + Vuforia AR product showcase prototype & technical training",
         "Universitas Darma Persada (Expected 2027): B.Sc. Information Technology, GPA 3.83 / 4.00",
       ],
       id: [
         "PT Softem Mitra Indonesia (Agu 2026 – Sekarang): Software Engineer Intern — Java 21, Spring Boot, laporan Chohyou Apache POI & SVN",
-        "Ninomiya Manufacturing, Saitama (Sep 2025 – Mar 2026): magang lapangan 6 bulan di Jepang, analisis log iPad & tool internal Obentou",
+        "PT Changhong Meiling Electric (Mei – Jul 2026): prototipe AR showcase Unity + Vuforia & materi pelatihan teknis",
         "Universitas Darma Persada (Target 2027): S1 Teknologi Informasi, IPK 3,83 / 4,00",
       ],
       ja: [
         "PT Softem Mitra Indonesia（2026年8月–現在）：Java 21・Spring Boot・Apache POI帳票開発・SVN",
-        "二宮製作所・埼玉県秩父市（2025年9月–2026年3月）：6か月間の現地インターン、iPadログ分析・社内ツール改善",
+        "PT Changhong Meiling Electric（2026年5月–7月）：Unity + Vuforia ARショーケース試作・技術研修資料作成",
         "ダルマ・プルサダ大学（2027年卒業予定）：情報工学学士課程、GPA 3.83 / 4.00",
       ],
     },
@@ -372,6 +382,75 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
       en: ["Dark: Midnight rain & warm desk lamp", "Light: Bright morning view outside"],
       id: ["Gelap: Hujan malam & lampu meja hangat", "Terang: Suasana pagi yang cerah"],
       ja: ["ダーク：深夜の雨と温かいランプ", "ライト：明るい朝の景色"],
+    },
+  },
+  DESK_WALL_PORTRAIT: {
+    id: "DESK_WALL_PORTRAIT",
+    index: "11",
+    kind: "lightbox",
+    focusTarget: [-0.96, 0.635, -0.34],
+    cameraPosition: [-0.78, 0.61, 0.46],
+    label: { en: "Abyan's Portrait", id: "Foto Profil Abyan", ja: "Abyan のポートレート" },
+    shortLabel: { en: "Portrait", id: "Foto", ja: "写真" },
+    hint: { en: "Click to zoom Abyan's Shibuya, Tokyo portrait", id: "Klik untuk perbesar foto Abyan di Shibuya, Tokyo", ja: "クリックして渋谷で撮った写真を拡大表示" },
+    badge: { en: "Portrait · Shibuya", id: "Foto · Shibuya", ja: "写真 · 渋谷" },
+    title: { en: "Abyan Nandana Zachary", id: "Abyan Nandana Zachary", ja: "Abyan Nandana Zachary" },
+    subtitle: { en: "Shibuya, Tokyo · Evening Walk", id: "Shibuya, Tokyo · Jalan Malam", ja: "東京・渋谷 · 夜散歩" },
+    description: {
+      en: "A framed candid snapshot from an evening walk in Shibuya, Tokyo — a personal keepsake beside my software engineering workspace.",
+      id: "Foto santai saat jalan-jalan di Shibuya, Tokyo yang dipajang di sudut meja kerja Software Engineering.",
+      ja: "東京・渋谷を散策した際のスナップ写真。ソフトウェア開発デスクの壁に飾っている思い出の一枚です。",
+    },
+    bullets: {
+      en: ["Click image inside lightbox to zoom 1.65×"],
+      id: ["Klik gambar di pop-up untuk perbesar 1,65×"],
+      ja: ["拡大モーダル内で写真をクリックすると1.65倍にズーム"],
+    },
+  },
+  DESK_WALL_PEGBOARD: {
+    id: "DESK_WALL_PEGBOARD",
+    index: "12",
+    kind: "audio-mixer",
+    focusTarget: [1.03, 0.27, -0.34],
+    cameraPosition: [0.84, 0.34, 0.42],
+    label: { en: "Studio Headphones & Audio", id: "Headphone & Mixer Audio", ja: "ヘッドホン・音声ミキサー" },
+    shortLabel: { en: "Mixer", id: "Mixer", ja: "ミキサー" },
+    hint: { en: "Open audio mixer & switch soundscape vibes", id: "Buka mixer audio & ganti suasana musik", ja: "音声ミキサーを開いてBGM・雨音を調整" },
+    badge: { en: "Audio Mixer", id: "Mixer Audio", ja: "音声ミキサー" },
+    title: { en: "Studio Audio Mixer", id: "Mixer Audio Studio", ja: "スタジオ音声ミキサー" },
+    subtitle: { en: "Balance Lo-Fi chords, window rain, and ambience vibes", id: "Atur keseimbangan musik Lo-Fi, hujan jendela, dan vibe suara", ja: "Lo-Fiコード・雨音・環境音のバランス調整" },
+    description: {
+      en: "Switch between Midnight Rhodes, Window Rain Only, and Morning Mist vibes with independent music and ambience volume sliders.",
+      id: "Pilih vibe Midnight Rhodes, Window Rain Only, atau Morning Mist lengkap dengan pengatur volume musik dan hujan terpisah.",
+      ja: "Midnight Rhodes・Window Rain Only・Morning Mistの3つの雰囲気を切り替え、音楽と雨音を個別に調整できます。",
+    },
+    bullets: {
+      en: ["Zero external music files — synthesized live via Web Audio API"],
+      id: ["Tanpa file musik eksternal — disintesis langsung lewat Web Audio API"],
+      ja: ["外部音源なし — Web Audio APIでリアルタイム生成"],
+    },
+  },
+  DESK_WASHI_LANTERN: {
+    id: "DESK_WASHI_LANTERN",
+    index: "13",
+    kind: "toggle-lantern",
+    focusTarget: [0.84, 0.66, -0.14],
+    cameraPosition: [0.64, 0.56, 0.66],
+    label: { en: "Washi Paper Lantern", id: "Lampion Kertas Washi", ja: "和紙ランタン" },
+    shortLabel: { en: "Lantern", id: "Lampion", ja: "ランタン" },
+    hint: { en: "Toggle warm paper lantern glow & sway", id: "Nyalakan/matikan lampion kertas washi", ja: "和紙ランタンの点灯切替と揺れ" },
+    badge: { en: "Ambient Light", id: "Cahaya Lampion", ja: "間接照明" },
+    title: { en: "Washi Paper Lantern", id: "Lampion Kertas Washi", ja: "和紙ランタン" },
+    subtitle: { en: "Warm soft lantern glow hanging beside the window", id: "Cahaya hangat lembut di sisi kanan jendela", ja: "窓辺に吊るした柔らかな和紙の灯り" },
+    description: {
+      en: "Click to toggle the paper lantern glow independently from the brass desk lamp and give it a gentle pendulum sway.",
+      id: "Klik untuk menyalakan atau mematikan cahaya lampion terpisah dari lampu meja sekaligus memberinya ayunan lembut.",
+      ja: "デスクランプとは別にランタンの灯りを切り替え、クリック時にふんわり揺らします。",
+    },
+    bullets: {
+      en: ["Subsurface-lit washi material with damped pendulum motion"],
+      id: ["Material kertas washi dengan cahaya tembus dan gerak ayunan lembut"],
+      ja: ["和紙の透け感と減衰振り子モーションを再現"],
     },
   },
 };

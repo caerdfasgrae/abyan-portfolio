@@ -159,6 +159,7 @@ void main() {
 const VOLUMETRIC_SHAFT_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uDark;
+uniform float uRain;
 varying vec2 vUv;
 
 void main() {
@@ -172,7 +173,8 @@ void main() {
   vec3 dayBeam = vec3(1.0, 0.90, 0.70);
   vec3 nightBeam = vec3(0.52, 0.78, 0.86);
   vec3 col = mix(dayBeam, nightBeam, uDark);
-  float strength = mix(0.080, 0.048, uDark);
+  float nightStrength = mix(0.036, 0.016, uRain);
+  float strength = mix(0.072, nightStrength, uDark);
   float alpha = edgeX * edgeY * rays * shimmer * strength;
   gl_FragColor = vec4(col, alpha);
 }
@@ -186,14 +188,14 @@ varying float vAlpha;
 
 void main() {
   vec3 pos = position;
-  float t = uTime * (0.22 + aSeed * 0.18) + aSeed * 6.2831;
-  pos.x += sin(t * 0.9 + aSeed * 9.0) * 0.045;
-  pos.y += mod(uTime * (0.012 + aSeed * 0.012) + aSeed * 0.8, 0.72) - 0.36;
-  pos.z += cos(t * 0.75 + aSeed * 5.0) * 0.035;
+  float t = uTime * (0.20 + aSeed * 0.14) + aSeed * 6.2831;
+  pos.x += sin(t * 0.85 + aSeed * 9.0) * 0.028;
+  pos.y += mod(uTime * (0.009 + aSeed * 0.009) + aSeed * 0.42, 0.42) - 0.21;
+  pos.z += cos(t * 0.65 + aSeed * 5.0) * 0.018;
 
   vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-  gl_PointSize = clamp(aSize * (150.0 / max(0.35, -mvPosition.z)), 2.2, 8.5);
-  vAlpha = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (0.8 + aSeed * 1.4) + aSeed * 21.0));
+  gl_PointSize = clamp(aSize * (96.0 / max(0.45, -mvPosition.z)), 1.4, 3.6);
+  vAlpha = 0.30 + 0.70 * (0.5 + 0.5 * sin(uTime * (0.7 + aSeed * 1.2) + aSeed * 21.0));
   gl_Position = projectionMatrix * mvPosition;
 }
 `;
@@ -205,10 +207,10 @@ varying float vAlpha;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
-  float glow = 1.0 - smoothstep(0.08, 0.5, d);
+  float glow = 1.0 - smoothstep(0.12, 0.5, d);
   glow *= glow;
   vec3 col = mix(vec3(0.94, 0.88, 0.74), vec3(1.0, 0.84, 0.60), uDark);
-  float baseOpacity = mix(0.10, 0.26, uDark);
+  float baseOpacity = mix(0.05, 0.13, uDark);
   gl_FragColor = vec4(col, glow * vAlpha * baseOpacity);
 }
 `;
@@ -251,6 +253,7 @@ export function createVolumetricShaftMaterial(initialDark: boolean): ShaderMater
     uniforms: {
       uTime: { value: 0 },
       uDark: { value: initialDark ? 1 : 0 },
+      uRain: { value: initialDark ? 1 : 0 },
     },
     vertexShader: BASIC_VERT,
     fragmentShader: VOLUMETRIC_SHAFT_FRAG,
@@ -265,17 +268,17 @@ export function createDustMotesSystem(
   t: ResourceTracker,
   initialDark: boolean,
 ): { points: Points; material: ShaderMaterial } {
-  const count = 56;
+  const count = 26;
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
   const sizes = new Float32Array(count);
 
   for (let i = 0; i < count; i++) {
-    positions[i * 3] = (hash(i * 11 + 1) - 0.5) * 1.38;
-    positions[i * 3 + 1] = 0.24 + hash(i * 19 + 3) * 0.56;
-    positions[i * 3 + 2] = -0.28 + hash(i * 29 + 5) * 0.68;
+    positions[i * 3] = (hash(i * 11 + 1) - 0.5) * 1.04;
+    positions[i * 3 + 1] = 0.36 + hash(i * 19 + 3) * 0.40;
+    positions[i * 3 + 2] = -0.30 + hash(i * 29 + 5) * 0.25;
     seeds[i] = hash(i * 37 + 7);
-    sizes[i] = 1.6 + hash(i * 47 + 9) * 2.2;
+    sizes[i] = 1.1 + hash(i * 47 + 9) * 1.6;
   }
 
   const geo = t.geo(new BufferGeometry());

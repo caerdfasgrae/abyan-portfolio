@@ -4,14 +4,14 @@
 
 ## Profile
 - Name: Abyan Nandana Zachary
-- Location: Jakarta, Indonesia (with 6-month on-site internship experience in Chichibu, Saitama, Japan)
+- Location: Jakarta, Indonesia
 - Education: B.Sc. Information Technology, Universitas Darma Persada (UNSADA), GPA 3.83 / 4.00
 - Languages: Indonesian (Native), English (Professional Working), Japanese (Business Hou-Ren-So / JLPT N5 pursuing N4/N3)
 - Contact: abyannz2003@gmail.com | https://github.com/caerdfasgrae | https://linkedin.com/in/abyannandanaz
 
 ## Featured Projects
 - CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, receipt OCR with on-device Tesseract fallback, monthly budgets, shared savings goals, Supabase RLS). Private repository.
-- Arisu AI (/en/work/arisu-ai): Personal local-first AI tools with two public open-source releases: arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Native Chrome CDP, zero-credit Arisu Lens v3) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: local-first YAML+MCP workflow runner & Web Studio UI), plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in active development.
+- Arisu AI (/en/work/arisu-ai): Personal AI agent & automation tools with two public open-source releases: arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Native Chrome CDP, zero-credit Arisu Lens v3) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: zero-credit YAML+MCP workflow runner & Web Studio UI), plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in active development.
 
 ## Selected Earlier Builds
 - Changhong AR Virtual Showcase: Mobile Augmented Reality product showcase (Unity, AR Foundation, Blender, Vuforia) built for retail promoter 3D product training.
@@ -19,7 +19,7 @@
 
 ## Public Open-Source & Research Repositories
 - https://github.com/caerdfasgrae/arisu-computer-use (Windows Computer Use MCP & Arisu Lens v3)
-- https://github.com/caerdfasgrae/arisu-flow (Local-first YAML+MCP Workflow Engine & Web Studio)
+- https://github.com/caerdfasgrae/arisu-flow (Zero-credit YAML+MCP Workflow Engine & Web Studio)
 - https://github.com/caerdfasgrae/PEDAS-2026 (1st Place National domain-threat ML pipeline)
 - https://github.com/caerdfasgrae/gdrive-onedrive-switch (Windows OneDrive to Google Drive Mirror switcher)
 

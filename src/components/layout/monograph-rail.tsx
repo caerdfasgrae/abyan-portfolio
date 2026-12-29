@@ -24,7 +24,7 @@ const RAIL_META: Record<Locale, {
     indexLabel: "Navigation",
     deskLabel: "3D Desk",
     availability: "Open to engineering roles",
-    coordinates: "Jakarta (WIB) · Saitama (JST)",
+    coordinates: "Jakarta, Indonesia (UTC+7)",
     searchLabel: "Search & Commands",
     searchAria: "Open quick command palette (Ctrl+K)",
     mobileNavAria: "Mobile navigation",
@@ -34,7 +34,7 @@ const RAIL_META: Record<Locale, {
     indexLabel: "目次",
     deskLabel: "3Dデスク",
     availability: "エンジニア職の相談歓迎",
-    coordinates: "ジャカルタ (WIB) · 埼玉 (JST)",
+    coordinates: "ジャカルタ拠点 (UTC+7)",
     searchLabel: "検索・コマンド",
     searchAria: "コマンドパレットを開く (Ctrl+K)",
     mobileNavAria: "モバイルナビゲーション",
@@ -44,7 +44,7 @@ const RAIL_META: Record<Locale, {
     indexLabel: "Menu",
     deskLabel: "Meja 3D",
     availability: "Terbuka untuk peluang kerja",
-    coordinates: "Jakarta (WIB) · Saitama (JST)",
+    coordinates: "Jakarta, Indonesia (WIB)",
     searchLabel: "Cari & Pintasan",
     searchAria: "Buka menu perintah cepat (Ctrl+K)",
     mobileNavAria: "Navigasi mobile",
@@ -272,7 +272,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
         </div>
 
         <div className="space-y-3.5 border-t border-hairline pt-5">
-          {/* Availability + Jakarta/Saitama timezone note */}
+          {/* Availability + timezone note */}
           <div className="space-y-1 text-[11px] leading-snug text-muted">
             <p className="flex items-center gap-2 text-ink">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-matcha" aria-hidden="true" />

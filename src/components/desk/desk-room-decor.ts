@@ -16,9 +16,22 @@ import type { DeskProceduralTextures } from "./desk-textures";
 export interface StudioRoomDecorHandles {
   group: Group;
   windowGroup: Group;
+  wallPortraitGroup: Group;
+  pegboardGroup: Group;
+  lanternGroup: Group;
+  lanternGlowMat: SpriteMaterial;
+  lanternShadeMat: MeshStandardMaterial;
   windowRainMesh: LineSegments;
   hideProceduralPegboardAndLantern?: () => void;
-  update: (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean) => void;
+  setPortraitHover?: (hovered: boolean) => void;
+  update: (
+    dt: number,
+    elapsed: number,
+    darkBlend: number,
+    rainBlend: number,
+    rainActive: boolean,
+    lanternOn: boolean,
+  ) => void;
   setTheme: (isDark: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
 }
@@ -168,11 +181,48 @@ export function buildStudioRoomDecor(
   addBox(group, t, 1.82, 0.008, 1.24, t.mat(new MeshStandardMaterial({ color: 0x1d2b28, roughness: 0.88 })), 0, -0.736, 0.06, false, true);
   addBox(group, t, 1.72, 0.01, 1.14, t.mat(new MeshStandardMaterial({ color: 0x9fa37c, roughness: 0.92 })), 0, -0.734, 0.06, false, true);
 
-  // 2. LEFT WALL STORY CORNER (Poster, floating cedar shelves, LED strip, matcha tin; books+bonsai upgraded in GLB)
-  addBox(group, t, 0.34, 0.45, 0.018, cedarMat, -1.02, 0.62, -0.35, true, true);
-  const posterMat = t.mat(new MeshStandardMaterial({ map: textures.studioPoster, roughness: 0.62, metalness: 0.0 }));
-  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.295, 0.395)), posterMat);
-  posterArt.position.set(-1.02, 0.62, -0.339); group.add(posterArt);
+  // 2. LEFT WALL STORY CORNER (Interactive Portrait w/ gallery light, floating cedar shelves, LED strip, matcha tin)
+  const wallPortraitGroup = new Group();
+  wallPortraitGroup.name = "DESK_WALL_PORTRAIT";
+  wallPortraitGroup.userData.propId = "DESK_WALL_PORTRAIT";
+  wallPortraitGroup.position.set(-0.96, 0.635, -0.348);
+  addBox(wallPortraitGroup, t, 0.30, 0.39, 0.02, cedarMat, 0, 0, 0, true, true);
+  const portraitMatBacking = t.mat(new MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.88, metalness: 0.0 }));
+  addBox(wallPortraitGroup, t, 0.268, 0.358, 0.004, portraitMatBacking, 0, 0, 0.01, false, true);
+  const posterMat = t.mat(new MeshStandardMaterial({
+    map: textures.studioPoster,
+    roughness: 0.52,
+    metalness: 0.0,
+    emissive: 0xffe4bc,
+    emissiveIntensity: 0.02,
+  }));
+  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.256, 0.344)), posterMat);
+  posterArt.position.set(0, 0, 0.013);
+  wallPortraitGroup.add(posterArt);
+  // Slim brass gallery picture light above frame
+  addBox(wallPortraitGroup, t, 0.022, 0.012, 0.056, brassMat, 0, 0.214, 0.022, false, false);
+  const galleryTubeMat = t.mat(new MeshStandardMaterial({
+    color: 0xfff0d0,
+    emissive: 0xffd59a,
+    emissiveIntensity: initialDark ? 1.35 : 0.12,
+    roughness: 0.28,
+  }));
+  const galleryTube = new Mesh(t.geo(new CylinderGeometry(0.006, 0.006, 0.18, 12)), galleryTubeMat);
+  galleryTube.rotation.z = Math.PI / 2;
+  galleryTube.position.set(0, 0.214, 0.052);
+  wallPortraitGroup.add(galleryTube);
+  // Invisible padded raycast hitbox for effortless desktop/mobile clicking
+  const portraitHitbox = new Mesh(
+    t.geo(new BoxGeometry(0.38, 0.48, 0.05)),
+    t.mat(new MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })),
+  );
+  portraitHitbox.position.set(0, 0.01, 0.02);
+  wallPortraitGroup.add(portraitHitbox);
+  wallPortraitGroup.traverse((child) => {
+    child.userData.propId = "DESK_WALL_PORTRAIT";
+  });
+  group.add(wallPortraitGroup);
+
   addBox(group, t, 0.52, 0.022, 0.145, cedarMat, -1.0, 0.28, -0.285, true, true);
   const ledStripMat = t.mat(new MeshStandardMaterial({ color: 0xffd79e, emissive: 0xffb96a, emissiveIntensity: initialDark ? 1.75 : 0.22, roughness: 0.3 }));
   addBox(group, t, 0.44, 0.006, 0.012, ledStripMat, -1.0, 0.266, -0.32, false, false);
@@ -201,27 +251,37 @@ export function buildStudioRoomDecor(
   addBox(group, t, 0.11, 0.028, 0.16, t.mat(new MeshStandardMaterial({ color: 0x3b5949, roughness: 0.84 })), -1.49, 0.618, 0.03, false, true);
 
   // 3. RIGHT WALL STORY CORNER (Procedural fallback replaced by studio-craft-shell.glb)
-  addBox(procShellFallback, t, 0.36, 0.32, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.03, 0.27, -0.35, false, true);
-  addBox(procShellFallback, t, 0.13, 0.155, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.11, 0.295, -0.34, false, true);
-  addBox(procShellFallback, t, 0.13, 0.022, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.11, 0.362, -0.339, false, false);
+  const pegboardGroup = new Group();
+  pegboardGroup.name = "DESK_WALL_PEGBOARD";
+  pegboardGroup.userData.propId = "DESK_WALL_PEGBOARD";
+  addBox(pegboardGroup, t, 0.36, 0.32, 0.014, t.mat(new MeshStandardMaterial({ color: 0xd8c3a3, roughness: 0.74 })), 1.03, 0.27, -0.35, false, true);
+  addBox(pegboardGroup, t, 0.13, 0.155, 0.006, t.mat(new MeshStandardMaterial({ color: 0xf6f0e3, roughness: 0.88 })), 1.11, 0.295, -0.34, false, true);
+  addBox(pegboardGroup, t, 0.13, 0.022, 0.008, t.mat(new MeshStandardMaterial({ color: 0xb64a3d, roughness: 0.7 })), 1.11, 0.362, -0.339, false, false);
   const peg = new Mesh(t.geo(new CylinderGeometry(0.006, 0.006, 0.038, 10)), cedarMat);
-  peg.rotation.x = Math.PI / 2; peg.position.set(0.945, 0.325, -0.326); procShellFallback.add(peg);
+  peg.rotation.x = Math.PI / 2; peg.position.set(0.945, 0.325, -0.326); pegboardGroup.add(peg);
   const hpBand = new Mesh(t.geo(new TorusGeometry(0.042, 0.0065, 8, 22, Math.PI)), hpMat);
-  hpBand.position.set(0.945, 0.282, -0.318); procShellFallback.add(hpBand);
+  hpBand.position.set(0.945, 0.282, -0.318); pegboardGroup.add(hpBand);
   for (const hx of [0.903, 0.987]) {
     const cup = new Mesh(t.geo(new CylinderGeometry(0.02, 0.02, 0.016, 16)), hpMat);
-    cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.268, -0.318); procShellFallback.add(cup);
+    cup.rotation.z = Math.PI / 2; cup.position.set(hx, 0.268, -0.318); pegboardGroup.add(cup);
   }
-  const lanternPivot = new Group(); lanternPivot.position.set(0.84, 1.56, -0.14);
+  pegboardGroup.traverse((c) => { c.userData.propId = "DESK_WALL_PEGBOARD"; });
+  procShellFallback.add(pegboardGroup);
+
+  const lanternPivot = new Group();
+  lanternPivot.name = "DESK_WASHI_LANTERN";
+  lanternPivot.userData.propId = "DESK_WASHI_LANTERN";
+  lanternPivot.position.set(0.84, 1.56, -0.14);
   const cord = new Mesh(t.geo(new CylinderGeometry(0.003, 0.003, 0.78, 8)), hpMat); cord.position.y = -0.39; lanternPivot.add(cord);
-  const lanternShadeMat = t.mat(new MeshStandardMaterial({ color: 0xf7ecd8, emissive: 0xffa654, emissiveIntensity: initialDark ? 1.45 : 0.14, roughness: 0.85 }));
+  const lanternShadeMat = t.mat(new MeshStandardMaterial({ color: 0xf2e3c8, emissive: 0xe89a4a, emissiveIntensity: initialDark ? 0.78 : 0.1, roughness: 0.88 }));
   const lanternBody = new Mesh(t.geo(new SphereGeometry(0.095, 22, 16)), lanternShadeMat);
   lanternBody.scale.set(0.9, 1.32, 0.9); lanternBody.position.y = -0.9; lanternPivot.add(lanternBody);
   for (const ry of [-0.774, -1.026]) {
     const cap = new Mesh(t.geo(new CylinderGeometry(0.04, 0.04, 0.015, 18)), darkWoodMat); cap.position.y = ry; lanternPivot.add(cap);
   }
+  lanternPivot.traverse((c) => { c.userData.propId = "DESK_WASHI_LANTERN"; });
   procShellFallback.add(lanternPivot);
-  const lanternGlowMat = t.mat(new SpriteMaterial({ map: textures.softGlow, color: 0xffb363, transparent: true, opacity: initialDark ? 0.36 : 0.04, blending: AdditiveBlending, depthWrite: false }));
+  const lanternGlowMat = t.mat(new SpriteMaterial({ map: textures.softGlow, color: 0xffb363, transparent: true, opacity: initialDark ? 0.28 : 0.03, blending: AdditiveBlending, depthWrite: false }));
   const lanternGlow = new Sprite(lanternGlowMat); lanternGlow.position.set(0.84, 0.66, -0.14); lanternGlow.scale.set(0.42, 0.48, 1); lanternGlow.raycast = noopRay;
   group.add(lanternGlow);
 
@@ -432,7 +492,9 @@ export function buildStudioRoomDecor(
   }, undefined, () => {});
   new TextureLoader().load(withDeskAssetVersion("/textures/desk/abyan-wall-portrait.webp"), (loaded) => {
     if (disposed) { loaded.dispose(); return; }
-    loaded.colorSpace = SRGBColorSpace; t.tex(loaded);
+    loaded.colorSpace = SRGBColorSpace;
+    loaded.anisotropy = 4;
+    t.tex(loaded);
     posterMat.map = loaded; posterMat.needsUpdate = true;
   }, undefined, () => {});
 
@@ -460,21 +522,40 @@ export function buildStudioRoomDecor(
   const dust = createDustMotesSystem(t, initialDark);
   group.add(dust.points, windowGroup, exterior);
 
+  let portraitHovered = false;
+
   const setTheme = (isDark: boolean, rainEnabled: boolean): void => {
     wallMat.color.setHex(isDark ? 0x1a1e22 : 0xe9e7e1); ceilingMat.color.setHex(isDark ? 0x14181b : 0xdedad2);
     floorMat.color.setHex(isDark ? 0x3b3129 : 0x9b856e); valleyMat.color.setHex(isDark ? 0x567372 : 0xffffff);
-    ledStripMat.emissiveIntensity = isDark ? 1.65 : 0.20; lanternShadeMat.emissiveIntensity = isDark ? 1.25 : 0.14;
-    lanternGlowMat.opacity = isDark ? 0.36 : 0.04; washiSideMat.emissiveIntensity = isDark ? 0.12 : 0.05;
+    ledStripMat.emissiveIntensity = isDark ? 1.65 : 0.20;
+    galleryTubeMat.emissiveIntensity = isDark ? 1.35 : 0.12;
+    washiSideMat.emissiveIntensity = isDark ? 0.12 : 0.05;
     windowRainMesh.visible = rainEnabled;
   };
 
-  const update = (dt: number, elapsed: number, darkBlend: number, rainBlend: number, rainActive: boolean): void => {
+  const update = (
+    dt: number,
+    elapsed: number,
+    darkBlend: number,
+    rainBlend: number,
+    rainActive: boolean,
+    lanternOn: boolean,
+  ): void => {
     bambooLeafSss.value = 0.40 - darkBlend * 0.24;
     for (const mat of [rainGlassMat, skyMat, shaftMat, dust.material]) {
       if (mat.uniforms.uTime) mat.uniforms.uTime.value = elapsed;
       if (mat.uniforms.uDark) mat.uniforms.uDark.value = darkBlend;
     }
     if (rainGlassMat.uniforms.uRain) rainGlassMat.uniforms.uRain.value = rainBlend;
+    if (shaftMat.uniforms.uRain) shaftMat.uniforms.uRain.value = rainBlend;
+    posterMat.emissiveIntensity += ((portraitHovered ? 0.18 : 0.02) - posterMat.emissiveIntensity) * (1 - Math.exp(-10 * dt));
+
+    const targetShade = lanternOn ? (0.10 + darkBlend * 0.68) : 0.02;
+    const targetGlow = lanternOn ? (0.03 + darkBlend * 0.25) : 0.0;
+    lanternShadeMat.emissiveIntensity += (targetShade - lanternShadeMat.emissiveIntensity) * (1 - Math.exp(-9 * dt));
+    lanternGlowMat.opacity += (targetGlow - lanternGlowMat.opacity) * (1 - Math.exp(-9 * dt));
+    lanternGlow.visible = lanternGlowMat.opacity > 0.006;
+
     lanternPivot.rotation.set(Math.cos(elapsed * 0.55) * 0.008, 0, Math.sin(elapsed * 0.72) * 0.014);
 
     // Gentle deep-rooted sway (0.010 rad from Y = -1.25 ground pivot) + synced InstancedMesh leaves
@@ -506,8 +587,14 @@ export function buildStudioRoomDecor(
   return {
     group,
     windowGroup,
+    wallPortraitGroup,
+    pegboardGroup,
+    lanternGroup: lanternPivot,
+    lanternGlowMat,
+    lanternShadeMat,
     windowRainMesh,
     hideProceduralPegboardAndLantern: () => { procShellFallback.visible = false; },
+    setPortraitHover: (hovered: boolean) => { portraitHovered = hovered; },
     update,
     setTheme,
     dispose: () => { disposed = true; },

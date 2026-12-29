@@ -1,13 +1,18 @@
 export type SpatialAudioFocus = "overview" | "workspace" | "lofi" | "window";
+export type AudioVibe = "rhodes" | "rain" | "morning";
+export type DeskPropSfx = "lamp" | "paper" | "photo" | "lantern" | "click";
 
 export interface DeskLofiAudioController {
   start: () => Promise<boolean>;
   stop: () => void;
   setMode: (isDark: boolean) => void;
+  setVibe: (vibe: AudioVibe) => void;
+  setVolumes: (volumes: { music?: number; ambience?: number }) => void;
   setSpatialFocus: (focus: SpatialAudioFocus) => void;
   isPlaying: () => boolean;
   playRetroBlip: () => void;
   playKeyThock: () => void;
+  playPropSfx: (kind: DeskPropSfx) => void;
   dispose: () => void;
 }
 
@@ -124,6 +129,12 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
   let graph: AudioGraph | null = null;
   let chordTimer: number | null = null, chimeTimer: number | null = null;
   let chordIndex = 0, darkMode = initialDark, playing = false, disposed = false;
+  let vibe: AudioVibe = "rhodes";
+  let musicLevel = 0.85;
+  let ambienceLevel = 0.7;
+  let rainFocusBoost = 1.0;
+
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
   const clearTimers = (chords = true, chimes = true) => {
     if (typeof window === "undefined") return;
@@ -133,9 +144,17 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
 
   const applyAmbience = (active: AudioGraph, sec: number) => {
     const now = active.ctx.currentTime;
-    ramp(active.rainGain.gain, darkMode ? CFG.rain : CFG.silent, now, sec);
-    ramp(active.rainLowpass.frequency, darkMode ? CFG.rainDarkHz : CFG.rainLightHz, now, sec, true);
-    ramp(active.breezeGain.gain, darkMode ? CFG.silent : CFG.breeze, now, sec);
+    const isRainOnly = vibe === "rain";
+    const isMorning = vibe === "morning";
+    const wantRain = isRainOnly || (!isMorning && darkMode);
+    const wantBreeze = isMorning || (!isRainOnly && !darkMode);
+    const targetRain = wantRain ? CFG.rain * ambienceLevel * rainFocusBoost * (isRainOnly ? 1.45 : 1.0) : CFG.silent;
+    const targetBreeze = wantBreeze ? CFG.breeze * ambienceLevel * (isMorning ? 1.2 : 1.0) : CFG.silent;
+    const targetPiano = isRainOnly ? CFG.silent : CFG.piano * musicLevel;
+    ramp(active.rainGain.gain, Math.max(CFG.silent, targetRain), now, sec);
+    ramp(active.rainLowpass.frequency, isRainOnly ? 740 : darkMode ? CFG.rainDarkHz : CFG.rainLightHz, now, sec, true);
+    ramp(active.breezeGain.gain, Math.max(CFG.silent, targetBreeze), now, sec);
+    ramp(active.pianoGain.gain, Math.max(CFG.silent, targetPiano), now, sec);
   };
 
   const ensureGraph = (): AudioGraph | null => {
@@ -203,7 +222,7 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
   };
 
   const triggerChord = () => {
-    if (!graph || !playing || disposed) return;
+    if (!graph || !playing || disposed || vibe === "rain" || musicLevel <= 0.01) return;
     const voicing = CHORD_LOOP[chordIndex % CHORD_LOOP.length];
     if (!voicing) return;
     chordIndex = (chordIndex + 1) % CHORD_LOOP.length;
@@ -222,7 +241,7 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     bOsc.onended = () => drop([bOsc, bHarm, bHarmG, bFilt, bEnv]);
 
     // Warm Rhodes chord notes: bell-tine attack, low-pass sweep & organic strum
-    const peak = 0.24 / Math.max(1, notes.length * 0.48), cutoff = darkMode ? 1240 : 1480;
+    const peak = 0.24 / Math.max(1, notes.length * 0.48), cutoff = vibe === "morning" ? 1680 : darkMode ? 1240 : 1480;
     notes.forEach((hz, idx) => {
       const t = t0 + idx * 0.036 + Math.random() * 0.016;
       const filt = makeFilter(ctx, "lowpass", cutoff, 0.85, t, 450, dur);
@@ -238,7 +257,8 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
   };
 
   const triggerFurinChime = () => {
-    if (!graph || !playing || darkMode || disposed) return;
+    const chimesAllowed = vibe === "morning" || (vibe === "rhodes" && !darkMode);
+    if (!graph || !playing || !chimesAllowed || disposed) return;
     const hz = FURIN_NOTES[Math.floor(Math.random() * FURIN_NOTES.length)];
     if (hz === undefined) return;
     const { ctx, masterGain } = graph;
@@ -253,7 +273,8 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
 
   const scheduleNextChime = () => {
     clearTimers(false, true);
-    if (!playing || darkMode || disposed || typeof window === "undefined") return;
+    const chimesAllowed = vibe === "morning" || (vibe === "rhodes" && !darkMode);
+    if (!playing || !chimesAllowed || disposed || typeof window === "undefined") return;
     chimeTimer = window.setTimeout(() => {
       chimeTimer = null;
       triggerFurinChime();
@@ -303,8 +324,24 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     if (disposed || darkMode === isDark) return;
     darkMode = isDark;
     if (graph) { try { applyAmbience(graph, CFG.xfadeSec); } catch {} }
-    if (darkMode) clearTimers(false, true);
-    else if (playing) scheduleNextChime();
+    if (playing) scheduleNextChime();
+  };
+
+  const setVibe = (nextVibe: AudioVibe) => {
+    if (disposed || vibe === nextVibe) return;
+    vibe = nextVibe;
+    if (graph) { try { applyAmbience(graph, 0.45); } catch {} }
+    if (playing) {
+      scheduleNextChime();
+      if (vibe !== "rain") triggerChord();
+    }
+  };
+
+  const setVolumes = (volumes: { music?: number; ambience?: number }) => {
+    if (disposed) return;
+    if (typeof volumes.music === "number") musicLevel = clamp01(volumes.music);
+    if (typeof volumes.ambience === "number") ambienceLevel = clamp01(volumes.ambience);
+    if (graph) { try { applyAmbience(graph, 0.14); } catch {} }
   };
 
   const playRetroBlip = () => {
@@ -329,17 +366,68 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
   };
 
   const setSpatialFocus = (focus: SpatialAudioFocus) => {
+    rainFocusBoost = focus === "window" ? 1.12 : focus === "lofi" ? 0.85 : 1.0;
     if (!graph || disposed) return;
     const now = graph.ctx.currentTime;
     const pianoPanTarget = focus === "lofi" ? 0.0 : focus === "window" ? -0.35 : -0.18;
     const rainPanTarget = focus === "lofi" ? 0.32 : focus === "window" ? 0.0 : 0.08;
-    const rainBoost = focus === "window" ? 1.12 : focus === "lofi" ? 0.85 : 1.0;
     try {
       if (graph.pianoPan) ramp(graph.pianoPan.pan, pianoPanTarget, now, 0.5);
       if (graph.rainPan) ramp(graph.rainPan.pan, rainPanTarget, now, 0.5);
-      if (darkMode) ramp(graph.rainGain.gain, CFG.rain * rainBoost, now, 0.5);
+      applyAmbience(graph, 0.5);
     } catch {
       // Ignore spatial scheduling errors
+    }
+  };
+
+  const playPropSfx = (kind: DeskPropSfx) => {
+    if (!graph || !playing || disposed || graph.ctx.state !== "running") return;
+    try {
+      const { ctx, masterGain } = graph;
+      const t = ctx.currentTime + 0.004;
+      if (kind === "lamp") {
+        [0, 0.022].forEach((offset, idx) => {
+          const ts = t + offset;
+          const filt = makeFilter(ctx, "bandpass", idx === 0 ? 1900 : 1200, 2.4, ts);
+          const env = makeEnv(ctx, ts, 0.002, idx === 0 ? 0.08 : 0.055, 0.022);
+          chain(filt, env, masterGain);
+          const osc = spawnOsc(ctx, "triangle", idx === 0 ? 740 : 420, ts, ts + 0.028, filt);
+          osc.onended = () => drop([osc, filt, env]);
+        });
+      } else if (kind === "paper") {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * 0.09));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i += 1) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filt = makeFilter(ctx, "bandpass", 1600, 1.4, t);
+        const env = makeEnv(ctx, t, 0.01, 0.095, 0.095);
+        chain(src, filt, env, masterGain);
+        src.start(t);
+        src.stop(t + 0.1);
+        src.onended = () => drop([src, filt, env]);
+      } else if (kind === "photo") {
+        [0, 0.028].forEach((offset, idx) => {
+          const ts = t + offset;
+          const env = makeEnv(ctx, ts, 0.002, idx === 0 ? 0.055 : 0.04, 0.032);
+          env.connect(masterGain);
+          const osc = spawnOsc(ctx, "sine", idx === 0 ? 1180 : 880, ts, ts + 0.038, env);
+          osc.onended = () => drop([osc, env]);
+        });
+      } else if (kind === "lantern") {
+        const env = makeEnv(ctx, t, 0.006, 0.06, 0.18);
+        env.connect(masterGain);
+        const osc = spawnOsc(ctx, "sine", 660, t, t + 0.19, env);
+        osc.onended = () => drop([osc, env]);
+      } else {
+        const env = makeEnv(ctx, t, 0.003, 0.05, 0.045);
+        env.connect(masterGain);
+        const osc = spawnOsc(ctx, "triangle", 320, t, t + 0.05, env);
+        osc.onended = () => drop([osc, env]);
+      }
+    } catch {
+      // Ignore SFX scheduling errors safely
     }
   };
 
@@ -374,5 +462,5 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     if (active.ctx.state !== "closed") void active.ctx.close().catch(() => {});
   };
 
-  return { start, stop, setMode, setSpatialFocus, isPlaying: () => playing, playRetroBlip, playKeyThock, dispose };
+  return { start, stop, setMode, setVibe, setVolumes, setSpatialFocus, isPlaying: () => playing, playRetroBlip, playKeyThock, playPropSfx, dispose };
 }

@@ -18,9 +18,9 @@ export const DESK_TOUR_STOPS: readonly DeskTourStop[] = [
     preset: "overview",
     title: { en: "Overview — Abyan's 3D Desk", id: "Utama — Meja 3D Abyan", ja: "全体 — Abyanの3Dデスク" },
     caption: {
-      en: "An interactive 3D desk showcasing my projects and work across Jakarta (WIB) and Saitama (JST).",
-      id: "Meja kerja 3D interaktif yang merangkum proyek dan perjalanan kerja saya di Jakarta (WIB) dan Saitama (JST).",
-      ja: "ジャカルタ（WIB）と埼玉（JST）での開発と制作物をまとめた3Dデスクです。",
+      en: "An interactive 3D studio desk showcasing my software engineering projects, open-source MCP automation tools, and career highlights.",
+      id: "Meja kerja 3D interaktif yang merangkum proyek software engineering, tools otomasi MCP open-source, dan profil karier saya.",
+      ja: "ソフトウェア開発プロジェクトやOSSのMCP自動化ツール、これまでの経歴をまとめた3Dデスクです。",
     },
   },
   {

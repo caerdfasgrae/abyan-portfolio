@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 export const metadata: Metadata = {
   title: "Abyan Nandana Zachary — Software Engineer",
   description:
-    "Software & AI Engineer working across Jakarta and Saitama. CelenganKita, Arisu AI, 1st Place National PeDaS 2026, interactive 3D portfolio desk, and lightweight portfolio view.",
+    "Software Engineer building full-stack web apps, Java Spring Boot systems, and open-source MCP & AI agent tooling. CelenganKita, Arisu AI, 1st Place National PeDaS 2026, interactive 3D portfolio desk, and lightweight portfolio view.",
   alternates: {
     canonical: "/en",
     languages: {

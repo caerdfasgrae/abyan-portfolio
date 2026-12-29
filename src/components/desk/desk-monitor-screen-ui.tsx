@@ -77,8 +77,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "Click to Explore Full Portfolio",
     zoomOut: "Back to Desk",
-    role: "Software & AI Engineer · Jakarta ↔ Saitama",
-    bio: "Building full-stack web apps, Java Spring Boot systems, and local-first AI tools.",
+    role: "Software Engineer · Full-Stack & Agent Tooling",
+    bio: "Building full-stack web apps, Java Spring Boot systems, and MCP automation tools.",
     caseStudy: "Case Study",
     flowHint: "Select a project, then click any step to inspect how data flows.",
     activeStep: "Selected Step",
@@ -100,7 +100,7 @@ const SCREEN_COPY: Record<
     nationalHonorTag: "01 · National Honor",
     experienceTag: "02 · Experience",
     educationTag: "03 · Education",
-    experienceTitle: "PT Softem & Saitama",
+    experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "6 Project Flowcharts",
     quickFlowSub: "Interactive input → output diagrams",
     quickProjectsTitle: "Projects & Changhong AR",
@@ -117,8 +117,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "Buka Portofolio Lengkap",
     zoomOut: "Kembali ke Meja",
-    role: "Software & AI Engineer · Jakarta ↔ Saitama",
-    bio: "Membangun web full-stack, sistem Java Spring Boot, dan alat AI lokal.",
+    role: "Software Engineer · Full-Stack & Agent Tooling",
+    bio: "Membangun web full-stack, sistem Java Spring Boot, dan tools otomasi MCP.",
     caseStudy: "Studi Kasus",
     flowHint: "Pilih proyek lalu klik tiap kotak untuk melihat alur kerjanya.",
     activeStep: "Langkah Dipilih",
@@ -140,7 +140,7 @@ const SCREEN_COPY: Record<
     nationalHonorTag: "01 · Prestasi Nasional",
     experienceTag: "02 · Pengalaman Kerja",
     educationTag: "03 · Pendidikan",
-    experienceTitle: "PT Softem & Saitama",
+    experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "6 Diagram Alur Proyek",
     quickFlowSub: "Alur interaktif dari input ke output",
     quickProjectsTitle: "Proyek & Changhong AR",
@@ -157,8 +157,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "フルポートフォリオを開く",
     zoomOut: "デスクへ戻る",
-    role: "ソフトウェア & AI エンジニア · ジャカルタ ↔ 埼玉",
-    bio: "フルスタックWeb・Java Spring Boot・ローカルAIツールを開発しています。",
+    role: "ソフトウェアエンジニア · フルスタック & MCP自動化",
+    bio: "フルスタックWeb・Java Spring Boot・MCP自動化ツールを開発しています。",
     caseStudy: "詳細",
     flowHint: "プロジェクトを選び、各ノードをクリックして処理の流れを確認できます。",
     activeStep: "選択中のステップ",
@@ -180,7 +180,7 @@ const SCREEN_COPY: Record<
     nationalHonorTag: "01 · 全国受賞",
     experienceTag: "02 · 実務経験",
     educationTag: "03 · 学歴",
-    experienceTitle: "PT Softem・埼玉県",
+    experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "6つのシステム構成図",
     quickFlowSub: "入力から出力までの流れを確認",
     quickProjectsTitle: "制作実績・Changhong AR",
@@ -557,7 +557,7 @@ export function DeskMonitorScreenUi({
             <span className="h-2.5 w-2.5 rounded-full bg-[#6dc294]" />
           </div>
           <span className="truncate font-mono text-[10px] font-semibold text-[#cfe2d6]">
-            abyan.studio · JKT ↔ SAITAMA
+            abyan.studio · software engineer
           </span>
         </div>
 
@@ -653,7 +653,7 @@ export function DeskMonitorScreenUi({
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101b16] p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[9.5px] text-[#ffb86b]">LOCAL AI · MCP</span>
+                  <span className="font-mono text-[9.5px] text-[#ffb86b]">MCP · AGENT TOOLING</span>
                   <button
                     type="button"
                     onClick={() => onChangeTab("architecture")}

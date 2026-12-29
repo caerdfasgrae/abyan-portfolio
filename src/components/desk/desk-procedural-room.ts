@@ -24,7 +24,18 @@ export interface DeskSceneHandles {
   hideProceduralShellForGlb: () => void;
   rebindLampMaterials: (bulbMat: MeshStandardMaterial | null, shadeInnerMat: MeshStandardMaterial | null) => void;
   rebindSteamAnchor: (anchor: Object3D | null) => void;
-  update: (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean) => void;
+  rebindLantern: (group: Object3D | null, bodyMat: MeshStandardMaterial | null) => void;
+  triggerLanternImpulse: () => void;
+  setPortraitHover: (hovered: boolean) => void;
+  update: (
+    dt: number,
+    elapsed: number,
+    isDark: boolean,
+    lampOn: boolean,
+    audioPlaying: boolean,
+    rainEnabled: boolean,
+    lanternOn: boolean,
+  ) => void;
   setTheme: (isDark: boolean, lampOn: boolean, rainEnabled: boolean) => void;
   dispose: () => void;
 }
@@ -212,6 +223,11 @@ export function createProceduralDeskScene(
   let activeShadeInnerMat: MeshStandardMaterial = shadeInnerMat;
   let activePhoneScreenMat: MeshBasicMaterial | null = built.phoneScreenMaterial;
   let activeToneArm: Object3D | null = built.toneArm;
+  let activeLanternGroup: Object3D | null = roomDecor.lanternGroup;
+  let activeLanternBodyMat: MeshStandardMaterial = roomDecor.lanternShadeMat;
+  let lanternSwayAngle = 0;
+  let lanternSwayVel = 0;
+  let lanternBlend = initialDark ? 1 : 0;
 
   lampHaloMesh.position.set(-0.46, 0.295, -0.22);
   lampConeMesh.position.set(-0.41, 0.145, -0.21);
@@ -235,16 +251,34 @@ export function createProceduralDeskScene(
     }
   };
 
+  const rebindLantern = (group: Object3D | null, bodyMat: MeshStandardMaterial | null): void => {
+    if (group) activeLanternGroup = group;
+    if (bodyMat) activeLanternBodyMat = bodyMat;
+  };
+
+  const triggerLanternImpulse = (): void => {
+    lanternSwayVel += 0.42;
+  };
+
   const setTheme = (isDark: boolean, _lampOn: boolean, rainEnabled: boolean): void => {
     woodTopMat.color.setHex(isDark ? 0x6f5a4a : 0xd8c3aa);
     feltMat.color.setHex(isDark ? 0x5c6864 : 0xd6d3cb);
     roomDecor.setTheme(isDark, rainEnabled);
   };
 
-  const update = (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean): void => {
+  const update = (
+    dt: number,
+    elapsed: number,
+    isDark: boolean,
+    lampOn: boolean,
+    audioPlaying: boolean,
+    rainEnabled: boolean,
+    lanternOn: boolean,
+  ): void => {
     darkBlend += ((isDark ? 1 : 0) - darkBlend) * (1 - Math.exp(-3.8 * dt));
     lampBlend += ((lampOn ? 1 : 0) - lampBlend) * (1 - Math.exp(-15 * dt));
     rainBlend += ((rainEnabled ? 1 : 0) - rainBlend) * (1 - Math.exp(-6.5 * dt));
+    lanternBlend += ((lanternOn ? 1 : 0) - lanternBlend) * (1 - Math.exp(-10 * dt));
 
     // Calibrated warm incandescent emissive (no blown-out glare over turntable/matcha)
     activeLampBulbMat.emissiveIntensity = 0.04 + lampBlend * (isDark ? 1.85 : 0.85);
@@ -254,12 +288,23 @@ export function createProceduralDeskScene(
     lampConeMat.opacity = lampBlend * (isDark ? 0.024 : 0.008);
     lampConeMesh.visible = lampBlend > 0.01;
 
+    // Controlled Washi lantern emission + damped pendulum sway on click
+    activeLanternBodyMat.emissiveIntensity = 0.02 + lanternBlend * (isDark ? 0.78 : 0.1);
+    roomDecor.lanternGlowMat.opacity = lanternBlend * (isDark ? 0.28 : 0.03);
+    const springAcc = -18.0 * lanternSwayAngle - 2.8 * lanternSwayVel;
+    lanternSwayVel += springAcc * dt;
+    lanternSwayAngle += lanternSwayVel * dt;
+    if (activeLanternGroup) {
+      activeLanternGroup.rotation.z = Math.sin(elapsed * 0.72) * 0.012 + lanternSwayAngle;
+      activeLanternGroup.rotation.x = Math.cos(elapsed * 0.55) * 0.008;
+    }
+
     if (activePhoneScreenMat) {
-      const gain = 0.92 - darkBlend * 0.16;
+      const gain = 0.88 - darkBlend * 0.22;
       activePhoneScreenMat.color.setRGB(gain, gain * (1 - darkBlend * 0.012), gain * (1 - darkBlend * 0.04));
     }
 
-    roomDecor.update(dt, elapsed, darkBlend, rainBlend, rainEnabled);
+    roomDecor.update(dt, elapsed, darkBlend, rainBlend, rainEnabled, lanternOn);
 
     for (const plume of steamPlumes) {
       plume.phase = (plume.phase + dt * 0.24) % 1;
@@ -286,7 +331,14 @@ export function createProceduralDeskScene(
     }
   };
 
-  const interactiveRoots: Object3D[] = [...built.interactiveRoots, lamp, roomDecor.windowGroup];
+  const interactiveRoots: Object3D[] = [
+    ...built.interactiveRoots,
+    lamp,
+    roomDecor.windowGroup,
+    roomDecor.wallPortraitGroup,
+    roomDecor.pegboardGroup,
+    roomDecor.lanternGroup,
+  ];
 
   const handles: DeskSceneHandles = {
     root,
@@ -304,10 +356,13 @@ export function createProceduralDeskScene(
     hideProceduralShellForGlb,
     rebindLampMaterials,
     rebindSteamAnchor,
-    update: (dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled) => {
+    rebindLantern,
+    triggerLanternImpulse,
+    setPortraitHover: (hovered: boolean) => { roomDecor.setPortraitHover?.(hovered); },
+    update: (dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled, lanternOn) => {
       activeToneArm = handles.toneArm;
       activePhoneScreenMat = handles.phoneScreenMaterial;
-      update(dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled);
+      update(dt, elapsed, isDark, lampOn, audioPlaying, rainEnabled, lanternOn);
     },
     setTheme,
     dispose: () => {

@@ -47,7 +47,7 @@ export function SpatialToastViewport() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print pointer-events-none fixed top-20 left-1/2 z-50 -translate-x-1/2"
+      className="no-print pointer-events-none fixed top-20 left-1/2 z-50 -translate-x-1/2 transition-transform duration-200 md:translate-x-[calc(-50%+var(--desk-toast-shift,0px))]"
     >
       <div
         className={`inline-flex items-center gap-2.5 rounded-full border border-hairline bg-stage px-4 py-2.5 text-xs font-medium text-stage-ink shadow-xl transition-[transform,opacity] duration-200 ease-out ${

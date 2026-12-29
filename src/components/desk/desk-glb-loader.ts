@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   type Group,
   LoadingManager,
   Mesh,
@@ -31,6 +32,9 @@ export interface DeskGlbDynamicRefs {
   phoneScreenMaterial?: MeshBasicMaterial | null;
   steamAnchor?: Object3D | null;
   screenArisuMesh?: Mesh | null;
+  lanternGroup?: Object3D | null;
+  lanternBodyMat?: MeshStandardMaterial | null;
+  pegboardGroup?: Object3D | null;
 }
 
 export interface LoadDeskGlbOptions {
@@ -129,6 +133,28 @@ function applyPropContractToSubtree(obj: Object3D, propId: DeskPropId): void {
   });
 }
 
+function attachInvisibleHitbox(
+  parent: Object3D,
+  propId: DeskPropId,
+  w: number,
+  h: number,
+  d: number,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  const hit = new Mesh(
+    new BoxGeometry(w, h, d),
+    new MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }),
+  );
+  hit.name = `HITBOX_${propId}`;
+  hit.position.set(x, y, z);
+  hit.castShadow = false;
+  hit.receiveShadow = false;
+  hit.userData.propId = propId;
+  parent.add(hit);
+}
+
 function patchCraftMaterials(
   obj: Object3D,
   nightLm: Texture | null,
@@ -219,6 +245,11 @@ function replaceMatchingProceduralProps(
 
   for (const { propId, node: nextObj } of incoming) {
     applyPropContractToSubtree(nextObj, propId);
+    if (propId === "DESK_WATCH_AMAZFIT") {
+      attachInvisibleHitbox(nextObj, propId, 0.085, 0.085, 0.095, 0, 0.04, 0);
+    } else if (propId === "DESK_NOTEBOOK_CV") {
+      attachInvisibleHitbox(nextObj, propId, 0.26, 0.045, 0.21, 0, 0.02, 0.01);
+    }
     const existing = root.getObjectByName(propId) ?? null;
     const targetParent = existing?.parent ?? root;
     if (existing && existing.parent) {
@@ -337,6 +368,10 @@ export function loadOptionalDeskGlbBundles(
             sssBotanicalUniform,
           );
 
+          let shellLanternGroup: Object3D | null = null;
+          let shellLanternMat: MeshStandardMaterial | null = null;
+          let shellPegboardGroup: Object3D | null = null;
+
           const shellNode = gltf.scene.getObjectByName("DESK_STUDIO_SHELL_V6");
           if (shellNode) {
             shellNode.traverse((c) => {
@@ -348,6 +383,32 @@ export function loadOptionalDeskGlbBundles(
             root.add(shellNode);
             loadedProps.push(shellNode);
             opts.onShellLoaded?.(shellNode);
+
+            const pegboard = shellNode.getObjectByName("DESK_WALL_PEGBOARD");
+            if (pegboard) {
+              applyPropContractToSubtree(pegboard, "DESK_WALL_PEGBOARD");
+              attachInvisibleHitbox(pegboard, "DESK_WALL_PEGBOARD", 0.38, 0.34, 0.09, 0, 0, 0.03);
+              shellPegboardGroup = pegboard;
+              opts.onPropReplaced?.("DESK_WALL_PEGBOARD", pegboard, null);
+            }
+
+            const lantern = shellNode.getObjectByName("DESK_WASHI_LANTERN");
+            if (lantern) {
+              applyPropContractToSubtree(lantern, "DESK_WASHI_LANTERN");
+              attachInvisibleHitbox(lantern, "DESK_WASHI_LANTERN", 0.22, 0.28, 0.22, 0, 0, 0);
+              shellLanternGroup = lantern;
+              const bodyNode = lantern.getObjectByName("LANTERN_WASHI_BODY");
+              if (bodyNode instanceof Mesh) {
+                const raw = Array.isArray(bodyNode.material) ? bodyNode.material[0] : bodyNode.material;
+                if (raw instanceof MeshStandardMaterial) {
+                  raw.emissive.setHex(0xe89a4a);
+                  raw.emissiveIntensity = 0.78;
+                  raw.needsUpdate = true;
+                  shellLanternMat = raw;
+                }
+              }
+              opts.onPropReplaced?.("DESK_WASHI_LANTERN", lantern, null);
+            }
           }
 
           replaceMatchingProceduralProps(
@@ -359,6 +420,9 @@ export function loadOptionalDeskGlbBundles(
           );
 
           const refs = extractDynamicRefs(root, phoneMat);
+          if (shellLanternGroup) refs.lanternGroup = shellLanternGroup;
+          if (shellLanternMat) refs.lanternBodyMat = shellLanternMat;
+          if (shellPegboardGroup) refs.pegboardGroup = shellPegboardGroup;
           if (Object.keys(refs).length > 0) {
             opts.onDynamicRefs?.(refs);
           }

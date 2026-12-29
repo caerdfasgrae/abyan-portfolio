@@ -4,10 +4,10 @@ export const id: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | Software Engineer",
     siteDescription:
-      "Portofolio Abyan Nandana Zachary: CelenganKita, Arisu AI (tools open-source MCP & YAML workflow), Juara 1 Nasional PeDaS 2026, pengalaman magang di Saitama, Jepang dan PT Softem Mitra Indonesia.",
+      "Portofolio Abyan Nandana Zachary: Software Engineer di PT Softem Mitra Indonesia (Java 21 / Spring Boot), CelenganKita, Arisu AI (tools open-source MCP & otomasi YAML), dan Juara 1 Nasional PeDaS 2026.",
     resumeTitle: "CV A4 | Abyan Nandana Zachary",
     resumeDescription:
-      "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia, Ninomiya Manufacturing di Saitama, Juara 1 Nasional PeDaS 2026, CelenganKita, dan Arisu AI.",
+      "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia (Java 21 / Spring Boot), Juara 1 Nasional PeDaS 2026, CelenganKita, dan Arisu AI.",
   },
   nav: {
     skipToContent: "Lompat ke konten utama",
@@ -20,14 +20,14 @@ export const id: Dictionary = {
     switchThemeToLight: "Ganti ke mode terang",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
-    railTagline: "Software Engineer · Jakarta & Saitama",
+    railTagline: "Software Engineer · Full-Stack & Agent Tooling",
   },
   hero: {
     locationLine: "Jakarta, Indonesia · Software Engineer",
     headline:
-      "Membangun aplikasi harian yang simpel dan tools AI lokal open-source lintas perangkat.",
+      "Membangun aplikasi harian yang simpel dan tools otomasi MCP open-source lintas perangkat.",
     subheadline:
-      "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan sedang magang sebagai Software Engineer di PT Softem Mitra Indonesia. Juara 1 Nasional PeDaS 2026, dengan pengalaman magang lapangan 6 bulan di Saitama, Jepang.",
+      "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan Software Engineer Intern di PT Softem Mitra Indonesia (Java 21 / Spring Boot). Juara 1 Nasional PeDaS 2026.",
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
     sceneCaption:
@@ -94,7 +94,7 @@ export const id: Dictionary = {
       {
         name: "arisu-flow",
         url: "https://github.com/caerdfasgrae/arisu-flow",
-        summary: "Workflow runner YAML + MCP lokal dengan mcp.call universal dan tampilan Web Studio.",
+        summary: "Workflow runner YAML + MCP tanpa biaya cloud dengan mcp.call universal dan tampilan Web Studio.",
         tag: "Python · YAML",
       },
       {
@@ -220,7 +220,7 @@ export const id: Dictionary = {
         organization: "Ninomiya Manufacturing Co., Ltd.",
         location: "Chichibu, Saitama, Jepang",
         highlights: [
-          "Menjalani magang lapangan selama 6 bulan di Saitama dengan komunikasi kerja harian berbahasa Jepang penuh.",
+          "Menjalani magang lapangan selama 6 bulan di Jepang dengan komunikasi kerja harian berbahasa Jepang.",
           "Menganalisis catatan log operasional iPad pabrik untuk memetakan bottleneck produksi sekaligus ikut mengembangkan internal workflow tool termasuk sistem pemesanan Obentou.",
           "Merapikan dokumen instruksi kerja (SOP) dan panduan visual untuk divisi picking.",
         ],
@@ -256,7 +256,7 @@ export const id: Dictionary = {
     photoAlt: "Foto profil Abyan Nandana Zachary",
     summaryHeading: "Ringkasan Profil",
     summaryBody:
-      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita dan tools AI lokal open-source (arisu-computer-use & arisu-flow). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",
+      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini berfokus sebagai Software Engineer Intern (Java 21 / Spring Boot) di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita (Next.js / Supabase / Android) dan tools otomasi MCP open-source (arisu-computer-use & arisu-flow), dengan bekal pengalaman kerja lintas budaya di Jepang.",
     experienceHeading: "Pengalaman Kerja & Magang",
     projectsHeading: "Proyek Pilihan",
     educationHeading: "Pendidikan",

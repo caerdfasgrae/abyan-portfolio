@@ -226,14 +226,14 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       id: "Arisu AI",
     },
     tagline: {
-      en: "Open-source Windows MCP computer use, local YAML+MCP workflow runner, 3D VRM, and smartwatch R&D",
-      ja: "オープンソースのWindows MCP操作・ローカルYAML+MCP自動化・3D VRM・スマートウォッチ試作",
-      id: "Asisten AI lokal: Windows MCP Computer Use, workflow runner YAML+MCP, 3D VRM, dan riset smartwatch",
+      en: "Open-source Windows MCP computer use, YAML+MCP workflow runner, 3D VRM, and smartwatch R&D",
+      ja: "オープンソースのWindows MCP操作・YAML+MCP自動化・3D VRM・スマートウォッチ試作",
+      id: "Tools AI agent & otomasi: Windows MCP Computer Use, workflow runner YAML+MCP, 3D VRM, dan riset smartwatch",
     },
     summary: {
-      en: "My personal AI tools, including two public open-source releases: arisu-computer-use (Windows UIA + Native Chrome CDP + zero-credit Arisu Lens extractor) and arisu-flow (local-first YAML+MCP workflow runner with Web Studio UI), plus a 3D VRM viewer and an Amazfit smartwatch prototype.",
-      ja: "個人用AIツール群として開発し、2つの主要モジュールをオープンソース公開しています。Windows UIA・Chrome CDP・クレジット不要のWeb抽出を備えたarisu-computer-useと、ローカル動作のYAML+MCPワークフロー基盤arisu-flowに加え、3D VRMビューアや開発中のAmazfit版を含みます。",
-      id: "Kumpulan tools AI pribadi dengan dua rilis open-source publik: arisu-computer-use (kontrol Windows UIA + Chrome CDP + ekstraktor web/YouTube Arisu Lens tanpa kredit API) dan arisu-flow (workflow runner lokal YAML+MCP dengan Web Studio UI), plus viewer 3D VRM dan prototipe smartwatch Amazfit.",
+      en: "My personal AI agent & automation tools, including two public open-source releases: arisu-computer-use (Windows UIA + Native Chrome CDP + zero-credit Arisu Lens extractor) and arisu-flow (zero-credit YAML+MCP workflow runner with Web Studio UI), plus a 3D VRM viewer and an Amazfit smartwatch prototype.",
+      ja: "個人用AIエージェント・自動化ツール群として開発し、2つの主要モジュールをオープンソース公開しています。Windows UIA・Chrome CDP・クレジット不要のWeb抽出を備えたarisu-computer-useと、課金不要のYAML+MCPワークフロー基盤arisu-flowに加え、3D VRMビューアや開発中のAmazfit版を含みます。",
+      id: "Kumpulan tools AI agent & otomasi pribadi dengan dua rilis open-source publik: arisu-computer-use (kontrol Windows UIA + Chrome CDP + ekstraktor web/YouTube Arisu Lens tanpa kredit API) dan arisu-flow (workflow runner YAML+MCP tanpa biaya cloud dengan Web Studio UI), plus viewer 3D VRM dan prototipe smartwatch Amazfit.",
     },
     stack: [
       "Python",
@@ -244,14 +244,14 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       "Zepp OS (WIP)",
     ],
     story: {
-      en: "I wanted one local-first assistant setup that works across the things I actually use, without burning cloud API credits on routine web reads or automations. Shipping arisu-computer-use and arisu-flow as open-source plugins pushed me to harden safety guardrails, UIA reliability, and real end-to-end stdio tests.",
+      en: "I wanted one desktop-first automation & agent toolkit that works across the things I actually use, without burning cloud API credits on routine web reads or automations. Shipping arisu-computer-use and arisu-flow as open-source plugins pushed me to harden safety guardrails, UIA reliability, and real end-to-end stdio tests.",
       ja: "普段使うPC作業や情報収集を、クラウドAPI課金に頼らずローカル中心で回せる環境を目指して作りました。arisu-computer-useとarisu-flowをオープンソースとして公開する過程で、安全ガードレールやUIA制御の安定性、実環境でのstdio結合テストを徹底しました。",
-      id: "Berawal dari kebutuhan asisten lokal yang langsung kepakai di rutinitas harian tanpa boros kredit API untuk baca web atau otomasi. Merilis arisu-computer-use dan arisu-flow sebagai proyek open-source melatih saya merapikan pengaman lokal, kestabilan UIA/CDP, dan pengujian stdio menyeluruh.",
+      id: "Berawal dari kebutuhan toolkit otomasi dan AI agent yang langsung kepakai di rutinitas harian tanpa boros kredit API untuk baca web atau otomasi. Merilis arisu-computer-use dan arisu-flow sebagai proyek open-source melatih saya merapikan pengaman lokal, kestabilan UIA/CDP, dan pengujian stdio menyeluruh.",
     },
     capabilities: {
       en: [
         "arisu-computer-use (Open-Source MCP): Windows UI-tree automation, Native Chrome CDP fast-lane, 2D desktop pet HUD, and Arisu Lens v3 zero-credit web/YouTube/GitHub extraction.",
-        "arisu-flow (Open-Source v0.2): Local-first YAML workflow engine with universal mcp.call bridging, optional BYOK LLM steps, instant Telegram/email alerts, and a localhost Web Studio UI.",
+        "arisu-flow (Open-Source v0.2): Zero-credit YAML workflow engine with universal mcp.call bridging, optional BYOK LLM steps, instant Telegram/email alerts, and a localhost Web Studio UI.",
         "Arisu 3D & Quality Tooling: lightweight @pixiv/three-vrm viewer tuned for 2 GB VRAM GPUs plus design-forge static accessibility and contrast checks.",
         "Arisu Watch (Amazfit / Zepp OS, in development): experimental wrist TTS assistant; still being debugged for reliable BLE audio and cleaner small-screen UX.",
       ],
@@ -263,7 +263,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       ],
       id: [
         "arisu-computer-use (Open-Source MCP): otomasi UI-tree Windows, fast-lane Chrome CDP lokal, HUD 2D desktop, dan Arisu Lens v3 untuk baca web/YouTube/GitHub tanpa kredit API.",
-        "arisu-flow (Open-Source v0.2): workflow runner YAML lokal dengan mcp.call universal, langkah LLM BYOK opsional, notifikasi Telegram/email, dan tampilan Web Studio lokal.",
+        "arisu-flow (Open-Source v0.2): workflow runner YAML tanpa biaya server dengan mcp.call universal, langkah LLM BYOK opsional, notifikasi Telegram/email, dan tampilan Web Studio lokal.",
         "Arisu 3D & Audit UI: viewer karakter @pixiv/three-vrm ringan untuk GPU 2 GB VRAM dan skrip cek aksesibilitas UI design-forge.",
         "Arisu Watch (Amazfit / Zepp OS, masih dikerjakan): eksperimen asisten suara TTS di jam tangan; kestabilan transfer BLE dan tata letak layar kecil masih terus dibenahi.",
       ],
@@ -317,7 +317,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
             id: "Menjalankan otomasi deklaratif .flow.yaml lintas server MCP stdio, mengirim ringkasan Telegram/email HTML, lengkap dengan Web Studio lokal.",
           },
           tradeoff: {
-            en: "Local-first and zero-credit by default; external LLM calls stay strictly opt-in via BYOK.",
+            en: "Runs on desktop with zero cloud credit burn by default; external LLM API calls stay strictly opt-in via BYOK.",
             ja: "標準では完全ローカル・課金ゼロで動作し、外部LLM呼び出しは明示的なBYOK設定時のみ有効になります。",
             id: "Utama berjalan lokal tanpa biaya langganan; pemanggilan LLM eksternal hanya aktif bila dipilih lewat BYOK.",
           },

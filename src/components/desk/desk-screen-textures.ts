@@ -21,6 +21,7 @@ export interface DeskScreenTextures {
   celengan: CanvasTexture;
   amazfit: CanvasTexture;
   setState: (next: Partial<DeskScreenState>) => void;
+  setAnisotropy?: (maxAniso: number) => void;
   triggerCelenganPulse: () => void;
   update: (elapsed: number, dt: number, isDark: boolean) => void;
   dispose: () => void;
@@ -77,9 +78,9 @@ const MONITOR_COPY: Record<
 > = {
   en: {
     tabs: ["Overview", "Projects", "Flowcharts", "Career"],
-    role: "00 / SOFTWARE & AI ENGINEER",
+    role: "00 / SOFTWARE ENGINEER",
     line1: "Full-stack web apps, Java Spring Boot,",
-    line2: "and local-first AI tools · Jakarta ↔ Saitama",
+    line2: "and open-source MCP automation tools.",
     featured: "01 / FEATURED SYSTEMS",
     celenganSub1: "Shared household savings & receipt OCR tracker",
     celenganSub2: "with real-time sync for couples & families.",
@@ -93,13 +94,13 @@ const MONITOR_COPY: Record<
     careerHeading: "02 / HONORS & EXPERIENCE",
     careerLine1: "PeDaS 2026 — #1 National (APTIKOMFEST × PANDI)",
     careerLine2: "PT Softem — Java Spring Boot & JP System QA",
-    careerLine3: "Unsada — GPA 3.83 · Internship in Saitama",
+    careerLine3: "Unsada — GPA 3.83 · B.Sc. Information Tech",
   },
   id: {
     tabs: ["Ringkasan", "Proyek", "Diagram", "Karier"],
-    role: "00 / SOFTWARE & AI ENGINEER",
+    role: "00 / SOFTWARE ENGINEER",
     line1: "Web full-stack, Java Spring Boot,",
-    line2: "dan alat AI lokal · Jakarta ↔ Saitama",
+    line2: "dan tools otomasi MCP open-source.",
     featured: "01 / PROYEK UTAMA",
     celenganSub1: "Aplikasi catat pengeluaran & celengan berdua",
     celenganSub2: "lengkap dengan OCR struk dan sinkronisasi live.",
@@ -113,13 +114,13 @@ const MONITOR_COPY: Record<
     careerHeading: "02 / PRESTASI & PENGALAMAN",
     careerLine1: "PeDaS 2026 — Juara 1 Nasional (APTIKOMFEST × PANDI)",
     careerLine2: "PT Softem — Java Spring Boot & QA Sistem Jepang",
-    careerLine3: "Unsada — IPK 3,83 · Magang di Saitama",
+    careerLine3: "Unsada — IPK 3,83 · S1 Teknologi Informasi",
   },
   ja: {
     tabs: ["概要", "作品", "構成図", "経歴"],
-    role: "00 / ソフトウェア & AI エンジニア",
+    role: "00 / ソフトウェアエンジニア",
     line1: "フルスタックWeb・Java Spring Boot・",
-    line2: "ローカルAIツール · ジャカルタ ↔ 埼玉",
+    line2: "OSSのMCP自動化ツールを開発しています。",
     featured: "01 / 主なプロジェクト",
     celenganSub1: "レシートOCRと共同貯金に対応した",
     celenganSub2: "ふたり向けの家計管理PWA / Androidアプリ。",
@@ -133,7 +134,7 @@ const MONITOR_COPY: Record<
     careerHeading: "02 / 受賞・職務経歴",
     careerLine1: "PeDaS 2026 — 全国1位 (APTIKOMFEST × PANDI)",
     careerLine2: "PT Softem — Java Spring Boot / 日本向けQA",
-    careerLine3: "Unsada — GPA 3.83 · 埼玉県でインターン",
+    careerLine3: "Unsada — GPA 3.83 · 情報工学学士課程",
   },
 };
 
@@ -227,7 +228,7 @@ function drawArisuScreen(
   ctx.fillStyle = "rgba(130,212,168,0.16)";
   ctx.fillRect(0, 49, w, 1.5);
   ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 28 + i * 22, 25, 6.5, c));
-  txt(ctx, "abyan.studio  ·  JKT ↔ SAITAMA", 104, 30, "#d8eae0", `600 14.5px ${MONO}`);
+  txt(ctx, "abyan.studio  ·  SOFTWARE ENGINEER", 104, 30, "#d8eae0", `600 14.5px ${MONO}`);
 
   copy.tabs.forEach((label, i) => {
     const tx = 444 + i * 104;
@@ -360,7 +361,7 @@ function drawArisuScreen(
 
     fillRRect(ctx, 456, 300, w - 480, 178, 16, "#111e19", "rgba(255,184,107,0.24)", 1.2);
     fillRRect(ctx, 476, 320, 152, 24, 12, "rgba(255,184,107,0.16)");
-    txt(ctx, "LOCAL-FIRST AI · MCP", 488, 336, "#ffb86b", `700 10.5px ${MONO}`);
+    txt(ctx, "MCP · AGENT TOOLING", 488, 336, "#ffb86b", `700 10.5px ${MONO}`);
     txt(ctx, "Arisu AI", 476, 374, "#ffffff", `700 26px ${SANS}`);
     txt(ctx, copy.arisuSub1, 476, 402, "#aec4b8", `500 14.5px ${SANS}`);
     txt(ctx, copy.arisuSub2, 476, 424, "#9ab2a5", `500 13.5px ${SANS}`);
@@ -599,7 +600,7 @@ function drawCelenganScreen(
   }
 
   if (tab !== "savings") {
-    ctx.fillStyle = isDark ? "rgba(22, 20, 18, 0.22)" : "rgba(22, 24, 22, 0.08)";
+    ctx.fillStyle = isDark ? "rgba(18, 17, 15, 0.30)" : "rgba(22, 24, 22, 0.10)";
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -757,6 +758,15 @@ export function createDeskScreenTextures(
     celengan: celengan.texture,
     amazfit: amazfit.texture,
     setState,
+    setAnisotropy: (maxAniso: number) => {
+      const a = Math.max(1, Math.min(8, Math.floor(maxAniso || 4)));
+      arisu.texture.anisotropy = a;
+      celengan.texture.anisotropy = a;
+      amazfit.texture.anisotropy = a;
+      arisu.texture.needsUpdate = true;
+      celengan.texture.needsUpdate = true;
+      amazfit.texture.needsUpdate = true;
+    },
     triggerCelenganPulse,
     update,
     dispose,

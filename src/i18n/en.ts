@@ -4,10 +4,10 @@ export const en: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | Software Engineer",
     siteDescription:
-      "Portfolio of Abyan Nandana Zachary: CelenganKita, Arisu AI (open-source MCP & YAML workflow tools), 1st Place National at PeDaS 2026, on-site internship in Saitama, Japan and PT Softem Mitra Indonesia.",
+      "Portfolio of Abyan Nandana Zachary: Software Engineer at PT Softem Mitra Indonesia (Java 21 / Spring Boot), CelenganKita, Arisu AI (open-source MCP & YAML automation tools), and 1st Place National at PeDaS 2026.",
     resumeTitle: "Resume (A4) | Abyan Nandana Zachary",
     resumeDescription:
-      "Printable A4 software engineering resume covering PT Softem Mitra Indonesia, Ninomiya Manufacturing in Saitama, PeDaS 2026 National 1st Place, CelenganKita, and Arisu AI.",
+      "Printable A4 software engineering resume covering PT Softem Mitra Indonesia (Java 21 / Spring Boot), PeDaS 2026 National 1st Place, CelenganKita, and Arisu AI.",
   },
   nav: {
     skipToContent: "Skip to main content",
@@ -20,14 +20,14 @@ export const en: Dictionary = {
     switchThemeToLight: "Switch to light mode",
     openMenu: "Open menu",
     closeMenu: "Close menu",
-    railTagline: "Software Engineer · Jakarta & Saitama",
+    railTagline: "Software Engineer · Full-Stack & Agent Tooling",
   },
   hero: {
     locationLine: "Jakarta, Indonesia · Software Engineer",
     headline:
-      "I build practical everyday apps and open-source local AI tools across web, mobile, and desktop.",
+      "I build practical everyday apps and open-source MCP & automation tools across web, mobile, and desktop.",
     subheadline:
-      "I am an IT undergraduate at Universitas Darma Persada and a Software Engineer Intern at PT Softem Mitra Indonesia. Winner of 1st Place National at PeDaS 2026, with six months of on-site internship experience in Saitama, Japan.",
+      "IT undergraduate at Universitas Darma Persada and Software Engineer Intern at PT Softem Mitra Indonesia working on Java 21 / Spring Boot enterprise systems. 1st Place National Winner at PeDaS 2026.",
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
     sceneCaption:
@@ -94,7 +94,7 @@ export const en: Dictionary = {
       {
         name: "arisu-flow",
         url: "https://github.com/caerdfasgrae/arisu-flow",
-        summary: "Local-first YAML + MCP workflow engine with universal mcp.call bridging and Web Studio UI.",
+        summary: "Zero-credit YAML + MCP workflow engine with universal mcp.call bridging and Web Studio UI.",
         tag: "Python · YAML",
       },
       {
@@ -220,7 +220,7 @@ export const en: Dictionary = {
         organization: "Ninomiya Manufacturing Co., Ltd.",
         location: "Chichibu, Saitama, Japan",
         highlights: [
-          "Completed a six-month on-site operational internship in Saitama inside a Japanese-speaking factory floor.",
+          "Completed a six-month on-site internship in Japan, collaborating daily in a Japanese-speaking workplace.",
           "Reviewed historical iPad operational logs to spot recurring production bottlenecks and contributed to internal workflow tools, including an internal Obentou ordering system.",
           "Rewrote standard work instructions (SOP) and visual guides for the picking division.",
         ],
@@ -256,7 +256,7 @@ export const en: Dictionary = {
     photoAlt: "Portrait photo of Abyan Nandana Zachary",
     summaryHeading: "Profile",
     summaryBody:
-      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently a Java 21 / Spring Boot backend intern at PT Softem Mitra Indonesia, while building CelenganKita and open-source local AI tools (arisu-computer-use & arisu-flow). Previously completed a 6-month on-site internship in Saitama, Japan.",
+      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently a Java 21 / Spring Boot Software Engineer Intern at PT Softem Mitra Indonesia, while building CelenganKita (Next.js / Supabase / Android) and open-source MCP & workflow automation tools (arisu-computer-use & arisu-flow), with prior cross-cultural work experience in Japan.",
     experienceHeading: "Experience",
     projectsHeading: "Selected Projects",
     educationHeading: "Education",

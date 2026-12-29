@@ -4,10 +4,10 @@ export const ja: Dictionary = {
   meta: {
     siteTitle: "アビヤン・ナンダナ・ザカリー | ソフトウェアエンジニア",
     siteDescription:
-      "アビヤン・ナンダナ・ザカリーのポートフォリオ。CelenganKitaやOSSのArisu AI（MCP・YAML自動化）、PeDaS 2026全国第1位、埼玉県での現地インターン、PT Softem Mitra Indonesiaでの実務経験を紹介。",
+      "アビヤン・ナンダナ・ザカリーのポートフォリオ。PT Softem Mitra IndonesiaでのJava 21 / Spring Boot開発、CelenganKita、OSSのArisu AI（MCP・YAML自動化）、PeDaS 2026全国第1位を紹介。",
     resumeTitle: "経歴書（A4） | アビヤン・ナンダナ・ザカリー",
     resumeDescription:
-      "A4印刷対応の経歴書。PT Softem Mitra Indonesia、埼玉県秩父市でのインターン、PeDaS 2026全国第1位、CelenganKita、Arisu AIを掲載。",
+      "A4印刷対応の経歴書。PT Softem Mitra Indonesia（Java 21 / Spring Boot）、PeDaS 2026全国第1位、CelenganKita、Arisu AIを掲載。",
   },
   nav: {
     skipToContent: "本文へスキップ",
@@ -20,14 +20,14 @@ export const ja: Dictionary = {
     switchThemeToLight: "ライトモードに切替",
     openMenu: "メニューを開く",
     closeMenu: "メニューを閉じる",
-    railTagline: "ソフトウェアエンジニア · ジャカルタ＆埼玉",
+    railTagline: "ソフトウェアエンジニア · フルスタック & MCP自動化",
   },
   hero: {
     locationLine: "ジャカルタ拠点 · ソフトウェアエンジニア",
     headline:
-      "毎日使うアプリと、オープンソースのローカルAIツールを作っています。",
+      "毎日使うアプリと、オープンソースのMCP・自動化ツールを作っています。",
     subheadline:
-      "ダルマ・プルサダ大学情報工学科に在籍しながら、PT Softem Mitra Indonesiaでエンジニア・インターンをしています。全国大会 PeDaS 2026 第1位。以前は埼玉県秩父市で6か月間の現地インターンを経験しました。",
+      "ダルマ・プルサダ大学情報工学科在学中。PT Softem Mitra IndonesiaでJava 21・Spring Boot業務システムのエンジニア・インターンを担当しています。全国大会 PeDaS 2026 第1位。",
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
     sceneCaption:
@@ -94,7 +94,7 @@ export const ja: Dictionary = {
       {
         name: "arisu-flow",
         url: "https://github.com/caerdfasgrae/arisu-flow",
-        summary: "汎用mcp.callブリッジとWeb Studio UIを備えたローカル中心のYAML+MCP自動化エンジン。",
+        summary: "汎用mcp.callブリッジとWeb Studio UIを備えた、クラウド課金不要のYAML+MCP自動化エンジン。",
         tag: "Python · YAML",
       },
       {
@@ -220,7 +220,7 @@ export const ja: Dictionary = {
         organization: "二宮製作所（Ninomiya Manufacturing Co., Ltd.）",
         location: "日本・埼玉県秩父市",
         highlights: [
-          "埼玉県秩父市で6か月間の現地インターンを完遂し、日本語環境の製造現場で日々の業務に参加。",
+          "日本現地での6か月間のインターンを完遂し、日本語環境で日々の業務・改善に参加。",
           "現場iPadの作業ログ分析によるボトルネック特定に加え、お弁当（Obentou）注文システムなどの社内業務ツール改善にも携わった。",
           "ピッキング部門向けに作業手順書（SOP）と分かりやすい図解資料を整備。",
         ],
@@ -256,7 +256,7 @@ export const ja: Dictionary = {
     photoAlt: "アビヤン・ナンダナ・ザカリーの顔写真",
     summaryHeading: "プロフィール",
     summaryBody:
-      "ダルマ・プルサダ大学情報工学科に在籍（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootによる業務帳票開発に携わる傍ら、CelenganKitaやOSSローカルAIツール（arisu-computer-use・arisu-flow）を制作。埼玉県秩父市での6か月間の現地インターン経験があります。",
+      "ダルマ・プルサダ大学情報工学科に在籍（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootによる業務帳票開発に携わる傍ら、CelenganKitaやOSSのMCP・自動化ツール（arisu-computer-use・arisu-flow）を制作。日本での現地インターン経験も備えています。",
     experienceHeading: "実務・インターン経験",
     projectsHeading: "主な開発プロジェクト",
     educationHeading: "学歴",

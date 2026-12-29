@@ -75,7 +75,7 @@ const PORTAL_COPY: Record<
     tabProjects: "Projects",
     tabFlowcharts: "Flowcharts",
     tabCareer: "Honors & Career",
-    roleTag: "Software & AI Engineer · Jakarta ↔ Saitama",
+    roleTag: "Software Engineer · Full-Stack & Agent Tooling",
     copyEmail: "Copy Email",
     copied: "Copied",
     copyToast: "abyannz2003@gmail.com copied",
@@ -86,7 +86,7 @@ const PORTAL_COPY: Record<
     flowHint: "Pick any project below to explore its step-by-step architecture diagram.",
     escHint: "Press Esc to return to zoomed 3D monitor",
     celenganCardDesc: "Shared household finance planner with collaborative savings goals, receipt OCR scanning, and real-time sync.",
-    arisuCardDesc: "Local-first MCP desktop automation (arisu-computer-use), zero-credit web reader (Arisu Lens), YAML DAG flows (arisu-flow), and Zepp OS companion.",
+    arisuCardDesc: "Open-source MCP desktop automation (arisu-computer-use), zero-credit web reader (Arisu Lens), YAML DAG flows (arisu-flow), and Zepp OS companion.",
     changhongBadge: "03 · Unity · Vuforia AR",
     changhongDesc: "Interactive AR showcase for Changhong TV and AC inspection, helping retail teams demo product specs in 3D.",
     viewFlowchart: "View Flowchart",
@@ -103,7 +103,7 @@ const PORTAL_COPY: Record<
     tabProjects: "Proyek",
     tabFlowcharts: "Diagram Alur",
     tabCareer: "Prestasi & Karier",
-    roleTag: "Software & AI Engineer · Jakarta ↔ Saitama",
+    roleTag: "Software Engineer · Full-Stack & Agent Tooling",
     copyEmail: "Salin Email",
     copied: "Tersalin",
     copyToast: "abyannz2003@gmail.com disalin",
@@ -114,7 +114,7 @@ const PORTAL_COPY: Record<
     flowHint: "Pilih proyek di bawah untuk melihat diagram alur kerja dari input sampai output.",
     escHint: "Tekan Esc untuk kembali ke layar monitor 3D",
     celenganCardDesc: "Aplikasi keuangan berdua untuk catat pengeluaran harian, foto struk OCR, dan pantau target tabungan bersama.",
-    arisuCardDesc: "Suite otomasi desktop MCP lokal (arisu-computer-use), pembaca web gratis (Arisu Lens), alur YAML (arisu-flow), dan riset Zepp OS.",
+    arisuCardDesc: "Suite otomasi desktop MCP open-source (arisu-computer-use), pembaca web gratis (Arisu Lens), alur YAML (arisu-flow), dan riset Zepp OS.",
     changhongBadge: "03 · Unity · Vuforia AR",
     changhongDesc: "Aplikasi AR interaktif untuk melihat produk TV dan AC Changhong secara 3D dan memudahkan demo staf ritel.",
     viewFlowchart: "Lihat Diagram",
@@ -131,7 +131,7 @@ const PORTAL_COPY: Record<
     tabProjects: "プロジェクト",
     tabFlowcharts: "構成図",
     tabCareer: "受賞・経歴",
-    roleTag: "ソフトウェア & AI エンジニア · ジャカルタ ↔ 埼玉",
+    roleTag: "ソフトウェアエンジニア · フルスタック & MCP自動化",
     copyEmail: "メールをコピー",
     copied: "コピー済",
     copyToast: "abyannz2003@gmail.com をコピーしました",
@@ -142,7 +142,7 @@ const PORTAL_COPY: Record<
     flowHint: "各プロジェクトを選ぶと、入力から出力までの構成図を確認できます。",
     escHint: "Escキーで3Dモニター表示へ戻ります",
     celenganCardDesc: "共同貯金目標・レシートOCR・リアルタイム同期に対応したふたり向けの家計管理PWA / Androidアプリ。",
-    arisuCardDesc: "ローカルMCP操作 (arisu-computer-use)、課金ゼロ抽出 (Arisu Lens)、YAML自動化 (arisu-flow)、Zepp OS試作ツール群。",
+    arisuCardDesc: "OSSのMCPデスクトップ操作 (arisu-computer-use)、課金ゼロ抽出 (Arisu Lens)、YAML自動化 (arisu-flow)、Zepp OS試作ツール群。",
     changhongBadge: "03 · Unity · Vuforia AR",
     changhongDesc: "店舗スタッフ向けにChanghong製テレビ・エアコンを3Dで説明するインタラクティブARアプリ。",
     viewFlowchart: "構成図を見る",
@@ -217,7 +217,7 @@ export function DeskMonitorPortal({
               <span className="h-3 w-3 rounded-full bg-[#6dc294]" />
             </div>
             <span className="truncate font-mono text-xs font-semibold tracking-wide text-[#cfe2d6]">
-              abyan.studio · JKT ↔ SAITAMA
+              abyan.studio · software engineer
             </span>
           </div>
 
@@ -402,7 +402,7 @@ export function DeskMonitorPortal({
                 <div className="rounded-xl border border-white/10 bg-[#111b17] p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#ffb86b]">
-                      Local-First AI · MCP
+                      AI Agent Tooling · MCP
                     </span>
                     <Link
                       href={`/${locale}/work/arisu-ai`}
@@ -478,7 +478,7 @@ export function DeskMonitorPortal({
                 <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#111b17] p-5">
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#ffb86b]">
-                      02 · Local-First AI
+                      02 · MCP & Automation
                     </span>
                     <h3 className="mt-1.5 text-lg font-semibold text-white">Arisu AI</h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#acc0b4]">

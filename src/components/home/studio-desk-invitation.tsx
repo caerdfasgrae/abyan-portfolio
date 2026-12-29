@@ -16,34 +16,34 @@ const INVITE_COPY: Record<
   }
 > = {
   en: {
-    kicker: "05 / INTERACTIVE 3D STUDIO",
+    kicker: "06 / INTERACTIVE 3D STUDIO",
     heading: "Step inside the interactive 3D desk.",
     body: "Prefer exploring hands-on? Open the WebGL2 desk studio to browse project flowcharts on the 3D monitor, flip through real CelenganKita & Amazfit Bip Max screens, zoom my Shibuya portrait, inspect the PeDaS marble plaque, and mix ambient Lo-Fi & window rain.",
     photoCaption: "Shibuya, Tokyo · Evening Walk",
     photoAlt: "Abyan Nandana Zachary during an evening walk in Shibuya, Tokyo",
     primaryCta: "Enter 3D Studio Desk",
     secondaryCta: "Open Resume (A4)",
-    tags: ["WebGL2 · 60fps", "Live Lo-Fi & Rain", "10 Interactive Props"],
+    tags: ["WebGL2 · 60fps", "Live Lo-Fi & Rain", "8 Exhibits · 5 Controls"],
   },
   id: {
-    kicker: "05 / STUDIO 3D INTERAKTIF",
+    kicker: "06 / STUDIO 3D INTERAKTIF",
     heading: "Masuk ke meja kerja 3D interaktif.",
     body: "Lebih suka eksplorasi langsung? Buka studio meja WebGL2 untuk melihat diagram alur proyek di monitor 3D, ganti layar asli CelenganKita & Amazfit Bip Max, perbesar foto Shibuya, lihat plakat marmer PeDaS, dan atur audio Lo-Fi serta hujan.",
     photoCaption: "Shibuya, Tokyo · Jalan Malam",
     photoAlt: "Abyan Nandana Zachary saat jalan-jalan malam di Shibuya, Tokyo",
     primaryCta: "Buka Meja Studio 3D",
     secondaryCta: "Buka CV (A4)",
-    tags: ["WebGL2 · 60fps", "Audio Lo-Fi & Hujan", "10 Objek Interaktif"],
+    tags: ["WebGL2 · 60fps", "Audio Lo-Fi & Hujan", "8 Objek · 5 Kontrol"],
   },
   ja: {
-    kicker: "05 / 3D スタジオ",
+    kicker: "06 / 3D スタジオ",
     heading: "インタラクティブ3Dデスクへ。",
     body: "実際に触って見たい方はWebGL2の3Dデスクへどうぞ。3Dモニターの構成図閲覧、CelenganKitaやAmazfit Bip Maxの実機画面切替、渋谷ポートレートの拡大表示、PeDaS記念盾、Lo-Fiと雨音のミキサーまで体験できます。",
     photoCaption: "東京・渋谷の夜散歩",
     photoAlt: "夜の東京・渋谷で撮影されたAbyan Nandana Zacharyのポートレート写真",
     primaryCta: "3Dデスクを開く",
     secondaryCta: "履歴書 (A4)",
-    tags: ["WebGL2 · 60fps", "Lo-Fi・雨音ミキサー", "10個の操作オブジェクト"],
+    tags: ["WebGL2 · 60fps", "Lo-Fi・雨音ミキサー", "8展示 · 5環境操作"],
   },
 };
 

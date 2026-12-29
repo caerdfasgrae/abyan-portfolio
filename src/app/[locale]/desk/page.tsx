@@ -74,14 +74,12 @@ export async function generateMetadata({
       title: meta.title,
       description: meta.description,
       locale: locale === "ja" ? "ja_JP" : locale === "id" ? "id_ID" : "en_US",
-      images: [
-        {
-          url: "/brand/og-cover.png",
-          width: 1200,
-          height: 630,
-          alt: meta.title,
-        },
-      ],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.title,
+      description: meta.description,
     },
   };
 }

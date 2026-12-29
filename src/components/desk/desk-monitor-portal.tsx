@@ -16,10 +16,11 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProjectFlowchartExplorer } from "@/components/desk/desk-monitor-screen-ui";
 import type { MonitorTabId } from "@/components/desk/desk-screen-textures";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import { getDictionary, type Locale } from "@/i18n";
 
 export type { MonitorTabId };
@@ -161,10 +162,13 @@ export function DeskMonitorPortal({
   onClose,
   onSelectOtherProp,
 }: DeskMonitorPortalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const [copied, setCopied] = useState(false);
 
   const dict = getDictionary(locale);
   const copy = PORTAL_COPY[locale];
+
+  useDialogFocusTrap(dialogRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -202,7 +206,11 @@ export function DeskMonitorPortal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex h-[min(90dvh,720px)] w-[min(96vw,1080px)] flex-col overflow-hidden rounded-2xl border border-[#7fa67e]/35 bg-[#0c1411]/96 text-[#e8f0eb] shadow-[0_28px_90px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,184,107,0.12)]">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative flex h-[min(90dvh,720px)] w-[min(96vw,1080px)] flex-col overflow-hidden rounded-2xl border border-[#7fa67e]/35 bg-[#0c1411]/96 text-[#e8f0eb] shadow-[0_28px_90px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,184,107,0.12)]"
+      >
         {/* Window Chrome */}
         <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#111c17] px-3 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">

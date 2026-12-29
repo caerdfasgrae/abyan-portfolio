@@ -37,6 +37,7 @@ export interface CaseStudy {
   tagline: LocalizedText;
   summary: LocalizedText;
   stack: string[];
+  engineeringHighlights: Record<Locale, readonly [string, string]>;
   story: LocalizedText;
   capabilities: Record<Locale, string[]>;
   architecture: {

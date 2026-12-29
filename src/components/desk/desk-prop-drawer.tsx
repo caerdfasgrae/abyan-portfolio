@@ -12,6 +12,7 @@ import {
   type WatchScreenMode,
 } from "@/components/desk/desk-screen-textures";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 
 export interface DeskPropDrawerProps {
@@ -129,16 +130,16 @@ export function DeskPropDrawer({
   celenganTab, celenganBonus, onChangeCelenganTab, onSimulateCelenganAdd,
   onTriggerSayHi,
 }: DeskPropDrawerProps) {
+  const drawerRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [copied, setCopied] = useState(false);
   const isOpen = prop !== null;
   const copy = DRAWER_COPY[locale];
 
+  useDialogFocusTrap(drawerRef, isOpen, { initialFocusRef: closeButtonRef });
+
   useEffect(() => {
     setCopied(false);
-    if (!isOpen) return;
-    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40);
-    return () => window.clearTimeout(focusTimer);
   }, [isOpen, prop?.id]);
 
   useEffect(() => {
@@ -193,6 +194,8 @@ export function DeskPropDrawer({
       />
 
       <aside
+        ref={drawerRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="desk-prop-drawer-title"

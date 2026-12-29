@@ -4,6 +4,7 @@ import { FileText, User, X, ZoomIn, ZoomOut } from "lucide-react";
 import Link from "next/link";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 
 export interface DeskPortraitLightboxProps {
@@ -76,10 +77,13 @@ export function DeskPortraitLightbox({
   onClose,
   onOpenAbout,
 }: DeskPortraitLightboxProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [origin, setOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 38 });
   const copy = COPY[locale];
+
+  useDialogFocusTrap(dialogRef, open, { initialFocusRef: closeRef });
 
   useEffect(() => {
     if (!open) {
@@ -87,7 +91,6 @@ export function DeskPortraitLightbox({
       setOrigin({ x: 50, y: 38 });
       return;
     }
-    const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -96,7 +99,6 @@ export function DeskPortraitLightbox({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
@@ -124,7 +126,7 @@ export function DeskPortraitLightbox({
         className="absolute inset-0 bg-[#080c0d]/82 backdrop-blur-md"
       />
 
-      <div className="relative z-10 flex max-h-[90dvh] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] shadow-2xl backdrop-blur-md md:flex-row">
+      <div ref={dialogRef} tabIndex={-1} className="relative z-10 flex max-h-[90dvh] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-panel)] text-[var(--desk-ink)] shadow-2xl backdrop-blur-md md:flex-row">
         {/* Framed Photo Stage with Interactive Click-to-Zoom */}
         <div className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden bg-[#0e1214] p-3 sm:min-h-[420px] sm:p-4">
           <button

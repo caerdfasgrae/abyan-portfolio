@@ -31,6 +31,20 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       "Gemini Vision",
       "Tesseract.js",
     ],
+    engineeringHighlights: {
+      en: [
+        "Strict Cloud Vision timeout falls back to lazy-loaded on-device Tesseract WASM so initial page loads stay light and scanning works offline.",
+        "Space-scoped PostgreSQL Row-Level Security (RLS) isolates each couple's ledger directly at the database layer.",
+      ],
+      id: [
+        "Timeout ketat Cloud Vision otomatis beralih ke Tesseract WASM lazy-load di perangkat agar muat awal tetap ringan dan scan tetap jalan saat offline.",
+        "PostgreSQL Row-Level Security (RLS) per ruang kas memisahkan data tiap pasangan langsung di level database.",
+      ],
+      ja: [
+        "クラウドVisionに厳格なタイムアウトを設け、遅延ロードの端末内Tesseract WASMへ自動切替することで初期表示を軽く保ちオフラインでも動作。",
+        "共有空間単位のPostgreSQL Row-Level Security（RLS）で各カップルの家計データをDB層で直接分離。",
+      ],
+    },
     story: {
       en: "Most finance apps we tried felt like stiff accounting software or locked shared couple spaces behind subscriptions. I built CelenganKita with warmer colors and plain everyday Indonesian so checking monthly spending together feels simple.",
       ja: "試した家計簿アプリの多くは会計ソフトのように堅いか、共有機能が有料制限されていました。毎月の支出を気軽に確認できるよう、落ち着いた配色と分かりやすい言葉遣いで作りました。",
@@ -243,6 +257,20 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       "Three.js / VRM 1.0",
       "Zepp OS (WIP)",
     ],
+    engineeringHighlights: {
+      en: [
+        "Routes Windows UIA tree diffing and persistent Native Chrome CDP over FastMCP without burning vision API credits on routine desktop steps.",
+        "Physical keyboard or mouse input triggers instant takeover pause and double-Esc hard abort (<150ms), keeping auditable YAML DAG runs safe.",
+      ],
+      id: [
+        "Menggabungkan diffing UIA Windows dan Native Chrome CDP persisten lewat FastMCP tanpa membakar kredit API vision untuk langkah desktop rutin.",
+        "Input keyboard atau mouse fisik langsung menjeda otomasi dengan hard abort double-Esc (<150ms) agar eksekusi YAML DAG tetap aman diaudit.",
+      ],
+      ja: [
+        "Windows UIA差分と常時接続Chrome CDPをFastMCP経由でルーティングし、日常操作でVision APIクレジットを消費しない設計。",
+        "物理キーボード・マウス入力で即座に一時停止し、Esc連打で150ms未満の強制停止を行う安全なYAML DAG実行。",
+      ],
+    },
     story: {
       en: "I wanted one desktop-first automation & agent toolkit that works across the things I actually use, without burning cloud API credits on routine web reads or automations. Shipping arisu-computer-use and arisu-flow as open-source plugins pushed me to harden safety guardrails, UIA reliability, and real end-to-end stdio tests.",
       ja: "普段使うPC作業や情報収集を、クラウドAPI課金に頼らずローカル中心で回せる環境を目指して作りました。arisu-computer-useとarisu-flowをオープンソースとして公開する過程で、安全ガードレールやUIA制御の安定性、実環境でのstdio結合テストを徹底しました。",

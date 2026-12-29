@@ -41,28 +41,63 @@ const LOADER_COPY: Record<Locale, { label: string; sub: string; lite: string; re
   },
 };
 
-function StudioFallbackPanel({ locale, title, body }: { locale: Locale; title: string; body: string }) {
+function DeskPosterBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/scenes/desk-studio-preview.webp"
+        alt=""
+        width={1280}
+        height={800}
+        decoding="async"
+        className="h-full w-full scale-105 object-cover object-center opacity-35 blur-md"
+      />
+      <div className="absolute inset-0 bg-[var(--desk-bg)]/80 backdrop-blur-[2px]" />
+    </div>
+  );
+}
+
+function StudioFallbackPanel({
+  locale,
+  title,
+  body,
+  drawerOpen = false,
+}: {
+  locale: Locale;
+  title: string;
+  body: string;
+  drawerOpen?: boolean;
+}) {
   const copy = LOADER_COPY[locale];
   const linkCls =
-    "inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]";
+    "inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]";
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--desk-bg)] px-6 text-center" role="alert">
-      <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{title}</h2>
-      <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{body}</p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <Link
-          href={`/${locale}`}
-          className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--desk-matcha)] px-5 text-xs font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
-        >
-          {copy.lite}
-        </Link>
-        <Link href={`/${locale}/resume`} className={linkCls}>{copy.resume}</Link>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <a href="mailto:abyannz2003@gmail.com" className={linkCls}>abyannz2003@gmail.com</a>
-        <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className={linkCls}>GitHub</a>
-        <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className={linkCls}>LinkedIn</a>
-        <a href="/llms.txt" className={linkCls}>/llms.txt</a>
+    <div
+      className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--desk-bg)] px-6 text-center transition-[padding] duration-300 ${
+        drawerOpen ? "md:pr-[464px]" : ""
+      }`}
+      role="alert"
+    >
+      <DeskPosterBackdrop />
+      <div className="relative z-10 flex flex-col items-center">
+        <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{title}</h2>
+        <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{body}</p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <Link
+            href={`/${locale}`}
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--desk-matcha)] px-5 text-xs font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+          >
+            {copy.lite}
+          </Link>
+          <Link href={`/${locale}/resume`} className={linkCls}>{copy.resume}</Link>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <a href="mailto:abyannz2003@gmail.com" className={linkCls}>abyannz2003@gmail.com</a>
+          <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className={linkCls}>GitHub</a>
+          <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className={linkCls}>LinkedIn</a>
+          <a href="/llms.txt" className={linkCls}>/llms.txt</a>
+        </div>
       </div>
     </div>
   );
@@ -73,25 +108,28 @@ function PreloaderView({ locale, progress }: { locale: Locale; progress: number 
   const clamped = Math.max(0, Math.min(100, Math.round(progress)));
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-center bg-[var(--desk-bg)] px-6 text-center"
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--desk-bg)] px-6 text-center"
       role="status"
       aria-live="polite"
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--desk-muted)]">{copy.label}</p>
-      <p className="mt-2 font-mono text-3xl font-light font-tabular text-[var(--desk-ink)]">{clamped}%</p>
-      <div className="mt-4 h-[1px] w-48 overflow-hidden bg-[var(--desk-border)]" aria-hidden="true">
-        <div
-          className="h-full bg-[var(--desk-matcha)] transition-transform duration-300 ease-out"
-          style={{ transform: `scaleX(${clamped / 100})`, transformOrigin: "left" }}
-        />
+      <DeskPosterBackdrop />
+      <div className="relative z-10 flex flex-col items-center rounded-2xl border border-[var(--desk-border)] bg-[var(--desk-panel)] px-8 py-7 backdrop-blur-md">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--desk-muted)]">{copy.label}</p>
+        <p className="mt-2 font-mono text-3xl font-light font-tabular text-[var(--desk-ink)]">{clamped}%</p>
+        <div className="mt-4 h-[2px] w-48 overflow-hidden rounded-full bg-[var(--desk-border)]" aria-hidden="true">
+          <div
+            className="h-full bg-[var(--desk-matcha)] transition-transform duration-300 ease-out"
+            style={{ transform: `scaleX(${clamped / 100})`, transformOrigin: "left" }}
+          />
+        </div>
+        <p className="mt-3 font-mono text-[11px] text-[var(--desk-muted)]">{copy.sub}</p>
+        <Link
+          href={`/${locale}`}
+          className="mt-6 inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-bg)]/60 px-4 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+        >
+          {copy.lite}
+        </Link>
       </div>
-      <p className="mt-3 font-mono text-[11px] text-[var(--desk-muted)]">{copy.sub}</p>
-      <Link
-        href={`/${locale}`}
-        className="mt-6 inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] px-4 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
-      >
-        {copy.lite}
-      </Link>
     </div>
   );
 }
@@ -184,7 +222,7 @@ export function DeskSceneLoader(props: DeskSceneCanvasProps) {
         <DynamicDeskSceneCanvas {...props} onLoadProgress={handleProgress} onGlbsReady={handleGlbsReady} />
         {stalled ? (
           <div className="absolute inset-0 z-30">
-            <StudioFallbackPanel locale={props.locale} title={copy.stallTitle} body={copy.stallBody} />
+            <StudioFallbackPanel locale={props.locale} title={copy.stallTitle} body={copy.stallBody} drawerOpen={props.drawerOpen} />
           </div>
         ) : !ready ? (
           <div className="absolute inset-0 z-30">

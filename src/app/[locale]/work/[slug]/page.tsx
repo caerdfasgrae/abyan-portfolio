@@ -38,6 +38,16 @@ export async function generateMetadata({
         id: `/id/work/${slug}`,
       },
     },
+    openGraph: {
+      title: `${project.title[locale]} | Abyan Nandana Zachary`,
+      description: project.summary[locale],
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title[locale]} | Abyan Nandana Zachary`,
+      description: project.summary[locale],
+    },
   };
 }
 
@@ -179,7 +189,7 @@ export default async function CaseStudyDetailPage({
           </div>
         </div>
 
-        <section className="mt-16 border-t border-hairline pt-12">
+        <section id="architecture" className="mt-16 scroll-mt-20 border-t border-hairline pt-12">
           <h2 className="mb-6 font-display text-2xl text-ink sm:text-3xl">
             {dict.caseStudy.architectureHeading}
           </h2>

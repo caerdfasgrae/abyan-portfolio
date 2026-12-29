@@ -1,7 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Terminal } from "lucide-react";
 import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary, Locale } from "@/i18n";
 import { HonorTrophyCard } from "./honor-trophy-card";
+
+const PEDAS_QUICKSTART_CMD = "python run_pedas_pipeline.py --train official/training.csv --predict official/predict.csv";
 
 const HONORS_META: Record<
   Locale,
@@ -12,6 +14,8 @@ const HONORS_META: Record<
     publicLabel: string;
     copiedSuffix: string;
     copyPrefix: string;
+    cmdCopied: string;
+    copyCmdPrefix: string;
   }
 > = {
   en: {
@@ -21,6 +25,8 @@ const HONORS_META: Record<
     publicLabel: "PUBLIC",
     copiedSuffix: "URL copied",
     copyPrefix: "Copy GitHub URL for",
+    cmdCopied: "command copied",
+    copyCmdPrefix: "Copy quick-start command for",
   },
   id: {
     kicker: "03 / PRESTASI & OPEN SOURCE",
@@ -29,6 +35,8 @@ const HONORS_META: Record<
     publicLabel: "PUBLIK",
     copiedSuffix: "link disalin",
     copyPrefix: "Salin link GitHub",
+    cmdCopied: "perintah disalin",
+    copyCmdPrefix: "Salin perintah quick-start",
   },
   ja: {
     kicker: "03 / 受賞・OSS",
@@ -37,6 +45,8 @@ const HONORS_META: Record<
     publicLabel: "公開",
     copiedSuffix: "URLをコピーしました",
     copyPrefix: "GitHub URLをコピー:",
+    cmdCopied: "コマンドをコピーしました",
+    copyCmdPrefix: "起動コマンドをコピー:",
   },
 };
 
@@ -104,6 +114,19 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                   />
                 </a>
               </div>
+
+              <div className="mt-3 flex max-w-full items-center gap-2 rounded-xl border border-hairline/90 bg-canvas/80 px-3 py-1.5">
+                <Terminal className="h-3.5 w-3.5 shrink-0 text-matcha" aria-hidden="true" />
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink/90 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {PEDAS_QUICKSTART_CMD}
+                </code>
+                <CopyInlineButton
+                  value={PEDAS_QUICKSTART_CMD}
+                  toastText={`PEDAS-2026 ${meta.cmdCopied}`}
+                  ariaLabel={`${meta.copyCmdPrefix} PEDAS-2026`}
+                  className="shrink-0"
+                />
+              </div>
             </div>
 
             <div
@@ -144,49 +167,66 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                 <li
                   key={repo.name}
                   data-stagger-item
-                  className="group/row flex items-center justify-between gap-3 py-4 transition-colors duration-150 hover:bg-rail/30 sm:px-2"
+                  className="group/row flex flex-col gap-3 py-4 transition-colors duration-150 hover:bg-rail/30 sm:px-2"
                 >
-                  <a
-                    href={repo.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
-                  >
-                    <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">
-                      {indexLabel}
-                    </span>
-
-                    <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                      <div className="min-w-0">
-                        <p className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-matcha">
-                          <span className="font-normal text-muted/75">
-                            caerdfasgrae/
-                          </span>
-                          <span className="break-all sm:break-normal">
-                            {repo.name}
-                          </span>
-                          <ArrowUpRight
-                            className="editorial-row-arrow h-3.5 w-3.5 shrink-0 text-muted group-hover:text-matcha"
-                            aria-hidden="true"
-                          />
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                          {repo.summary}
-                        </p>
-                      </div>
-
-                      <span className="w-fit shrink-0 rounded-full border border-hairline bg-rail/60 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/40 group-hover:text-ink">
-                        {repo.tag}
+                  <div className="flex items-center justify-between gap-3">
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
+                    >
+                      <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">
+                        {indexLabel}
                       </span>
-                    </div>
-                  </a>
 
-                  <CopyInlineButton
-                    value={repo.url}
-                    toastText={`${repo.name} ${meta.copiedSuffix}`}
-                    ariaLabel={`${meta.copyPrefix} ${repo.name}`}
-                    className="shrink-0"
-                  />
+                      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                        <div className="min-w-0">
+                          <p className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-matcha">
+                            <span className="font-normal text-muted/75">
+                              caerdfasgrae/
+                            </span>
+                            <span className="break-all sm:break-normal">
+                              {repo.name}
+                            </span>
+                            <ArrowUpRight
+                              className="editorial-row-arrow h-3.5 w-3.5 shrink-0 text-muted group-hover:text-matcha"
+                              aria-hidden="true"
+                            />
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                            {repo.summary}
+                          </p>
+                        </div>
+
+                        <span className="w-fit shrink-0 rounded-full border border-hairline bg-rail/60 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/40 group-hover:text-ink">
+                          {repo.tag}
+                        </span>
+                      </div>
+                    </a>
+
+                    <CopyInlineButton
+                      value={repo.url}
+                      toastText={`${repo.name} ${meta.copiedSuffix}`}
+                      ariaLabel={`${meta.copyPrefix} ${repo.name}`}
+                      className="shrink-0"
+                    />
+                  </div>
+
+                  {repo.quickStartCmd ? (
+                    <div className="flex items-center gap-2 rounded-xl border border-hairline/80 bg-rail/45 px-3 py-1 sm:ml-8">
+                      <Terminal className="h-3.5 w-3.5 shrink-0 text-matcha" aria-hidden="true" />
+                      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink/90 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {repo.quickStartCmd}
+                      </code>
+                      <CopyInlineButton
+                        value={repo.quickStartCmd}
+                        toastText={`${repo.name} ${meta.cmdCopied}`}
+                        ariaLabel={`${meta.copyCmdPrefix} ${repo.name}`}
+                        className="shrink-0"
+                      />
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

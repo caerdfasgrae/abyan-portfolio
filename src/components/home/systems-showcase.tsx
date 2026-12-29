@@ -1,14 +1,45 @@
-import { ArrowUpRight, Lock, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ChevronDown, GitBranch, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
 import { ArisuDevicePreview, CelenganDevicePreview } from "./device-art";
 import { GallerySpotlightBand } from "./gallery-spotlight-band";
 
-const SECTION_META: Record<Locale, { indexLabel: string; pipelineLabel: string; earlierIndexLabel: string }> = {
-  en: { indexLabel: "02 / FEATURED SYSTEMS", pipelineLabel: "Request pipeline", earlierIndexLabel: "ARCHIVE" },
-  id: { indexLabel: "02 / SISTEM UNGGULAN", pipelineLabel: "Alur permintaan", earlierIndexLabel: "ARSIP" },
-  ja: { indexLabel: "02 / 主要システム", pipelineLabel: "処理パイプライン", earlierIndexLabel: "アーカイブ" },
+const SECTION_META: Record<
+  Locale,
+  {
+    indexLabel: string;
+    pipelineLabel: string;
+    earlierIndexLabel: string;
+    highlightsLabel: string;
+    architectureCta: string;
+    archNoteLabel: string;
+  }
+> = {
+  en: {
+    indexLabel: "02 / FEATURED SYSTEMS",
+    pipelineLabel: "Request pipeline",
+    earlierIndexLabel: "ARCHIVE",
+    highlightsLabel: "Engineering decisions",
+    architectureCta: "Interactive architecture",
+    archNoteLabel: "Architecture note",
+  },
+  id: {
+    indexLabel: "02 / SISTEM UNGGULAN",
+    pipelineLabel: "Alur permintaan",
+    earlierIndexLabel: "ARSIP",
+    highlightsLabel: "Keputusan teknis",
+    architectureCta: "Diagram arsitektur",
+    archNoteLabel: "Catatan arsitektur",
+  },
+  ja: {
+    indexLabel: "02 / 主要システム",
+    pipelineLabel: "処理パイプライン",
+    earlierIndexLabel: "アーカイブ",
+    highlightsLabel: "設計上の判断",
+    architectureCta: "インタラクティブ構成図",
+    archNoteLabel: "設計メモ",
+  },
 };
 
 function splitNodeLines(raw: string): [string, string?] {
@@ -134,6 +165,7 @@ export function SystemsShowcase({
         <div className="divide-y divide-stage-hairline">
           {CASE_STUDIES.map((project, index) => {
             const isEven = index % 2 === 1;
+            const highlights = project.engineeringHighlights[locale];
             return (
               <article
                 key={project.slug}
@@ -167,6 +199,22 @@ export function SystemsShowcase({
                   <p className="text-sm leading-relaxed text-stage-muted sm:text-base">
                     {project.summary[locale]}
                   </p>
+
+                  <div className="rounded-xl border border-stage-hairline/90 bg-stage-subtle/45 p-3.5">
+                    <p className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-stage-matcha">
+                      {meta.highlightsLabel}
+                    </p>
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-stage-muted">
+                      {highlights.map((note, noteIdx) => (
+                        <li key={note} className="flex items-start gap-2">
+                          <span className="mt-0.5 shrink-0 font-mono text-[10px] font-semibold text-stage-matcha font-tabular">
+                            0{noteIdx + 1}
+                          </span>
+                          <span>{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
                   {project.hasWipNotice && project.wipNotice ? (
                     <p className="border-l-2 border-stage-camellia pl-3.5 text-xs leading-relaxed text-stage-muted">
@@ -205,14 +253,23 @@ export function SystemsShowcase({
                         </a>
                       ))
                     ) : (
-                      <a
-                        href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
-                        className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-stage-muted hover:text-stage-matcha"
-                      >
-                        <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{dict.work.privateDemoCta}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                      </a>
+                      <>
+                        <Link
+                          href={`/${locale}/work/${project.slug}#architecture`}
+                          className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-stage-hairline bg-stage-subtle/60 px-4 py-2 font-mono text-xs font-medium text-stage-ink hover:border-stage-matcha hover:text-stage-matcha"
+                        >
+                          <GitBranch className="h-3.5 w-3.5 text-stage-matcha" aria-hidden="true" />
+                          <span>{meta.architectureCta}</span>
+                        </Link>
+                        <a
+                          href={`mailto:abyannz2003@gmail.com?subject=${encodeURIComponent(`Demo request: ${project.title.en}`)}`}
+                          className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-stage-muted hover:text-stage-matcha"
+                        >
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{dict.work.privateDemoCta}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                        </a>
+                      </>
                     )}
                   </div>
                 </div>
@@ -242,50 +299,80 @@ export function SystemsShowcase({
               <article
                 key={item.id}
                 data-stagger-item
-                className="flex flex-col justify-between gap-5 rounded-2xl bg-stage-subtle/60 p-5 sm:p-6"
+                className="flex flex-col justify-between gap-5 rounded-2xl border border-stage-hairline/70 bg-stage-subtle/60 p-5 sm:p-6"
               >
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                  {item.imageSrc ? (
-                    <div className="mx-auto shrink-0 rounded-2xl bg-[#0a1312] p-2.5 shadow-inner sm:mx-0">
-                      <div className="relative w-[104px] overflow-hidden rounded-[20px] border-[3px] border-[#263c3a] bg-[#070e0d] p-0.5 shadow-lg">
-                        <div aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-7 -translate-x-1/2 rounded-full bg-[#070e0d]/95 ring-1 ring-white/10" />
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.imageSrc}
-                          alt={item.imageAlt ?? item.title}
-                          width={374}
-                          height={846}
-                          loading="lazy"
-                          className="h-[196px] w-full rounded-[15px] object-cover object-center"
-                        />
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                    {item.imageSrc ? (
+                      <div className="mx-auto shrink-0 rounded-2xl bg-[#0a1312] p-2.5 shadow-inner sm:mx-0">
+                        <div className="relative w-[98px] overflow-hidden rounded-[20px] border-[3px] border-[#263c3a] bg-[#070e0d] p-0.5 shadow-lg">
+                          <div aria-hidden="true" className="absolute top-1.5 left-1/2 z-10 h-1.5 w-7 -translate-x-1/2 rounded-full bg-[#070e0d]/95 ring-1 ring-white/10" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.imageSrc}
+                            alt={item.imageAlt ?? item.title}
+                            width={374}
+                            height={846}
+                            loading="lazy"
+                            className="h-[184px] w-full rounded-[15px] object-cover object-center"
+                          />
+                        </div>
                       </div>
+                    ) : null}
+
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] text-stage-matcha font-tabular">
+                          {item.indexNumber} · {item.year} · {item.category}
+                        </span>
+                        <span className="rounded-full border border-stage-hairline bg-stage/60 px-2.5 py-0.5 font-mono text-[10px] text-stage-muted">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <h4 className="font-display text-xl leading-snug text-stage-ink">{item.title}</h4>
+                      <p className="text-xs leading-relaxed text-stage-muted sm:text-sm">{item.summary}</p>
                     </div>
+                  </div>
+
+                  {item.architectureFlow && item.architectureFlow.length > 0 ? (
+                    <ArchitecturePipelineSvg
+                      steps={item.architectureFlow}
+                      label={item.pipelineLabel ?? meta.pipelineLabel}
+                    />
                   ) : null}
 
-                  <div className="min-w-0 flex-1 space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] text-stage-matcha font-tabular">
-                        {item.indexNumber} · {item.year} · {item.category}
-                      </span>
-                      <span className="rounded-full border border-stage-hairline bg-stage/60 px-2.5 py-0.5 font-mono text-[10px] text-stage-muted">
-                        {item.badge}
-                      </span>
-                    </div>
-                    <h4 className="font-display text-xl leading-snug text-stage-ink">{item.title}</h4>
-                    <p className="text-xs leading-relaxed text-stage-muted sm:text-sm">{item.summary}</p>
-                    {item.architectureFlow && item.architectureFlow.length > 0 ? (
-                      <ArchitecturePipelineSvg steps={item.architectureFlow} label={meta.pipelineLabel} />
-                    ) : null}
-                  </div>
+                  {item.architectureNote ? (
+                    <details className="group rounded-xl border border-stage-hairline/80 bg-stage/50 px-3.5 py-2.5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-mono text-[11px] font-medium text-stage-ink marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stage-matcha">
+                        <span className="text-stage-matcha">{meta.archNoteLabel}</span>
+                        <ChevronDown className="h-3.5 w-3.5 text-stage-muted transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+                      </summary>
+                      <p className="mt-2 border-t border-stage-hairline/70 pt-2 text-xs leading-relaxed text-stage-muted">
+                        {item.architectureNote}
+                      </p>
+                    </details>
+                  ) : null}
                 </div>
 
-                <ul className="flex flex-wrap gap-1.5 border-t border-stage-hairline/80 pt-3.5">
-                  {item.stack.map((tech) => (
-                    <li key={tech} className="rounded-md bg-stage/65 px-2 py-0.5 font-mono text-[10px] leading-snug text-stage-muted">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stage-hairline/80 pt-3.5">
+                  <ul className="flex flex-wrap gap-1.5">
+                    {item.stack.map((tech) => (
+                      <li key={tech} className="rounded-md bg-stage/65 px-2 py-0.5 font-mono text-[10px] leading-snug text-stage-muted">
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {item.actionHref && item.actionLabel ? (
+                    <a
+                      href={item.actionHref}
+                      className="craft-interactive group inline-flex min-h-[36px] shrink-0 items-center gap-1 font-mono text-[11px] font-medium text-stage-matcha hover:text-stage-ink"
+                    >
+                      <span>{item.actionLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
               </article>
             ))}
           </div>

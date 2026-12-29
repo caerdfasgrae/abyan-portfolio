@@ -29,6 +29,16 @@ export async function generateMetadata({
         id: "/id/resume",
       },
     },
+    openGraph: {
+      title: dict.meta.resumeTitle,
+      description: dict.meta.resumeDescription,
+      type: "profile",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: dict.meta.resumeTitle,
+      description: dict.meta.resumeDescription,
+    },
   };
 }
 

@@ -3,6 +3,7 @@
 import { CloudRain, Headphones, Music, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { AudioVibe } from "@/components/desk/desk-lofi-audio";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 
 export interface DeskAudioMixerProps {
@@ -99,12 +100,14 @@ export function DeskAudioMixer({
   onToggleAudio,
   onClose,
 }: DeskAudioMixerProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const copy = MIXER_COPY[locale];
 
+  useDialogFocusTrap(dialogRef, open, { initialFocusRef: closeRef });
+
   useEffect(() => {
     if (!open) return;
-    const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -113,7 +116,6 @@ export function DeskAudioMixer({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
@@ -122,6 +124,8 @@ export function DeskAudioMixer({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="false"
       aria-labelledby="desk-audio-mixer-title"

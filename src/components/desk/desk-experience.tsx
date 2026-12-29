@@ -22,14 +22,15 @@ import { DESK_TOUR_STOPS, DeskTourBar } from "@/components/desk/desk-tour-bar";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
 import type { Locale } from "@/i18n";
 
-const DRAWER_PROPS = DESK_PROP_LIST.filter((prop) => prop.kind === "drawer");
+const DRAWER_PROPS = DESK_PROP_LIST.filter((prop) => prop.kind === "drawer" && prop.id !== "DESK_MONITOR_ARISU");
 const DISCOVERABLE_IDS: readonly DeskPropId[] = [
   "DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_WATCH_AMAZFIT",
-  "DESK_MATCHA_CHAWAN", "DESK_TURNTABLE_LOFI", "DESK_FIGURINE_ARISU",
-  "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_WALL_PORTRAIT", "DESK_WALL_PEGBOARD",
+  "DESK_WALL_PORTRAIT", "DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS",
+  "DESK_NOTEBOOK_CV", "DESK_FIGURINE_ARISU",
 ];
 const KEY_PRESET_MAP: Record<string, DeskCameraPreset> = { "1": "overview", "2": "workspace", "3": "lofi", "4": "window" };
 const WATCH_IDLE_SLEEP_MS = 20_000;
+const TOUR_STEP_DURATION_MS = 6_000;
 
 const COPY: Record<Locale, DeskHudCopy & {
   fallback: string; tLampOn: string; tLampOff: string; tLanternOn: string; tLanternOff: string;
@@ -49,9 +50,9 @@ const COPY: Record<Locale, DeskHudCopy & {
     reset: "Reset camera view", shortcutsTitle: "Keyboard Shortcuts", shortcutsAria: "Toggle keyboard shortcuts",
     shortcutsBtn: "Shortcuts", closeShortcuts: "Close keyboard shortcuts",
     featuredLabel: "Featured Projects", profileLabel: "About & Resume",
-    dockAria: "Desk object explorer", utilityAria: "Desk environment controls",
+    dockAria: "Desk exhibits explorer", utilityAria: "Desk ambience controls",
     hintShort: "Drag · Pinch · Tap pin", hint: "Drag · Click props · 1–4 Views · L Lamp · M Audio · H Pins",
-    discoveredAria: "Interactive items discovered", zoomIn: "Zoom in", zoomOut: "Zoom out",
+    discoveredAria: "Exhibits discovered", zoomIn: "Zoom in", zoomOut: "Zoom out",
     skPresets: "Camera views", skTour: "Guided tour", skLamp: "Desk lamp", skRain: "Window rain",
     skTheme: "Night / Morning", skAudio: "Mute / Play audio", skHotspots: "Toggle hotspot pins",
     skStep: "Prev / Next", skReset: "Reset view", skEsc: "Close / Exit",
@@ -66,7 +67,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tSayHi: "Hi, I'm Arisu — welcome to Abyan's portfolio desk.",
     tCelenganAdded: "Simulated +Rp 50rb updated on 3D phone",
     tWatchModePrefix: "Bip Max",
-    tAllDiscovered: "All 10 studio items discovered — thanks for exploring!",
+    tAllDiscovered: "All 8 studio exhibits discovered — thanks for exploring!",
   },
   id: {
     back: "Mode Ringan", resume: "CV (A4)", resumeAria: "Buka CV A4 siap cetak", presetGroup: "Sudut kamera",
@@ -82,7 +83,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     featuredLabel: "Proyek Utama", profileLabel: "Profil & CV",
     dockAria: "Navigasi objek meja", utilityAria: "Kontrol suasana meja",
     hintShort: "Geser · Cubit · Ketuk pin", hint: "Geser · Klik objek · 1–4 Kamera · L Lampu · M Audio · H Pin",
-    discoveredAria: "Objek interaktif yang ditemukan", zoomIn: "Perbesar", zoomOut: "Perkecil",
+    discoveredAria: "Objek studio yang ditemukan", zoomIn: "Perbesar", zoomOut: "Perkecil",
     skPresets: "Sudut kamera", skTour: "Tur singkat", skLamp: "Lampu meja", skRain: "Hujan jendela",
     skTheme: "Gelap / Terang", skAudio: "Audio nyala / mati", skHotspots: "Tampil / sembunyikan pin",
     skStep: "Seb. / Ber.", skReset: "Reset kamera", skEsc: "Tutup / Keluar",
@@ -97,7 +98,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tSayHi: "Halo, aku Arisu! Selamat datang di meja portofolio Abyan.",
     tCelenganAdded: "Simulasi +Rp 50rb tampil di layar HP 3D",
     tWatchModePrefix: "Bip Max",
-    tAllDiscovered: "Semua 10 objek meja sudah ditemukan — terima kasih!",
+    tAllDiscovered: "Semua 8 objek meja sudah ditemukan — terima kasih!",
   },
   ja: {
     back: "ライト版", resume: "履歴書 (A4)", resumeAria: "印刷用A4履歴書を開く", presetGroup: "カメラ視点",
@@ -111,9 +112,9 @@ const COPY: Record<Locale, DeskHudCopy & {
     reset: "カメラ視点をリセット", shortcutsTitle: "キーボード操作", shortcutsAria: "キーボード操作を表示",
     shortcutsBtn: "操作一覧", closeShortcuts: "キーボード操作を閉じる",
     featuredLabel: "主要プロジェクト", profileLabel: "プロフィール・資料",
-    dockAria: "デスク項目ナビゲーション", utilityAria: "環境設定",
+    dockAria: "デスク展示ナビゲーション", utilityAria: "環境コントロール",
     hintShort: "スワイプ · ピンチ · タップ", hint: "ドラッグ · クリック · 1–4 視点 · L ランプ · M 音声 · H ピン",
-    discoveredAria: "発見したインタラクティブ項目", zoomIn: "拡大", zoomOut: "縮小",
+    discoveredAria: "発見した展示オブジェクト", zoomIn: "拡大", zoomOut: "縮小",
     skPresets: "カメラ切替", skTour: "ガイドツアー", skLamp: "デスクランプ", skRain: "窓の雨",
     skTheme: "夜 / 朝切替", skAudio: "音声ミュート切替", skHotspots: "ピン表示切替",
     skStep: "前へ / 次へ", skReset: "視点リセット", skEsc: "閉じる / 終了",
@@ -128,7 +129,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tSayHi: "こんにちは、Arisuです。Abyanのポートフォリオデスクへようこそ。",
     tCelenganAdded: "+Rp 50rb のシミュレーションを3D画面へ反映しました",
     tWatchModePrefix: "Bip Max",
-    tAllDiscovered: "全10個のデスク項目を発見しました！",
+    tAllDiscovered: "全8個の展示オブジェクトを発見しました！",
   },
 };
 
@@ -172,6 +173,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const [showHint, setShowHint] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  const [tourAutoPlay, setTourAutoPlay] = useState(false);
+  const [tourProgress, setTourProgress] = useState(0);
 
   const audioRef = useRef<DeskLofiAudioController | null>(null);
   const greetingAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -537,14 +540,20 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   }, [handleChangeWatchMode, markDiscovered, toggleAudio, toggleLamp, toggleLantern, toggleTheme, triggerSayHi]);
 
   const handleStartTour = useCallback(() => {
+    const prefersReduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setShowHint(false);
     setShowLegend(false);
     setMonitorPortalOpen(false);
     setSelectedPropId(null);
+    setCameraPreset(DESK_TOUR_STOPS[0]?.preset ?? "overview");
     setTourStep(0);
+    setTourProgress(0);
+    setTourAutoPlay(!prefersReduced);
   }, []);
 
-  const handleTourStep = useCallback((delta: -1 | 1) => {
+  const handleTourStep = useCallback((delta: -1 | 1, fromAuto = false) => {
+    if (!fromAuto) setTourAutoPlay(false);
+    setTourProgress(0);
     setTourStep((cur) => {
       const next = ((cur ?? 0) + delta + DESK_TOUR_STOPS.length) % DESK_TOUR_STOPS.length;
       const stop = DESK_TOUR_STOPS[next];
@@ -556,12 +565,33 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const handleTourInspect = useCallback(() => {
     if (tourStep === null) return;
     const stop = DESK_TOUR_STOPS[tourStep];
+    setTourAutoPlay(false);
+    setTourProgress(0);
     setTourStep(null);
     if (stop?.propId) {
+      markDiscovered(stop.propId);
       setMonitorPortalOpen(false);
       setSelectedPropId(stop.propId);
     }
-  }, [tourStep]);
+  }, [markDiscovered, tourStep]);
+
+  useEffect(() => {
+    if (tourStep === null || !tourAutoPlay) return;
+    const startedAt = performance.now();
+    const id = window.setInterval(() => {
+      const ratio = Math.min(1, (performance.now() - startedAt) / TOUR_STEP_DURATION_MS);
+      setTourProgress(ratio);
+      if (ratio >= 1) {
+        window.clearInterval(id);
+        if (tourStep >= DESK_TOUR_STOPS.length - 1) {
+          setTourAutoPlay(false);
+        } else {
+          handleTourStep(1, true);
+        }
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [handleTourStep, tourAutoPlay, tourStep]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -576,6 +606,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
           setMonitorPortalOpen(false);
           return;
         }
+        setTourAutoPlay(false);
         setTourStep(null);
         setSelectedPropId(null);
         return;
@@ -652,6 +683,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
           celenganPulseToken={celenganPulseToken}
           monitorTab={monitorTab}
           overlayOpen={overlayOpen}
+          drawerOpen={drawerProp !== null}
           pauseRender={portraitOpen || (isMonitorFocused && monitorPortalOpen)}
           showHotspots={showHotspots}
           discoveredProps={discoveredProps}
@@ -675,8 +707,14 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       />
 
       {isFallback ? (
-        <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 z-20 mx-auto max-w-lg rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] px-4 py-2.5 text-center text-xs text-[var(--desk-ink)] backdrop-blur-md">
-          {copy.fallback}
+        <div
+          className={`pointer-events-none absolute inset-x-0 top-20 z-20 px-4 transition-[padding] duration-300 ${
+            drawerProp !== null ? "md:pr-[464px]" : ""
+          }`}
+        >
+          <div role="status" className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] px-4 py-2.5 text-center text-xs text-[var(--desk-ink)] backdrop-blur-md">
+            {copy.fallback}
+          </div>
         </div>
       ) : null}
 
@@ -697,9 +735,29 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         </>
       ) : tourStep !== null ? (
         <DeskTourBar
-          locale={locale} stepIndex={tourStep}
-          onPrev={() => handleTourStep(-1)} onNext={() => handleTourStep(1)}
-          onInspect={handleTourInspect} onSkip={() => setTourStep(null)}
+          locale={locale}
+          stepIndex={tourStep}
+          autoPlay={tourAutoPlay}
+          progressRatio={tourAutoPlay ? tourProgress : (tourStep + 1) / DESK_TOUR_STOPS.length}
+          onToggleAutoPlay={() => {
+            setTourAutoPlay((prev) => {
+              const next = !prev;
+              if (next && tourStep >= DESK_TOUR_STOPS.length - 1) {
+                setTourStep(0);
+                setCameraPreset(DESK_TOUR_STOPS[0]?.preset ?? "overview");
+              }
+              setTourProgress(0);
+              return next;
+            });
+          }}
+          onPrev={() => handleTourStep(-1)}
+          onNext={() => handleTourStep(1)}
+          onInspect={handleTourInspect}
+          onSkip={() => {
+            setTourAutoPlay(false);
+            setTourProgress(0);
+            setTourStep(null);
+          }}
         />
       ) : null}
 

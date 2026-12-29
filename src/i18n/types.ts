@@ -29,6 +29,7 @@ export interface OpenSourceItem {
   url: string;
   summary: string;
   tag: string;
+  quickStartCmd?: string;
 }
 
 export interface SkillGroup {
@@ -45,7 +46,11 @@ export interface ArchiveItem {
   summary: string;
   stack: string[];
   badge: string;
+  pipelineLabel?: string;
   architectureFlow?: string[];
+  architectureNote?: string;
+  actionHref?: string;
+  actionLabel?: string;
   imageSrc?: string;
   imageAlt?: string;
 }

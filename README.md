@@ -1,25 +1,26 @@
-# Abyan Nandana Zachary — Interactive Engineering Portfolio
+# Abyan Nandana Zachary — Matcha & Rain Portfolio (`abyan-portfolio`)
 
-Evidence-backed, trilingual (`EN` / `日本語` / `ID`) software engineering & applied ML portfolio built with Next.js 15 App Router, TypeScript strict mode, Tailwind CSS v4, and `design-forge` (Preset 2: *Editorial Paper & Ink*).
+Trilingual (`EN` / `日本語` / `ID`) software engineering portfolio pairing a fast editorial Lite Mode (`/[locale]`) with an opt-in WebGL2 Interactive 3D Developer Desk (`/[locale]/desk`).
 
-## Highlights
-- **Verified Evidence Pipeline:** Metrics and repository stats sync from `portfolio-sync/export_public_manifest.py` with automated PII/NDA redaction guards.
-- **Trilingual Static Routes:** `/en`, `/ja`, and `/id` with localized typography (`Archivo`, `Plus Jakarta Sans`, `Noto Sans JP`, `JetBrains Mono`).
-- **Interactive Engineering Explorers:** Clickable SVG system architecture diagrams and verified benchmark tables for flagship projects.
-- **Print-Ready Resume:** `/[locale]/resume` formatted for clean A4 printing/PDF export without exposing personal phone numbers.
-- **WCAG 2.2 AAA Verified:** Every text/accent pair passes `> 7.4:1` contrast in both Light (*Editorial Paper*) and Dark (*Moonlit Ink*) modes.
+Built with **Next.js 15 App Router**, **TypeScript strict mode**, **Tailwind CSS v4**, **Three.js** (strictly code-split to `/desk` & Hero mist), **Blender 4.2 Cycles AO/GI lightmaps**, and **GSAP ScrollTrigger**.
+
+## Architecture & Design Intent
+- **Default Lite Mode Entry (`/[locale]`):** Instant recruiter-first reading flow (`01` Intro → `02` Featured Systems & Earlier Builds → Engineering Notes ADRs → `03` Honors & Open Source with CLI quick-start snippets → `04` Experience & Education → `06` Interactive 3D Studio invitation).
+- **Cozy 3D Studio Desk (`/[locale]/desk`):** Full-bleed `100dvh` WebGL2 desk featuring **8 interactive exhibits** (`Portfolio Monitor`, `CelenganKita`, `Amazfit Bip Max`, `Shibuya Portrait`, `About / Matcha`, `PeDaS 2026 Plaque`, `CV Notebook`, `Arisu Figurine`) and **5 ambience controls** (`Desk Lamp`, `Washi Lantern`, `Window Rain / Theme`, `Lo-Fi Turntable`, `Pegboard Audio Mixer`), plus a 30-second auto-guided tour (`T`) and graceful `Static Desk View` fallback.
+- **Zero-Fabrication Guardrail:** All project claims, Architecture Decision Records (`ADR-01`–`ADR-03`), and open-source CLI commands are verified against real codebases — zero invented metrics, zero broken private repo links, zero personal phone numbers or local filesystem paths.
+- **Accessible & Share-Ready:** Keyboard focus trapping (`useDialogFocusTrap`) across all modals/drawers, route-specific dynamic OpenGraph images (`next/og`), print-ready A4 Resume (`/[locale]/resume`), and machine-readable `/llms.txt`.
+- **Cloud Run Starter Tier Hosting:** Deployed to `https://abyan-portofolio.cloud.run` on Google Cloud Run Starter Tier (zero billing, `--no-build --run-upload`, `npm prune --omit=dev`).
 
 ## Development Commands
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run typecheck
 npm test
 npm run build
 ```
 
-## Syncing Verified Evidence
+## Deployment Notes
 
-```powershell
-python C:\Users\SMI-CPU014\Documents\Abyan\AI\projects\portfolio-sync\export_public_manifest.py --out src\data\evidence.snapshot.json
-```
+See [`HANDOFF_CLOUD_RUN.md`](./HANDOFF_CLOUD_RUN.md) and [`DESIGN.md`](./DESIGN.md) for Cloud Run Starter Tier deployment steps, asset guardrails, and visual design tokens.

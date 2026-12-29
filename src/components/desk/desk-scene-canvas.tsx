@@ -49,6 +49,7 @@ export interface DeskSceneCanvasProps {
   celenganPulseToken: number;
   monitorTab?: MonitorTabId;
   overlayOpen?: boolean;
+  drawerOpen?: boolean;
   pauseRender?: boolean;
   showHotspots?: boolean;
   discoveredProps?: ReadonlySet<DeskPropId>;
@@ -1073,21 +1074,40 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--desk-matcha)]" /><span ref={tooltipTextRef} />
       </div>
       {fallbackActive ? (
-        <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--desk-bg)] px-6 py-12 text-center" role="status">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">{copy.kicker}</p>
-          <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{copy.title}</h2>
-          <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{copy.body}</p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <Link
-              href={`/${props.locale}`}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--desk-matcha)] px-5 text-xs font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
-            >
-              {props.locale === "ja" ? "ライトモードへ切替" : props.locale === "id" ? "Pindah ke Mode Ringan" : "Switch to Lite Mode"}
-            </Link>
-            <a href="mailto:abyannz2003@gmail.com" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">abyannz2003@gmail.com</a>
-            <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">GitHub</a>
-            <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">LinkedIn</a>
-            <a href="/llms.txt" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">/llms.txt</a>
+        <div
+          className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--desk-bg)] px-6 py-12 text-center transition-[padding] duration-300 ${
+            props.drawerOpen ? "md:pr-[464px]" : ""
+          }`}
+          role="status"
+        >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/scenes/desk-studio-preview.webp"
+              alt=""
+              width={1280}
+              height={800}
+              decoding="async"
+              className="h-full w-full scale-105 object-cover object-center opacity-25 blur-md"
+            />
+            <div className="absolute inset-0 bg-[var(--desk-bg)]/84" />
+          </div>
+          <div className="relative z-10 flex max-w-lg flex-col items-center">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">{copy.kicker}</p>
+            <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{copy.title}</h2>
+            <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{copy.body}</p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <Link
+                href={`/${props.locale}`}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--desk-matcha)] px-5 text-xs font-medium text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+              >
+                {props.locale === "ja" ? "ライトモードへ切替" : props.locale === "id" ? "Pindah ke Mode Ringan" : "Switch to Lite Mode"}
+              </Link>
+              <a href="mailto:abyannz2003@gmail.com" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">abyannz2003@gmail.com</a>
+              <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">GitHub</a>
+              <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">LinkedIn</a>
+              <a href="/llms.txt" className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]">/llms.txt</a>
+            </div>
           </div>
         </div>
       ) : null}

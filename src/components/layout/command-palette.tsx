@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildLocaleHref } from "@/components/layout/rail-controls";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Dictionary, Locale } from "@/i18n";
 
 const OPEN_EVENT = "abyan:open-command-palette";
@@ -113,9 +114,12 @@ export function CommandPalette({ locale, dict }: { locale: Locale; dict: Diction
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const copy = PALETTE_COPY[locale];
+
+  useDialogFocusTrap(dialogRef, open, { initialFocusRef: inputRef });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -139,7 +143,6 @@ export function CommandPalette({ locale, dict }: { locale: Locale; dict: Diction
     if (!open) return;
     setQuery("");
     setSelectedIdx(0);
-    requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
   const commands = useMemo<CommandItem[]>(() => {
@@ -218,6 +221,8 @@ export function CommandPalette({ locale, dict }: { locale: Locale; dict: Diction
       onClick={() => setOpen(false)}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="w-full max-w-lg overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_24px_64px_-16px_rgba(4,12,11,0.5)]"
         onClick={(e) => e.stopPropagation()}
       >

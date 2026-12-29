@@ -125,7 +125,8 @@ export function DeskTopBar(props: {
           </div>
 
           <span
-            aria-label={copy.discoveredAria}
+            aria-label={`${copy.discoveredAria} (${discoveredCount}/${discoverableTotal})`}
+            title={`${copy.discoveredAria} (${discoveredCount}/${discoverableTotal})`}
             className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-tabular text-[var(--desk-muted)] lg:inline-flex ${pill}`}
           >
             <MapPin className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />

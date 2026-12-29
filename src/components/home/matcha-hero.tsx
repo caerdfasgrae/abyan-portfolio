@@ -45,10 +45,24 @@ const HERO_SCROLL_CUE: Record<Locale, { label: string; ariaLabel: string }> = {
   ja: { label: "スクロール", ariaLabel: "主要プロジェクトへスクロール" },
 };
 
+const HERO_AVAILABILITY: Record<Locale, string> = {
+  en: "Open to Full-Stack, Backend & AI Systems roles · Indonesia–Japan collaboration (6 mo in Japan · JLPT N5 · EN / 日本語 / ID)",
+  id: "Terbuka untuk peran Full-Stack, Backend & AI Systems · Kolaborasi Indonesia–Jepang (6 bln di Jepang · JLPT N5 · EN / 日本語 / ID)",
+  ja: "Full-Stack・Backend・AI Systems 開発職に対応可能 · 日尼クロスボーダー連携（日本6か月滞在・JLPT N5・EN / 日本語 / ID）",
+};
+
+const HERO_MOBILE_RESUME: Record<Locale, string> = {
+  en: "Resume (A4)",
+  id: "CV (A4)",
+  ja: "経歴書 (A4)",
+};
+
 export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const proofItems = HERO_PROOF_ITEMS[locale];
   const deskCta = HERO_DESK_CTA[locale];
   const scrollCue = HERO_SCROLL_CUE[locale];
+  const availability = HERO_AVAILABILITY[locale];
+  const mobileResume = HERO_MOBILE_RESUME[locale];
 
   return (
     <section
@@ -92,9 +106,17 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             {dict.hero.subheadline}
           </p>
 
+          <p
+            data-hero-enter
+            className="mt-3.5 inline-flex max-w-2xl items-start gap-2 rounded-xl border border-hairline bg-canvas/82 px-3.5 py-2 font-mono text-[11px] leading-relaxed text-ink/85 backdrop-blur-xs sm:text-xs"
+          >
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-matcha" aria-hidden="true" />
+            <span>{availability}</span>
+          </p>
+
           <div
             data-hero-enter
-            className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
+            className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
           >
             <MagneticCta strength={2.5} className="col-span-2 block sm:inline-block">
               <a
@@ -107,17 +129,18 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
             </MagneticCta>
             <Link
               href={`/${locale}/resume`}
-              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-canvas/90 px-4 py-2.5 text-xs font-semibold text-ink hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm"
+              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-canvas/90 px-3.5 py-2.5 text-xs font-semibold text-ink hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm"
             >
               <FileText className="h-4 w-4 shrink-0 text-matcha" aria-hidden="true" />
-              <span className="truncate">{dict.hero.secondaryCta}</span>
+              <span className="whitespace-nowrap sm:hidden">{mobileResume}</span>
+              <span className="hidden whitespace-nowrap sm:inline">{dict.hero.secondaryCta}</span>
             </Link>
             <Link
               href={`/${locale}/desk`}
-              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-matcha/55 bg-canvas/88 px-4 py-2.5 text-xs font-semibold text-ink shadow-xs hover:border-matcha hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm dark:bg-canvas/72 dark:hover:bg-surface"
+              className="craft-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-matcha/55 bg-canvas/88 px-3.5 py-2.5 text-xs font-semibold text-ink shadow-xs hover:border-matcha hover:bg-rail focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-matcha sm:px-5 sm:text-sm dark:bg-canvas/72 dark:hover:bg-surface"
             >
               <Box className="h-4 w-4 shrink-0 text-matcha" aria-hidden="true" />
-              <span className="truncate">{deskCta}</span>
+              <span className="whitespace-nowrap">{deskCta}</span>
             </Link>
           </div>
 

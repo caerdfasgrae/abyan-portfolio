@@ -575,3 +575,72 @@ test("Lite Mode Full Craft: unified 01–04 kickers, zero arisu-local, trophy li
     assert.equal(content.includes("<Sparkles"), false, `${rel} must not render <Sparkles>`);
   }
 });
+
+test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, ADRs, focus trap, OG routes & clean docs", () => {
+  const invite = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "studio-desk-invitation.tsx"),
+    "utf8",
+  );
+  assert.ok(invite.includes("06 / INTERACTIVE 3D STUDIO"), "3D Desk invitation kicker must align with sidebar 06");
+  assert.ok(invite.includes("abyan-wall-portrait.webp"), "Shibuya portrait must remain preserved in studio-desk-invitation.tsx");
+  assert.ok(invite.includes("8 Exhibits · 5 Controls"), "3D Desk tag must state 8 Exhibits · 5 Controls");
+
+  assert.ok(
+    fs.existsSync(path.join(ROOT, "public", "scenes", "desk-studio-preview.webp")),
+    "3D desk poster backdrop public/scenes/desk-studio-preview.webp must exist",
+  );
+
+  const deskExp = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-experience.tsx"), "utf8");
+  assert.ok(
+    deskExp.includes('prop.id !== "DESK_MONITOR_ARISU"'),
+    "DRAWER_PROPS must exclude DESK_MONITOR_ARISU so pagination starts at 01 / 06",
+  );
+  assert.ok(deskExp.includes("All 8 studio exhibits discovered"), "Discovery completion toast must reflect 8 exhibits");
+  assert.ok(deskExp.includes("drawerOpen={drawerProp !== null}"), "DeskExperience must pass drawerOpen to DeskSceneLoader");
+
+  const deskCanvas = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-scene-canvas.tsx"), "utf8");
+  assert.ok(deskCanvas.includes("md:pr-[464px]"), "Static Desk View fallback must shift right padding when drawer opens");
+  assert.ok(deskCanvas.includes("/scenes/desk-studio-preview.webp"), "Static Desk View must render subtle poster backdrop");
+
+  const deskLoader = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-scene-loader.tsx"), "utf8");
+  assert.ok(deskLoader.includes("/scenes/desk-studio-preview.webp"), "PreloaderView must render 3D desk poster backdrop");
+
+  const tourBar = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-tour-bar.tsx"), "utf8");
+  assert.ok(tourBar.includes("DESK_PLAQUE_PEDAS"), "Guided tour must highlight PeDaS 2026 #1 plaque");
+  assert.ok(tourBar.includes("onToggleAutoPlay"), "Guided tour must support Auto-Play / Pause toggle");
+
+  const adrData = fs.readFileSync(path.join(ROOT, "src", "data", "engineering-notes.ts"), "utf8");
+  for (const code of ["ADR-01", "ADR-02", "ADR-03"]) {
+    assert.ok(adrData.includes(code), `engineering-notes.ts must define ${code}`);
+  }
+
+  const focusTrapPath = path.join(ROOT, "src", "hooks", "use-dialog-focus-trap.ts");
+  assert.ok(fs.existsSync(focusTrapPath), "useDialogFocusTrap hook must exist");
+  for (const rel of [
+    "src/components/layout/command-palette.tsx",
+    "src/components/desk/desk-prop-drawer.tsx",
+    "src/components/desk/desk-portrait-lightbox.tsx",
+    "src/components/desk/desk-audio-mixer.tsx",
+    "src/components/desk/desk-monitor-portal.tsx",
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.ok(content.includes("useDialogFocusTrap"), `${rel} must wire useDialogFocusTrap`);
+  }
+
+  for (const ogRel of [
+    "src/app/[locale]/opengraph-image.tsx",
+    "src/app/[locale]/desk/opengraph-image.tsx",
+    "src/app/[locale]/work/[slug]/opengraph-image.tsx",
+    "src/app/[locale]/resume/opengraph-image.tsx",
+  ]) {
+    assert.ok(fs.existsSync(path.join(ROOT, ogRel)), `Missing route-specific OG image: ${ogRel}`);
+  }
+
+  const llms = fs.readFileSync(path.join(ROOT, "public", "llms.txt"), "utf8");
+  assert.ok(llms.includes("## Design Intent & Conscious Constraints"), "llms.txt must document Design Intent & Conscious Constraints");
+
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  assert.equal(/[A-Za-z]:\\Users\\/.test(readme), false, "README.md must not leak local Windows paths");
+  assert.equal(/SMI-CPU\d+/i.test(readme), false, "README.md must not leak workstation hostnames");
+});
+

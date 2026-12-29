@@ -5,6 +5,7 @@ import {
   PlaneGeometry, Quaternion, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace,
   TextureLoader, TorusGeometry, Vector2, Vector3,
 } from "three";
+import { withDeskAssetVersion } from "./desk-asset-version";
 import type { ResourceTracker } from "./desk-procedural-props";
 import {
   applyFakeTranslucencyPatch, createDustMotesSystem, createSkyBackdropMaterial,
@@ -169,7 +170,8 @@ export function buildStudioRoomDecor(
 
   // 2. LEFT WALL STORY CORNER (Poster, floating cedar shelves, LED strip, matcha tin; books+bonsai upgraded in GLB)
   addBox(group, t, 0.34, 0.45, 0.018, cedarMat, -1.02, 0.62, -0.35, true, true);
-  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.295, 0.395)), t.mat(new MeshStandardMaterial({ map: textures.studioPoster, roughness: 0.84, metalness: 0.0 })));
+  const posterMat = t.mat(new MeshStandardMaterial({ map: textures.studioPoster, roughness: 0.62, metalness: 0.0 }));
+  const posterArt = new Mesh(t.geo(new PlaneGeometry(0.295, 0.395)), posterMat);
   posterArt.position.set(-1.02, 0.62, -0.339); group.add(posterArt);
   addBox(group, t, 0.52, 0.022, 0.145, cedarMat, -1.0, 0.28, -0.285, true, true);
   const ledStripMat = t.mat(new MeshStandardMaterial({ color: 0xffd79e, emissive: 0xffb96a, emissiveIntensity: initialDark ? 1.75 : 0.22, roughness: 0.3 }));
@@ -427,6 +429,11 @@ export function buildStudioRoomDecor(
     if (disposed) { loaded.dispose(); return; }
     loaded.colorSpace = SRGBColorSpace; t.tex(loaded);
     valleyMat.map = loaded; valleyMat.needsUpdate = true;
+  }, undefined, () => {});
+  new TextureLoader().load(withDeskAssetVersion("/textures/desk/abyan-wall-portrait.webp"), (loaded) => {
+    if (disposed) { loaded.dispose(); return; }
+    loaded.colorSpace = SRGBColorSpace; t.tex(loaded);
+    posterMat.map = loaded; posterMat.needsUpdate = true;
   }, undefined, () => {});
 
   const valleyLights: Array<{ mat: SpriteMaterial; seed: number }> = [];

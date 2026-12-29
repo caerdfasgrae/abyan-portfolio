@@ -141,15 +141,16 @@ export function DeskTopBar(props: {
 }
 
 function UtilityIconButton(props: {
-  label: string; active: boolean; pressed?: boolean; className?: string;
+  label: string; active: boolean; pressed?: boolean; className?: string; dataAudioToggle?: boolean;
   onClick: () => void; children: React.ReactNode;
 }) {
-  const { label, active, pressed, className = "", onClick, children } = props;
+  const { label, active, pressed, className = "", dataAudioToggle, onClick, children } = props;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
+      {...(dataAudioToggle ? { "data-audio-toggle": "true" } : {})}
       {...(typeof pressed === "boolean" ? { "aria-pressed": pressed } : {})}
       className={`group relative inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full transition-colors duration-150 sm:min-h-[44px] sm:min-w-[44px] ${FOCUS_RING} ${
         active
@@ -211,7 +212,7 @@ export function DeskUtilityRail(props: {
         <UtilityIconButton label={isDark ? copy.themeDark : copy.themeLight} active={false} pressed={isDark} onClick={onToggleTheme}>
           {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
         </UtilityIconButton>
-        <UtilityIconButton label={audioPlaying ? copy.audioOn : copy.audioOff} active={audioPlaying} pressed={audioPlaying} onClick={onToggleAudio}>
+        <UtilityIconButton dataAudioToggle label={audioPlaying ? copy.audioOn : copy.audioOff} active={audioPlaying} pressed={audioPlaying} onClick={onToggleAudio}>
           {audioPlaying ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
         </UtilityIconButton>
         <UtilityIconButton label={copy.reset} active={false} onClick={onReset}>

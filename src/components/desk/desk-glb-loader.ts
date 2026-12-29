@@ -13,6 +13,7 @@ import {
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { withDeskAssetVersion } from "./desk-asset-version";
 import { DESK_PROP_IDS, type DeskPropId } from "./desk-props";
 import type { DeskScreenTextures } from "./desk-screen-textures";
 import { applyDualLightmapPatch, applyFakeTranslucencyPatch } from "./desk-shaders";
@@ -280,7 +281,7 @@ export function loadOptionalDeskGlbBundles(
   const run = async (): Promise<void> => {
     let manifest: DeskManifest;
     try {
-      const res = await fetch("/models/desk/manifest.json", {
+      const res = await fetch(withDeskAssetVersion("/models/desk/manifest.json"), {
         signal: controller.signal,
         cache: "no-store",
       });
@@ -299,10 +300,10 @@ export function loadOptionalDeskGlbBundles(
     }
 
     const [nightLm, dayLm, lampLm, aoDeskMap] = await Promise.all([
-      loadUv1Texture("/textures/desk/lightmap-midnight.webp", true),
-      loadUv1Texture("/textures/desk/lightmap-morning.webp", true),
-      loadUv1Texture("/textures/desk/lightmap-lamp.webp", true),
-      loadUv1Texture("/textures/desk/ao-desk.webp", false),
+      loadUv1Texture(withDeskAssetVersion("/textures/desk/lightmap-midnight.webp"), true),
+      loadUv1Texture(withDeskAssetVersion("/textures/desk/lightmap-morning.webp"), true),
+      loadUv1Texture(withDeskAssetVersion("/textures/desk/lightmap-lamp.webp"), true),
+      loadUv1Texture(withDeskAssetVersion("/textures/desk/ao-desk.webp"), false),
     ]);
 
     const loader = new GLTFLoader(manager);
@@ -314,7 +315,8 @@ export function loadOptionalDeskGlbBundles(
     await Promise.allSettled(
       bundles.map(async (bundle) => {
         if (cancelled) return;
-        const url = bundle.startsWith("/") ? bundle : `/models/desk/${bundle}`;
+        const rawUrl = bundle.startsWith("/") ? bundle : `/models/desk/${bundle}`;
+        const url = withDeskAssetVersion(rawUrl);
         try {
           const gltf = await loader.loadAsync(url);
           if (cancelled) {

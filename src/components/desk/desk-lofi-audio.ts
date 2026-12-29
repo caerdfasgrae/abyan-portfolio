@@ -265,7 +265,17 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     const active = disposed ? null : ensureGraph();
     if (!active) return false;
     try {
-      if (active.ctx.state === "suspended") await active.ctx.resume();
+      if (active.ctx.state === "suspended") {
+        // Call resume() synchronously to preserve user-gesture activation, but never hang indefinitely on autoplay blocks.
+        const resumePromise = active.ctx.resume().catch(() => {});
+        await Promise.race([
+          resumePromise,
+          new Promise<void>((resolve) => {
+            if (typeof window !== "undefined") window.setTimeout(resolve, 180);
+            else resolve();
+          }),
+        ]);
+      }
       const running = !disposed && graph === active && active.ctx.state === "running";
       if (!running) {
         playing = false;

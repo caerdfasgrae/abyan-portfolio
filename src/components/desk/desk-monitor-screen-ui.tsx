@@ -136,7 +136,7 @@ const SCREEN_COPY: Record<
     gpaBadge: "IPK 3,83",
     celenganShortBio: "Aplikasi catat pengeluaran & celengan berdua dengan OCR struk.",
     arisuShortBio: "Kontrol Windows MCP, pembaca web Arisu Lens & alur YAML.",
-    flowchartArrow: "Lihat Flowchart →",
+    flowchartArrow: "Lihat Diagram →",
     nationalHonorTag: "01 · Prestasi Nasional",
     experienceTag: "02 · Pengalaman Kerja",
     educationTag: "03 · Pendidikan",
@@ -493,6 +493,7 @@ export function ProjectFlowchartExplorer({
 
 export function DeskMonitorScreenUi({
   open,
+  isFallback = false,
   bounds,
   locale,
   activeTab,
@@ -502,6 +503,7 @@ export function DeskMonitorScreenUi({
   onSelectOtherProp,
 }: {
   open: boolean;
+  isFallback?: boolean;
   bounds: MonitorScreenBounds | null;
   locale: Locale;
   activeTab: MonitorTabId;
@@ -511,23 +513,24 @@ export function DeskMonitorScreenUi({
   onSelectOtherProp: (id: "DESK_PHONE_CELENGAN" | "DESK_WATCH_AMAZFIT" | "DESK_PLAQUE_PEDAS") => void;
 }) {
   if (!open) return null;
+  if (!isFallback && bounds === null) return null;
   const copy = SCREEN_COPY[locale];
 
-  const hasValidBounds =
-    bounds !== null &&
-    bounds.width >= 260 &&
-    bounds.height >= 180;
+  const useFallbackFrame =
+    Boolean(isFallback) ||
+    (bounds !== null && bounds.ready && (bounds.width < 260 || bounds.height < 180));
 
-  const visible = hasValidBounds ? bounds.ready : true;
+  const visible = isFallback ? true : Boolean(bounds?.ready);
 
-  const frameStyle = hasValidBounds
-    ? {
-        left: `${Math.round(bounds.left)}px`,
-        top: `${Math.round(bounds.top)}px`,
-        width: `${Math.round(bounds.width)}px`,
-        height: `${Math.round(bounds.height)}px`,
-      }
-    : undefined;
+  const frameStyle =
+    !useFallbackFrame && bounds !== null
+      ? {
+          left: `${Math.round(bounds.left)}px`,
+          top: `${Math.round(bounds.top)}px`,
+          width: `${Math.round(bounds.width)}px`,
+          height: `${Math.round(bounds.height)}px`,
+        }
+      : undefined;
 
   return (
     <div
@@ -535,7 +538,7 @@ export function DeskMonitorScreenUi({
       aria-label="Interactive 3D Monitor Screen"
       style={frameStyle}
       className={`z-30 flex flex-col overflow-hidden border border-[#7fa67e]/50 bg-[#0b1410] text-[#e8f1eb] shadow-[0_18px_60px_rgba(0,0,0,0.65)] transition-opacity duration-200 ${
-        hasValidBounds
+        !useFallbackFrame
           ? "fixed rounded-[6px]"
           : "fixed inset-x-3 top-20 bottom-6 mx-auto max-w-3xl rounded-xl sm:inset-x-8"
       } ${visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}

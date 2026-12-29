@@ -14,6 +14,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { Locale } from "@/i18n";
+import { withDeskAssetVersion } from "./desk-asset-version";
 import { loadOptionalDeskGlbBundles } from "./desk-glb-loader";
 import { createProceduralDeskScene } from "./desk-procedural-room";
 import { DESK_PROPS, type DeskPropId } from "./desk-props";
@@ -238,8 +239,8 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       if (target) scene.environment = target;
     };
     void Promise.allSettled([
-      hdrLoader.loadAsync("/textures/desk/env-midnight.hdr"),
-      hdrLoader.loadAsync("/textures/desk/env-morning.hdr"),
+      hdrLoader.loadAsync(withDeskAssetVersion("/textures/desk/env-midnight.hdr")),
+      hdrLoader.loadAsync(withDeskAssetVersion("/textures/desk/env-morning.hdr")),
     ]).then(([nRes, dRes]) => {
       if (envDisposed) {
         if (nRes.status === "fulfilled") nRes.value.dispose();
@@ -684,7 +685,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
               const top = Math.max(0, minY);
               const width = Math.max(0, Math.min(viewW, maxX) - left);
               const height = Math.max(0, Math.min(viewH, maxY) - top);
-              const ready = curCam.distanceTo(goalCam) < 0.04 && curTarget.distanceTo(goalTarget) < 0.018;
+              const ready = curCam.distanceTo(goalCam) < 0.085 && curTarget.distanceTo(goalTarget) < 0.032;
               const prev = lastEmittedBounds;
               const changed = !prev
                 || prev.ready !== ready
@@ -708,7 +709,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const liftDamp = 1 - Math.exp(-12 * dt);
       for (const [id, base] of baseTransforms) {
         const obj = findPropRoot(handles.interactiveRoots, id); if (!obj) continue;
-        const active = hovered === id && !dragging;
+        const active = hovered === id && !dragging && !(id === "DESK_MONITOR_ARISU" && lastSelected === "DESK_MONITOR_ARISU");
         obj.position.y = MathUtils.lerp(obj.position.y, base.y + (active ? 0.004 : 0), liftDamp);
         const s = active ? 1.022 : 1;
         obj.scale.set(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import { DeskPropDock, DeskTopBar, DeskUtilityRail, type DeskHudCopy } from "@/components/desk/desk-hud-bars";
 import { createDeskLofiAudio, type DeskLofiAudioController } from "@/components/desk/desk-lofi-audio";
 import { DeskMonitorPortal } from "@/components/desk/desk-monitor-portal";
@@ -165,9 +166,10 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   useEffect(() => { audioRef.current?.setMode(isDark); }, [isDark]);
   useEffect(() => { audioRef.current?.setSpatialFocus(cameraPreset); }, [cameraPreset]);
 
-  // Default Lo-Fi + rain ON: try immediately on mount, and unlock on first user gesture if autoplay is suspended
+  // Default Lo-Fi + rain ON: try immediately on mount, and synchronously arm first-gesture unlock listeners
   useEffect(() => {
     let cancelled = false;
+    let unlocked = false;
     if (!audioRef.current) audioRef.current = createDeskLofiAudio(isDark);
     const ctrl = audioRef.current;
 
@@ -179,19 +181,33 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     };
 
     const removeUnlock = () => {
-      window.removeEventListener("pointerdown", onFirstGesture);
-      window.removeEventListener("keydown", onFirstGesture);
+      window.removeEventListener("pointerdown", onFirstGesture, true);
+      window.removeEventListener("keydown", onFirstGesture, true);
+      window.removeEventListener("touchstart", onFirstGesture, true);
     };
-    const onFirstGesture = () => {
-      removeUnlock();
-      if (!audioDesiredRef.current || ctrl.isPlaying()) return;
-      void tryStart();
+    const onFirstGesture = (e: Event) => {
+      if (cancelled || unlocked || !audioDesiredRef.current || ctrl.isPlaying()) {
+        removeUnlock();
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('[data-audio-toggle="true"]')) return;
+      void tryStart().then((ok) => {
+        if (ok) {
+          unlocked = true;
+          removeUnlock();
+        }
+      });
     };
 
+    window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onFirstGesture, { capture: true });
+    window.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
+
     void tryStart().then((ok) => {
-      if (!ok && !cancelled && audioDesiredRef.current) {
-        window.addEventListener("pointerdown", onFirstGesture, { passive: true, once: true });
-        window.addEventListener("keydown", onFirstGesture, { once: true });
+      if (ok && !cancelled) {
+        unlocked = true;
+        removeUnlock();
       }
     });
 
@@ -290,7 +306,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     showSpatialToast(copy.tSayHi);
     try {
       if (!greetingAudioRef.current) {
-        const el = new Audio("/audio/arisu-greeting.mp3");
+        const el = new Audio(withDeskAssetVersion("/audio/arisu-greeting.mp3"));
         el.preload = "none";
         el.volume = 0.82;
         greetingAudioRef.current = el;
@@ -323,6 +339,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const selectCameraPreset = useCallback((preset: DeskCameraPreset) => {
     setTourStep(null);
     setMonitorPortalOpen(false);
+    setMonitorScreenBounds(null);
     setSelectedPropId(null);
     setCameraPreset(preset);
   }, []);
@@ -330,6 +347,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const handleResetView = useCallback(() => {
     setTourStep(null);
     setMonitorPortalOpen(false);
+    setMonitorScreenBounds(null);
     setSelectedPropId(null);
     setCameraPreset("overview");
     setResetToken((p) => p + 1);
@@ -360,6 +378,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     if (id === "DESK_FIGURINE_ARISU") {
       triggerSayHi();
       setMonitorPortalOpen(false);
+      setMonitorScreenBounds(null);
       setSelectedPropId(id);
       return;
     }
@@ -380,6 +399,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     }
 
     setMonitorPortalOpen(false);
+    setMonitorScreenBounds(null);
     const spec = DESK_PROPS[id];
     switch (spec.kind) {
       case "drawer": setSelectedPropId(id); break;
@@ -523,14 +543,19 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       {/* Zoomed-in interactive 3D monitor screen UI (before opening full-screen modal) */}
       <DeskMonitorScreenUi
         open={isMonitorFocused && !monitorPortalOpen}
+        isFallback={isFallback}
         bounds={monitorScreenBounds}
         locale={locale}
         activeTab={monitorTab}
         onChangeTab={setMonitorTab}
         onExpandFull={() => setMonitorPortalOpen(true)}
-        onCloseZoom={() => setSelectedPropId(null)}
+        onCloseZoom={() => {
+          setMonitorScreenBounds(null);
+          setSelectedPropId(null);
+        }}
         onSelectOtherProp={(id) => {
           setMonitorPortalOpen(false);
+          setMonitorScreenBounds(null);
           setSelectedPropId(id);
         }}
       />

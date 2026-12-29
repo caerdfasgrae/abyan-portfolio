@@ -35,59 +35,65 @@ vec3 rainLayer(vec2 uv, float time, vec2 grid) {
   vec2 st = uv * grid;
   float colId = floor(st.x);
   float colRand = h21(vec2(colId, grid.x));
-  st.y += time * (0.22 + colRand * 0.18) + colRand * 7.0;
+  st.y += time * (0.24 + colRand * 0.20) + colRand * 7.0;
   vec2 cellId = floor(st);
   vec2 f = fract(st) - 0.5;
   float n = h21(cellId + grid.y * 13.0);
 
-  float cycle = fract(time * (0.14 + n * 0.12) + n * 6.283);
-  float dropY = 0.42 - cycle * 0.84 - sin(cycle * 6.283) * 0.04;
-  float wiggle = sin(uv.y * 16.0 + colId * 3.1 + n * 6.28) * 0.14;
+  float cycle = fract(time * (0.15 + n * 0.13) + n * 6.283);
+  float dropY = 0.42 - cycle * 0.84 - sin(cycle * 6.283) * 0.035;
+  float wiggle = sin(uv.y * 18.0 + colId * 3.1 + n * 6.28) * 0.12;
   vec2 d = f - vec2(wiggle, dropY);
   d.x *= grid.y / grid.x;
 
-  float bead = 1.0 - smoothstep(0.025, 0.085, length(d));
-  float glint = 1.0 - smoothstep(0.012, 0.06, length(d - vec2(-0.015, -0.022)));
+  // Sharper optical droplet silhouette + crisp lens highlight
+  float bead = 1.0 - smoothstep(0.018, 0.068, length(d));
+  float glint = 1.0 - smoothstep(0.008, 0.042, length(d - vec2(-0.014, -0.020)));
 
   float above = step(dropY, f.y);
-  float trailFade = 1.0 - smoothstep(0.0, 0.45, f.y - dropY);
-  float trail = (1.0 - smoothstep(0.008, 0.036, abs(d.x))) * above * trailFade * 0.45;
-  float dropMask = step(0.32, n);
+  float trailFade = 1.0 - smoothstep(0.0, 0.42, f.y - dropY);
+  float trail = (1.0 - smoothstep(0.006, 0.028, abs(d.x))) * above * trailFade * 0.42;
+  float dropMask = step(0.34, n);
   return vec3(bead, trail, glint) * dropMask;
 }
 
 void main() {
-  vec3 l1 = rainLayer(vUv, uTime * 1.05, vec2(14.0, 5.0));
-  vec3 l2 = rainLayer(vUv + vec2(0.37, 0.19), uTime * 0.72, vec2(24.0, 9.0));
+  vec3 l1 = rainLayer(vUv, uTime * 1.08, vec2(15.0, 5.5));
+  vec3 l2 = rainLayer(vUv + vec2(0.37, 0.19), uTime * 0.76, vec2(26.0, 10.0));
 
-  vec2 microGrid = vUv * vec2(46.0, 30.0);
+  vec2 microGrid = vUv * vec2(52.0, 34.0);
   vec2 mId = floor(microGrid);
   vec2 mF = fract(microGrid) - 0.5;
   float mSeed = h21(mId);
-  float micro = (1.0 - smoothstep(0.05, 0.18, length(mF - (vec2(mSeed, fract(mSeed * 19.3)) - 0.5) * 0.45)))
-    * step(0.66, mSeed);
+  float micro = (1.0 - smoothstep(0.035, 0.14, length(mF - (vec2(mSeed, fract(mSeed * 19.3)) - 0.5) * 0.45)))
+    * step(0.68, mSeed);
 
-  float edgeMist = smoothstep(0.24, 0.76, length(vUv - 0.5));
-  float rainBeads = clamp(l1.x + l2.x * 0.75 + micro * 0.35, 0.0, 1.0) * uRain;
-  float rainTrails = clamp(l1.y + l2.y * 0.7, 0.0, 1.0) * uRain;
-  float rainGlint = clamp(l1.z + l2.z * 0.8 + micro * 0.25, 0.0, 1.0) * uRain;
-  // Cheap optical droplet lens refraction: warm tungsten bottom rim + cool moon top caustic
-  float lensCaustic = smoothstep(0.22, 0.88, rainBeads) * (1.0 - rainGlint * 0.4);
-  vec3 warmCaustic = vec3(1.0, 0.78, 0.48) * smoothstep(0.62, 0.12, vUv.x) * lensCaustic * 0.38;
-  vec3 moonCaustic = vec3(0.64, 0.84, 1.0) * smoothstep(0.32, 0.82, vUv.y) * rainGlint * 0.55;
+  // Subtle top/side corner condensation only — keep lower sill band crisp and unobstructed!
+  float cornerDist = length((vUv - vec2(0.5, 0.46)) * vec2(1.0, 1.15));
+  float edgeMist = smoothstep(0.34, 0.78, cornerDist) * smoothstep(0.06, 0.24, vUv.y);
 
-  vec3 nightTint = vec3(0.068, 0.098, 0.124);
-  vec3 beadColor = mix(vec3(0.62, 0.78, 0.92), vec3(1.0, 0.82, 0.58), 0.32);
-  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.52 + rainGlint * 0.85, 0.0, 1.0)) + warmCaustic + moonCaustic;
-  float nightAlpha = 0.065 + edgeMist * 0.14 * (0.45 + 0.55 * uRain) + rainTrails * 0.13 + rainBeads * 0.22 + rainGlint * 0.28;
+  float rainBeads = clamp(l1.x + l2.x * 0.75 + micro * 0.30, 0.0, 1.0) * uRain;
+  float rainTrails = clamp(l1.y + l2.y * 0.68, 0.0, 1.0) * uRain;
+  float rainGlint = clamp(l1.z + l2.z * 0.85 + micro * 0.28, 0.0, 1.0) * uRain;
 
-  float sheen = smoothstep(0.2, 0.9, sin((vUv.x * 0.9 + vUv.y * 0.45) * 3.14159));
-  vec3 dayCol = mix(vec3(0.91, 0.92, 0.90), vec3(0.96, 0.97, 0.96), sheen * 0.55);
-  float dayAlpha = 0.045 + sheen * 0.04 + edgeMist * 0.04 + rainBeads * 0.10 + rainTrails * 0.06;
+  // Optical droplet lens refraction: warm tungsten rim + cool moon top caustic
+  float lensCaustic = smoothstep(0.24, 0.90, rainBeads) * (1.0 - rainGlint * 0.35);
+  vec3 warmCaustic = vec3(1.0, 0.78, 0.48) * smoothstep(0.60, 0.14, vUv.x) * lensCaustic * 0.34;
+  vec3 moonCaustic = vec3(0.68, 0.88, 1.0) * smoothstep(0.30, 0.85, vUv.y) * rainGlint * 0.62;
+
+  vec3 nightTint = vec3(0.062, 0.092, 0.118);
+  vec3 beadColor = mix(vec3(0.64, 0.80, 0.94), vec3(1.0, 0.84, 0.60), 0.30);
+  vec3 nightCol = mix(nightTint, beadColor, clamp(rainBeads * 0.50 + rainGlint * 0.90, 0.0, 1.0)) + warmCaustic + moonCaustic;
+  float nightAlpha = 0.045 + edgeMist * 0.11 * (0.35 + 0.65 * uRain) + rainTrails * 0.11 + rainBeads * 0.20 + rainGlint * 0.32;
+
+  // Crisp clear daytime architectural glass (no milky haze washing out outdoor bamboo or sill)
+  float sheen = smoothstep(0.32, 0.92, sin((vUv.x * 0.85 + vUv.y * 0.42) * 3.14159));
+  vec3 dayCol = mix(vec3(0.92, 0.95, 0.94), vec3(1.0, 1.0, 0.99), clamp(sheen * 0.45 + rainGlint * 0.65, 0.0, 1.0));
+  float dayAlpha = 0.018 + sheen * 0.022 + edgeMist * 0.018 + rainBeads * 0.08 + rainTrails * 0.05 + rainGlint * 0.16;
 
   vec3 col = mix(dayCol, nightCol, uDark);
   float alpha = mix(dayAlpha, nightAlpha, uDark);
-  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.62));
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.56));
 }
 `;
 
@@ -166,7 +172,7 @@ void main() {
   vec3 dayBeam = vec3(1.0, 0.90, 0.70);
   vec3 nightBeam = vec3(0.52, 0.78, 0.86);
   vec3 col = mix(dayBeam, nightBeam, uDark);
-  float strength = mix(0.088, 0.052, uDark);
+  float strength = mix(0.080, 0.048, uDark);
   float alpha = edgeX * edgeY * rays * shimmer * strength;
   gl_FragColor = vec4(col, alpha);
 }
@@ -202,7 +208,7 @@ void main() {
   float glow = 1.0 - smoothstep(0.08, 0.5, d);
   glow *= glow;
   vec3 col = mix(vec3(0.94, 0.88, 0.74), vec3(1.0, 0.84, 0.60), uDark);
-  float baseOpacity = mix(0.11, 0.30, uDark);
+  float baseOpacity = mix(0.10, 0.26, uDark);
   gl_FragColor = vec4(col, glow * vAlpha * baseOpacity);
 }
 `;
@@ -299,7 +305,7 @@ export function createDustMotesSystem(
 
 /**
  * Cheap Real-Time Fake Subsurface Scattering / Backlit Translucency patch (<0.1ms GPU).
- * Ideal for Washi paper lanterns, emerald banker's glass shades, and backlit bamboo leaves.
+ * Ideal for Washi paper lanterns, emerald banker's glass shades, succulent tips, and backlit bamboo leaves.
  */
 export function applyFakeTranslucencyPatch(
   mat: MeshStandardMaterial,
@@ -327,32 +333,63 @@ export function applyFakeTranslucencyPatch(
 }
 
 /**
- * Injects Dual-State Baked GI + Contact AO Lightmaps (UV1) with smooth Midnight <-> Morning crossfade.
- * Uses Three.js r188 `lightMap` / `uv1` convention with zero real-time shadow recalculation overhead.
+ * Injects Dual-State Cycles Indirect-Only GI Lightmaps (UV1) + Dynamic Lamp Bounce Gate (`uLampBlend`)
+ * + Multiplicative Cycles Contact Ambient Occlusion (`aoMap` on UV1).
+ * Eliminates lamp-off ghost glow and prevents additive lightmap white clipping on Three.js r188.
  */
 export function applyDualLightmapPatch(
   mat: MeshStandardMaterial,
   nightMap: Texture,
   dayMap: Texture,
   darkBlendUniform: { value: number },
+  lampMap?: Texture | null,
+  lampBlendUniform?: { value: number },
+  aoMap?: Texture | null,
 ): void {
   nightMap.channel = 1;
   dayMap.channel = 1;
   mat.lightMap = nightMap;
-  mat.lightMapIntensity = 1.0;
+  mat.lightMapIntensity = 0.44;
+
+  if (aoMap) {
+    aoMap.channel = 1;
+    mat.aoMap = aoMap;
+    mat.aoMapIntensity = 0.86;
+  }
+
+  if (lampMap) {
+    lampMap.channel = 1;
+  }
+
+  const lampUniform = lampBlendUniform ?? { value: 1 };
+  const hasLampMap = Boolean(lampMap);
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uDayLightMap = { value: dayMap };
     shader.uniforms.uDarkBlend = darkBlendUniform;
+    shader.uniforms.uLampBlend = lampUniform;
+    if (lampMap) {
+      shader.uniforms.uLampLightMap = { value: lampMap };
+    }
+    const header = hasLampMap
+      ? `uniform sampler2D uDayLightMap;\nuniform sampler2D uLampLightMap;\nuniform float uDarkBlend;\nuniform float uLampBlend;\n`
+      : `uniform sampler2D uDayLightMap;\nuniform float uDarkBlend;\n`;
+    const body = hasLampMap
+      ? `vec4 nightLm = texture2D( lightMap, vLightMapUv );
+         vec4 dayLm = texture2D( uDayLightMap, vLightMapUv );
+         vec4 lampLm = texture2D( uLampLightMap, vLightMapUv );
+         vec4 lightMapTexel = mix( dayLm, nightLm, uDarkBlend ) + lampLm * uLampBlend * 0.72;`
+      : `vec4 nightLm = texture2D( lightMap, vLightMapUv );
+         vec4 dayLm = texture2D( uDayLightMap, vLightMapUv );
+         vec4 lightMapTexel = mix( dayLm, nightLm, uDarkBlend );`;
+
     shader.fragmentShader =
-      `uniform sampler2D uDayLightMap;\nuniform float uDarkBlend;\n` +
+      header +
       shader.fragmentShader.replace(
         "vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );",
-        `vec4 nightLm = texture2D( lightMap, vLightMapUv );
-         vec4 dayLm = texture2D( uDayLightMap, vLightMapUv );
-         vec4 lightMapTexel = mix( dayLm, nightLm, uDarkBlend );`,
+        body,
       );
   };
-  mat.customProgramCacheKey = () => "desk-dual-uv1-lightmap-v6";
+  mat.customProgramCacheKey = () => (hasLampMap ? "desk-dual-uv1-lightmap-v7-lamp" : "desk-dual-uv1-lightmap-v7");
   mat.needsUpdate = true;
 }

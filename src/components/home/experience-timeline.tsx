@@ -1,6 +1,19 @@
-import type { Dictionary } from "@/i18n";
+import type { Dictionary, Locale } from "@/i18n";
+
+const EXPERIENCE_META: Record<Locale, { kicker: string; gpaLabel: string }> = {
+  en: { kicker: "03 / EXPERIENCE & EDUCATION", gpaLabel: "Academic" },
+  id: { kicker: "03 / PENGALAMAN & PENDIDIKAN", gpaLabel: "Akademik" },
+  ja: { kicker: "03 / 経歴・学歴", gpaLabel: "成績" },
+};
+
+function detectLocale(dict: Dictionary): Locale {
+  if (dict.nav.intro === "Profil") return "id";
+  if (dict.nav.intro === "プロフィール") return "ja";
+  return "en";
+}
 
 export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
+  const meta = EXPERIENCE_META[detectLocale(dict)];
   return (
     <section
       id="experience"
@@ -9,7 +22,7 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div data-scroll-reveal>
           <p className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-matcha font-tabular">
-            04 / EXPERIENCE &amp; EDUCATION
+            {meta.kicker}
           </p>
           <h2 className="mt-2 font-display text-3xl tracking-tight text-ink sm:text-4xl">
             {dict.experience.sectionTitle}
@@ -86,7 +99,7 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
             ))}
           </ol>
 
-          {/* Academic Colophon — UNSADA Education */}
+          {/* Education — UNSADA */}
           <div
             data-scroll-reveal
             className="experience-row-card group relative mt-5 rounded-2xl border border-hairline/80 bg-surface/65 px-5 py-7 sm:px-7 sm:py-8"
@@ -112,7 +125,7 @@ export function ExperienceTimeline({ dict }: { dict: Dictionary }) {
 
               <div className="w-fit shrink-0 rounded-xl border border-hairline bg-canvas px-4 py-2.5 sm:text-right">
                 <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted">
-                  Academic Standing
+                  {meta.gpaLabel}
                 </p>
                 <p className="mt-0.5 font-mono text-base font-semibold text-ink font-tabular">
                   {dict.experience.educationMeta}

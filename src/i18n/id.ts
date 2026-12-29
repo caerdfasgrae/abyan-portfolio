@@ -4,7 +4,7 @@ export const id: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | Software Engineer",
     siteDescription:
-      "Portofolio Abyan Nandana Zachary: CelenganKita, Arisu AI (perkakas open-source MCP & YAML workflow), Juara 1 Nasional PeDaS 2026, pengalaman magang di Saitama, Jepang dan PT Softem Mitra Indonesia.",
+      "Portofolio Abyan Nandana Zachary: CelenganKita, Arisu AI (tools open-source MCP & YAML workflow), Juara 1 Nasional PeDaS 2026, pengalaman magang di Saitama, Jepang dan PT Softem Mitra Indonesia.",
     resumeTitle: "CV A4 | Abyan Nandana Zachary",
     resumeDescription:
       "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia, Ninomiya Manufacturing di Saitama, Juara 1 Nasional PeDaS 2026, CelenganKita, dan Arisu AI.",
@@ -15,7 +15,7 @@ export const id: Dictionary = {
     systems: "Proyek",
     honors: "Prestasi & Open Source",
     experience: "Pengalaman",
-    resume: "CV A4",
+    resume: "CV (A4)",
     switchThemeToDark: "Ganti ke mode gelap",
     switchThemeToLight: "Ganti ke mode terang",
     openMenu: "Buka menu",
@@ -25,18 +25,18 @@ export const id: Dictionary = {
   hero: {
     locationLine: "Jakarta, Indonesia · Software Engineer",
     headline:
-      "Membangun aplikasi harian yang simpel dan perkakas AI lokal open-source lintas perangkat.",
+      "Membangun aplikasi harian yang simpel dan tools AI lokal open-source lintas perangkat.",
     subheadline:
       "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan sedang magang sebagai Software Engineer di PT Softem Mitra Indonesia. Juara 1 Nasional PeDaS 2026, dengan pengalaman magang lapangan 6 bulan di Saitama, Jepang.",
     primaryCta: "Lihat CelenganKita & Arisu AI",
     secondaryCta: "Buka CV (A4)",
     sceneCaption:
-      "Lanskap lembah kebun teh matcha pagi yang tenang dengan berkas cahaya Komorebi dan kabut lembah lembut",
+      "Ilustrasi bukit kebun teh pagi dengan cahaya matahari dan kabut tipis",
   },
   work: {
     sectionTitle: "Proyek yang Dipakai Sehari-hari",
     sectionSubtitle:
-      "Dua ekosistem pribadi yang aktif dibangun, dirawat, dan dipakai sendiri di keseharian.",
+      "Dua proyek yang aktif saya bangun, rawat, dan pakai sendiri sehari-hari.",
     readStory: "Lihat detail & arsitektur",
     viewRepo: "Lihat GitHub",
     privateDemoCta: "Aplikasi privat · Minta demo",
@@ -53,7 +53,7 @@ export const id: Dictionary = {
         summary:
           "Aplikasi Augmented Reality mobile untuk pelatihan promotor ritel agar bisa menampilkan dan menginspeksi model 3D TV, AC, dan kulkas secara interaktif di permukaan nyata.",
         stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
-        badge: "Tangkapan Asli",
+        badge: "Screenshot Asli",
         imageSrc: "/archive/changhong-ar-showcase.webp",
         imageAlt:
           "Tangkapan layar aplikasi Changhong AR Virtual Showcase menampilkan model 3D televisi di atas meja dengan pilihan TV, AC, dan Kulkas",
@@ -77,13 +77,13 @@ export const id: Dictionary = {
     ],
   },
   honors: {
-    sectionTitle: "Prestasi, Open Source & Perkakas",
+    sectionTitle: "Prestasi, Open Source & Stack",
     pedasHeadline: "Juara 1 Nasional, Pesta Data Nasional (PeDaS) 2026",
     pedasSubtitle: "Sekaligus Juara 1 DKI Jakarta · APTIKOM Fest 2026 x PANDI",
     pedasDetail:
       "Menang peringkat pertama nasional di lomba data science bersama pengelola domain .id (PANDI), merancang pipeline deteksi ancaman domain dengan validasi silang tanpa kebocoran data serta alasan prediksi fitur yang mudah dibaca.",
     pedasRepoLabel: "Lihat kode PEDAS-2026 di GitHub",
-    openSourceTitle: "Perkakas Open-Source Publik",
+    openSourceTitle: "Proyek Open-Source Publik",
     openSourceItems: [
       {
         name: "arisu-computer-use",
@@ -94,18 +94,18 @@ export const id: Dictionary = {
       {
         name: "arisu-flow",
         url: "https://github.com/caerdfasgrae/arisu-flow",
-        summary: "Mesin alur kerja YAML + MCP lokal dengan jembatan mcp.call universal dan antarmuka Web Studio.",
+        summary: "Workflow runner YAML + MCP lokal dengan mcp.call universal dan tampilan Web Studio.",
         tag: "Python · YAML",
       },
       {
         name: "gdrive-onedrive-switch",
         url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch",
-        summary: "Alat migrasi Windows OneDrive ke Google Drive Mirror tanpa dependensi tambahan + penjaga AutoSave Office.",
+        summary: "Tool migrasi Windows OneDrive ke Google Drive Mirror tanpa dependensi tambahan + pengaman AutoSave Office.",
         tag: "PowerShell · Win32",
       },
     ],
     certificationsTitle: "Sertifikasi & Bahasa",
-    skillsTitle: "Teknologi & Perkakas",
+    skillsTitle: "Teknologi & Tools",
     items: [
       {
         id: "pedas-nat",
@@ -245,7 +245,7 @@ export const id: Dictionary = {
     subtext:
       "Terbuka untuk kesempatan kerja Software Engineering, posisi yang membutuhkan jembatan Indonesia dan Jepang, atau diskusi proyek teknis.",
     emailCta: "abyannz2003@gmail.com",
-    resumeCta: "Buka CV Cetak A4",
+    resumeCta: "Buka CV (A4)",
     privacyNote: "Nomor HP pribadi dan detail klien NDA sengaja tidak dicantumkan di situs publik ini.",
   },
   resume: {
@@ -256,7 +256,7 @@ export const id: Dictionary = {
     photoAlt: "Foto profil Abyan Nandana Zachary",
     summaryHeading: "Ringkasan Profil",
     summaryBody:
-      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita serta perkakas AI lokal open-source (arisu-computer-use & arisu-flow). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",
+      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang backend Java 21 / Spring Boot di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita dan tools AI lokal open-source (arisu-computer-use & arisu-flow). Sebelumnya sempat magang langsung selama 6 bulan di Saitama, Jepang.",
     experienceHeading: "Pengalaman Kerja & Magang",
     projectsHeading: "Proyek Pilihan",
     educationHeading: "Pendidikan",

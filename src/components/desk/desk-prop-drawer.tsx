@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Gamepad2, Hand, Mail, PlusCircle, Watch, X } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Hand, Mail, PlusCircle, Watch, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -8,8 +8,6 @@ import type { DeskPropSpec } from "@/components/desk/desk-props";
 import {
   CELENGAN_SCREEN_TABS,
   type CelenganScreenTab,
-  HANDHELD_CARTRIDGES,
-  type HandheldCartridgeId,
   WATCH_SCREEN_MODES,
   type WatchScreenMode,
 } from "@/components/desk/desk-screen-textures";
@@ -29,8 +27,6 @@ export interface DeskPropDrawerProps {
   celenganBonus: number;
   onChangeCelenganTab: (tab: CelenganScreenTab) => void;
   onSimulateCelenganAdd: () => void;
-  handheldCartridge: HandheldCartridgeId;
-  onChangeHandheldCartridge: (cartridge: HandheldCartridgeId) => void;
   onTriggerSayHi: () => void;
 }
 
@@ -43,23 +39,16 @@ function formatRupiah(amount: number): string {
 }
 
 const WATCH_MODE_LABELS: Record<WatchScreenMode, Record<Locale, string>> = {
-  awake: { en: "Awake", id: "Awake", ja: "Awake" },
-  sleepy: { en: "Sleepy", id: "Sleepy", ja: "Sleepy" },
-  app: { en: "Zepp OS App", id: "Zepp OS App", ja: "Zepp OS App" },
-  mic: { en: "Uji Mic (WIP raw Opus)", id: "Uji Mic (WIP raw Opus)", ja: "Uji Mic (WIP raw Opus)" },
+  awake: { en: "Awake", id: "Aktif", ja: "起動中" },
+  sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
+  app: { en: "Zepp OS App", id: "Aplikasi Zepp OS", ja: "Zepp OS アプリ" },
+  mic: { en: "Mic Test (WIP)", id: "Uji Mic (WIP)", ja: "マイク検証 (WIP)" },
 };
 
 const CELENGAN_TAB_LABELS: Record<CelenganScreenTab, Record<Locale, string>> = {
   dashboard: { en: "Dashboard", id: "Dasbor", ja: "ダッシュボード" },
   savings: { en: "Savings", id: "Tabungan", ja: "貯金" },
   record: { en: "Quick Log", id: "Catat Cepat", ja: "クイック記録" },
-};
-
-const HANDHELD_LABELS: Record<HandheldCartridgeId, { title: string; sub: Record<Locale, string> }> = {
-  changhong: { title: "Changhong AR", sub: { en: "Unity AR appliance viewer", id: "Unity AR inspeksi perangkat", ja: "Unity AR 家電ビューア" } },
-  celengan: { title: "Celengan Quest", sub: { en: "Co-op savings mini-cart", id: "Kartrid tabungan bersama", ja: "共同貯金ミニカート" } },
-  arisu: { title: "Arisu Link", sub: { en: "Local MCP bridge HUD", id: "HUD lokal MCP bridge", ja: "ローカルMCP連携HUD" } },
-  pedas: { title: "PeDaS Arcade", sub: { en: "National #1 data sprint", id: "Sprint data Juara 1 Nasional", ja: "全国1位データスプリント" } },
 };
 
 const DRAWER_COPY: Record<
@@ -71,65 +60,62 @@ const DRAWER_COPY: Record<
     copyEmail: string; copied: string; copyToast: string; openResume: string;
     watchModeHeading: string; watchPhotoTitle: string; watchPhotoAlt: string; watchPhotoCaption: string;
     celenganScreenHeading: string; celenganAddLabel: string; celenganSimulated: string;
-    handheldHeading: string; sayHiBtn: string;
+    sayHiBtn: string;
     pedasPhotoTitle: string; pedasPhotoAlt: string; pedasPhotoCaption: string;
   }
 > = {
   en: {
     closeLabel: "Close inspector drawer", detailsHeading: "Key Notes", linksHeading: "Public Links",
-    defaultCta: "Open Case Study", wipLabel: "Work in Progress", prev: "Prev Prop", next: "Next Prop",
-    tourLabel: "Prop navigation", proofHeading: "Engineering Proof Matrix",
-    challenge: "Challenge", architecture: "Architecture / Stack", outcome: "Outcome / Artifact",
+    defaultCta: "Open Case Study", wipLabel: "Work in Progress", prev: "Prev", next: "Next",
+    tourLabel: "Prop navigation", proofHeading: "Technical Summary",
+    challenge: "Challenge", architecture: "Stack & Flow", outcome: "Outcome",
     copyEmail: "Copy email", copied: "Copied", copyToast: "abyannz2003@gmail.com copied",
-    openResume: "Open A4 Resume",
-    watchModeHeading: "Live 3D Watch Screen Mode",
-    watchPhotoTitle: "Actual Hardware Proof",
+    openResume: "Open Resume (A4)",
+    watchModeHeading: "3D Watch Screen Mode",
+    watchPhotoTitle: "Real Hardware Photo",
     watchPhotoAlt: "Amazfit Bip Max running custom Arisu watchface on Abyan's wrist",
     watchPhotoCaption: "Actual Amazfit Bip Max wrist build running the live Arisu watchface.",
-    celenganScreenHeading: "Live 3D Phone Preview",
+    celenganScreenHeading: "3D Phone Preview",
     celenganAddLabel: "+Rp 50rb",
     celenganSimulated: "Simulated balance",
-    handheldHeading: "Switch 3D Console Cartridge",
     sayHiBtn: "Say Hi to Arisu",
-    pedasPhotoTitle: "Actual Trophy Proof",
-    pedasPhotoAlt: "Marble/ceramic stone plaque trophy for 1st Place National PeDaS 2026 APTIKOMFEST x PANDI",
-    pedasPhotoCaption: "Actual marble/ceramic stone plaque — 1st Place National PeDaS 2026 (APTIKOMFEST × PANDI).",
+    pedasPhotoTitle: "Actual Trophy Photo",
+    pedasPhotoAlt: "Marble stone plaque trophy for 1st Place National PeDaS 2026 APTIKOMFEST x PANDI",
+    pedasPhotoCaption: "Actual marble/ceramic stone plaque, 1st Place National PeDaS 2026 (APTIKOMFEST × PANDI).",
   },
   id: {
-    closeLabel: "Tutup panel inspeksi", detailsHeading: "Catatan Utama", linksHeading: "Tautan Publik",
-    defaultCta: "Buka Studi Kasus", wipLabel: "Sedang Dikerjakan", prev: "Objek Sebelumnya", next: "Objek Berikutnya",
-    tourLabel: "Navigasi objek", proofHeading: "Matriks Bukti Rekayasa",
-    challenge: "Tantangan", architecture: "Arsitektur / Stack", outcome: "Hasil / Artefak",
+    closeLabel: "Tutup panel", detailsHeading: "Catatan Utama", linksHeading: "Tautan Publik",
+    defaultCta: "Buka Studi Kasus", wipLabel: "Sedang Dikerjakan", prev: "Sebelumnya", next: "Berikutnya",
+    tourLabel: "Navigasi objek", proofHeading: "Ringkasan Teknis",
+    challenge: "Masalah", architecture: "Arsitektur & Stack", outcome: "Hasil",
     copyEmail: "Salin email", copied: "Tersalin", copyToast: "abyannz2003@gmail.com disalin",
-    openResume: "Buka Resume A4",
+    openResume: "Buka CV (A4)",
     watchModeHeading: "Mode Layar Jam 3D",
-    watchPhotoTitle: "Foto Bukti Perangkat Asli",
-    watchPhotoAlt: "Foto nyata Amazfit Bip Max menjalankan watchface Arisu di pergelangan tangan",
-    watchPhotoCaption: "Foto bukti nyata Amazfit Bip Max menjalankan watchface Arisu di pergelangan tangan.",
+    watchPhotoTitle: "Foto Perangkat Asli",
+    watchPhotoAlt: "Foto Amazfit Bip Max menjalankan watchface Arisu di pergelangan tangan",
+    watchPhotoCaption: "Foto asli Amazfit Bip Max yang menjalankan watchface Arisu.",
     celenganScreenHeading: "Pratinjau Layar HP 3D",
     celenganAddLabel: "+Rp 50rb",
     celenganSimulated: "Saldo simulasi",
-    handheldHeading: "Ganti Kartrid Konsol 3D",
     sayHiBtn: "Sapa Arisu",
-    pedasPhotoTitle: "Foto Bukti Plakat Asli",
+    pedasPhotoTitle: "Foto Plakat Asli",
     pedasPhotoAlt: "Plakat batu marmer/keramik Juara 1 Nasional PeDaS 2026 APTIKOMFEST x PANDI",
     pedasPhotoCaption: "Plakat batu marmer/keramik asli Juara 1 Nasional PeDaS 2026 (APTIKOMFEST × PANDI).",
   },
   ja: {
-    closeLabel: "詳細パネルを閉じる", detailsHeading: "主なポイント", linksHeading: "公開リンク",
-    defaultCta: "ケーススタディを見る", wipLabel: "制作中", prev: "前の項目", next: "次の項目",
-    tourLabel: "項目ナビゲーション", proofHeading: "エンジニアリング概要",
-    challenge: "課題", architecture: "構成・技術スタック", outcome: "成果物",
+    closeLabel: "パネルを閉じる", detailsHeading: "主なポイント", linksHeading: "公開リンク",
+    defaultCta: "ケーススタディを見る", wipLabel: "開発中", prev: "前へ", next: "次へ",
+    tourLabel: "項目ナビゲーション", proofHeading: "技術メモ",
+    challenge: "課題", architecture: "構成・技術スタック", outcome: "成果",
     copyEmail: "メールをコピー", copied: "コピー済", copyToast: "abyannz2003@gmail.com をコピーしました",
-    openResume: "A4 レジュメを開く",
-    watchModeHeading: "3Dウォッチ画面モード切替",
-    watchPhotoTitle: "実機ハードウェア写真",
+    openResume: "履歴書 (A4) を開く",
+    watchModeHeading: "3Dウォッチ画面モード",
+    watchPhotoTitle: "実機写真",
     watchPhotoAlt: "手首でカスタムArisuウォッチフェイスを表示しているAmazfit Bip Maxの実機写真",
-    watchPhotoCaption: "手首で実際に動作するAmazfit Bip Maxのカスタム文字盤ビルド。",
+    watchPhotoCaption: "実際に手首で動作するAmazfit Bip Maxのカスタム文字盤ビルド。",
     celenganScreenHeading: "3Dスマホ画面プレビュー",
     celenganAddLabel: "+Rp 50rb",
     celenganSimulated: "シミュレーション残高",
-    handheldHeading: "3Dコンソール・カートリッジ切替",
     sayHiBtn: "Arisuに挨拶する",
     pedasPhotoTitle: "実物トロフィー写真",
     pedasPhotoAlt: "PeDaS 2026 全国大会1位 APTIKOMFEST x PANDI の大理石・セラミック製記念盾",
@@ -141,7 +127,6 @@ export function DeskPropDrawer({
   prop, locale, onClose, onPrev, onNext, tourPosition,
   watchMode, onChangeWatchMode,
   celenganTab, celenganBonus, onChangeCelenganTab, onSimulateCelenganAdd,
-  handheldCartridge, onChangeHandheldCartridge,
   onTriggerSayHi,
 }: DeskPropDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -336,40 +321,6 @@ export function DeskPropDrawer({
                       <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{copy.celenganAddLabel}</span>
                     </button>
-                  </div>
-                </section>
-              ) : null}
-
-              {/* HANDHELD CONSOLE: 4 Actual Gamified Cartridges */}
-              {prop.id === "DESK_HANDHELD_GAME" ? (
-                <section className="mt-4 space-y-2.5 rounded-xl border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 p-3.5">
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">
-                    <Gamepad2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{copy.handheldHeading}</span>
-                  </div>
-                  <div role="group" aria-label={copy.handheldHeading} className="grid grid-cols-2 gap-1.5">
-                    {HANDHELD_CARTRIDGES.map((cart, idx) => {
-                      const active = handheldCartridge === cart;
-                      const meta = HANDHELD_LABELS[cart];
-                      return (
-                        <button
-                          key={cart}
-                          type="button"
-                          onClick={() => onChangeHandheldCartridge(cart)}
-                          aria-pressed={active}
-                          className={`flex min-h-[44px] flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
-                            active
-                              ? "border-[var(--desk-matcha)] bg-[var(--desk-matcha)] text-[var(--desk-on-matcha)]"
-                              : "border-[var(--desk-border)] bg-[var(--desk-panel)]/70 text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]"
-                          }`}
-                        >
-                          <span className="font-mono text-[11px] font-semibold">0{idx + 1} · {meta.title}</span>
-                          <span className={`text-[10px] leading-tight ${active ? "opacity-90" : "text-[var(--desk-muted)]"}`}>
-                            {meta.sub[locale]}
-                          </span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </section>
               ) : null}

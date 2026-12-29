@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DeskPropDock, DeskTopBar, DeskUtilityRail, type DeskHudCopy } from "@/components/desk/desk-hud-bars";
 import { createDeskLofiAudio, type DeskLofiAudioController } from "@/components/desk/desk-lofi-audio";
 import { DeskMonitorPortal } from "@/components/desk/desk-monitor-portal";
+import { DeskMonitorScreenUi, type MonitorScreenBounds } from "@/components/desk/desk-monitor-screen-ui";
 import { DeskPropDrawer } from "@/components/desk/desk-prop-drawer";
 import { DESK_PROP_LIST, DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import { type DeskCameraPreset, DeskSceneLoader } from "@/components/desk/desk-scene-loader";
 import {
   CELENGAN_SCREEN_TABS,
   type CelenganScreenTab,
-  HANDHELD_CARTRIDGES,
-  type HandheldCartridgeId,
+  type MonitorTabId,
   WATCH_SCREEN_MODES,
   type WatchScreenMode,
 } from "@/components/desk/desk-screen-textures";
@@ -26,94 +26,84 @@ const WATCH_IDLE_SLEEP_MS = 20_000;
 const COPY: Record<Locale, DeskHudCopy & {
   fallback: string; tLampOn: string; tLampOff: string; tRainOn: string; tRainOff: string;
   tAudioOn: string; tAudioOff: string; tAudioBlock: string; tDark: string; tLight: string; tReset: string;
-  tSayHi: string; tCelenganAdded: string; tCartridgePrefix: string; tWatchModePrefix: string;
+  tSayHi: string; tCelenganAdded: string; tWatchModePrefix: string;
 }> = {
   en: {
     back: "Lite Mode", resume: "Resume (A4)", resumeAria: "Open printable A4 Resume", presetGroup: "Camera presets",
-    pOverview: "Overview", pWorkspace: "Workspace", pLofi: "Audio Corner", pWindow: "Window",
-    tour: "Tour", tourAria: "Start 5-stop guided studio tour",
+    pOverview: "Overview", pWorkspace: "Desk", pLofi: "Audio", pWindow: "Window",
+    tour: "Tour", tourAria: "Start guided desk tour",
     lampOn: "Turn desk lamp off", lampOff: "Turn desk lamp on",
     rainOn: "Pause window rain", rainOff: "Resume window rain",
-    audioOn: "Mute Lo-Fi rain audio", audioOff: "Play Lo-Fi rain audio",
+    audioOn: "Mute Lo-Fi & rain", audioOff: "Play Lo-Fi & rain",
     themeDark: "Switch to Morning Mist", themeLight: "Switch to Midnight Lo-Fi",
     reset: "Reset camera view", shortcutsTitle: "Keyboard Shortcuts", shortcutsAria: "Toggle keyboard shortcuts", closeShortcuts: "Close keyboard shortcuts",
-    featuredLabel: "Featured Engineering", profileLabel: "Dossier & Profile",
-    dockAria: "Studio object explorer", utilityAria: "Studio environment controls",
-    hintShort: "Drag · Tap prop", hint: "Drag to orbit · Click prop to inspect",
+    featuredLabel: "Featured Projects", profileLabel: "About & Resume",
+    dockAria: "Desk object explorer", utilityAria: "Desk environment controls",
+    hintShort: "Drag · Tap prop", hint: "Drag to orbit · Click any item on the desk",
     skPresets: "Camera views", skTour: "Guided tour", skStep: "Prev / Next", skReset: "Reset view", skEsc: "Close / Exit",
     fallback: "3D canvas paused (reduced motion or WebGL unavailable). Use the controls below to inspect every project.",
-    tLampOn: "Desk lamp warmed on", tLampOff: "Desk lamp dimmed off",
+    tLampOn: "Desk lamp turned on", tLampOff: "Desk lamp turned off",
     tRainOn: "Window rain enabled", tRainOff: "Window rain paused",
-    tAudioOn: "Lo-Fi ambience playing", tAudioOff: "Lo-Fi ambience muted",
-    tAudioBlock: "Audio blocked by browser — tap again to enable",
+    tAudioOn: "Lo-Fi & rain playing", tAudioOff: "Lo-Fi & rain muted",
+    tAudioBlock: "Audio blocked by browser — tap again to play",
     tDark: "Midnight Lo-Fi active", tLight: "Morning Mist active", tReset: "Camera reset to overview",
-    tSayHi: "Arisu says hi — glad you stopped by the studio",
-    tCelenganAdded: "Simulated +Rp 50rb synced to 3D phone",
-    tCartridgePrefix: "Cartridge",
+    tSayHi: "Hi, I'm Arisu — welcome to Abyan's portfolio desk.",
+    tCelenganAdded: "Simulated +Rp 50rb updated on 3D phone",
     tWatchModePrefix: "Bip Max",
   },
   id: {
-    back: "Mode Ringan", resume: "Resume (A4)", resumeAria: "Buka Resume A4 siap cetak", presetGroup: "Preset kamera",
-    pOverview: "Ikhtisar", pWorkspace: "Meja", pLofi: "Sudut Audio", pWindow: "Jendela",
-    tour: "Tur", tourAria: "Mulai tur studio 5 tahap",
+    back: "Mode Ringan", resume: "CV (A4)", resumeAria: "Buka CV A4 siap cetak", presetGroup: "Sudut kamera",
+    pOverview: "Semua", pWorkspace: "Meja", pLofi: "Audio", pWindow: "Jendela",
+    tour: "Tur", tourAria: "Mulai tur meja 3D",
     lampOn: "Matikan lampu meja", lampOff: "Nyalakan lampu meja",
-    rainOn: "Jeda hujan jendela", rainOff: "Aktifkan hujan jendela",
-    audioOn: "Bisukan audio hujan Lo-Fi", audioOff: "Putar audio hujan Lo-Fi",
-    themeDark: "Ganti ke Kabut Pagi", themeLight: "Ganti ke Lo-Fi Tengah Malam",
-    reset: "Reset sudut kamera", shortcutsTitle: "Pintasan Keyboard", shortcutsAria: "Tampilkan pintasan keyboard", closeShortcuts: "Tutup pintasan keyboard",
-    featuredLabel: "Karya Rekayasa Utama", profileLabel: "Profil & Berkas",
-    dockAria: "Penjelajah objek studio", utilityAria: "Kontrol suasana studio",
-    hintShort: "Geser · Ketuk objek", hint: "Geser untuk orbit · Klik objek untuk detail",
-    skPresets: "Sudut kamera", skTour: "Tur terpandu", skStep: "Seb. / Ber.", skReset: "Reset view", skEsc: "Tutup / Keluar",
-    fallback: "Kanvas 3D dijeda (gerak minimal atau WebGL tidak tersedia). Gunakan kontrol di bawah untuk melihat setiap proyek.",
-    tLampOn: "Lampu meja dinyalakan", tLampOff: "Lampu meja diredupkan",
-    tRainOn: "Hujan jendela diaktifkan", tRainOff: "Hujan jendela dijeda",
-    tAudioOn: "Ambien Lo-Fi diputar", tAudioOff: "Ambien Lo-Fi dibisukan",
-    tAudioBlock: "Audio diblokir browser — ketuk lagi untuk mengaktifkan",
-    tDark: "Mode Lo-Fi Tengah Malam aktif", tLight: "Mode Kabut Pagi aktif", tReset: "Kamera kembali ke ikhtisar",
-    tSayHi: "Arisu menyapa — senang kamu mampir ke studio",
-    tCelenganAdded: "Simulasi +Rp 50rb diperbarui di layar HP 3D",
-    tCartridgePrefix: "Kartrid",
+    rainOn: "Jeda hujan jendela", rainOff: "Nyalakan hujan jendela",
+    audioOn: "Matikan audio Lo-Fi & hujan", audioOff: "Putar audio Lo-Fi & hujan",
+    themeDark: "Ganti ke Mode Terang", themeLight: "Ganti ke Mode Gelap",
+    reset: "Reset kamera", shortcutsTitle: "Pintasan Keyboard", shortcutsAria: "Lihat pintasan keyboard", closeShortcuts: "Tutup pintasan keyboard",
+    featuredLabel: "Proyek Utama", profileLabel: "Profil & CV",
+    dockAria: "Navigasi objek meja", utilityAria: "Kontrol suasana meja",
+    hintShort: "Geser · Ketuk objek", hint: "Geser untuk putar · Klik objek di meja",
+    skPresets: "Sudut kamera", skTour: "Tur singkat", skStep: "Seb. / Ber.", skReset: "Reset kamera", skEsc: "Tutup / Keluar",
+    fallback: "Tampilan 3D dijeda (gerak minimal atau WebGL tidak tersedia). Gunakan tombol di bawah untuk lihat proyek.",
+    tLampOn: "Lampu meja nyala", tLampOff: "Lampu meja mati",
+    tRainOn: "Hujan jendela aktif", tRainOff: "Hujan jendela dijeda",
+    tAudioOn: "Audio Lo-Fi & hujan diputar", tAudioOff: "Audio Lo-Fi & hujan dimatikan",
+    tAudioBlock: "Audio tertahan browser — ketuk lagi untuk memutar",
+    tDark: "Mode Gelap aktif", tLight: "Mode Terang aktif", tReset: "Kamera kembali ke awal",
+    tSayHi: "Halo, aku Arisu! Selamat datang di meja portofolio Abyan.",
+    tCelenganAdded: "Simulasi +Rp 50rb tampil di layar HP 3D",
     tWatchModePrefix: "Bip Max",
   },
   ja: {
-    back: "ライト版", resume: "レジュメ (A4)", resumeAria: "印刷用A4レジュメを開く", presetGroup: "カメラ視点",
-    pOverview: "全体", pWorkspace: "作業台", pLofi: "オーディオ側", pWindow: "窓辺",
-    tour: "ツアー", tourAria: "5ステップのガイドツアーを開始",
+    back: "ライト版", resume: "履歴書 (A4)", resumeAria: "印刷用A4履歴書を開く", presetGroup: "カメラ視点",
+    pOverview: "全体", pWorkspace: "作業台", pLofi: "オーディオ", pWindow: "窓辺",
+    tour: "ツアー", tourAria: "ガイドツアーを開始",
     lampOn: "デスクランプを消灯", lampOff: "デスクランプを点灯",
     rainOn: "窓の雨を停止", rainOff: "窓の雨を表示",
-    audioOn: "Lo-Fi 雨音をミュート", audioOff: "Lo-Fi 雨音を再生",
-    themeDark: "朝霧モードへ切替", themeLight: "深夜 Lo-Fi へ切替",
+    audioOn: "Lo-Fi・雨音をミュート", audioOff: "Lo-Fi・雨音を再生",
+    themeDark: "ライトモードへ切替", themeLight: "ダークモードへ切替",
     reset: "カメラ視点をリセット", shortcutsTitle: "キーボード操作", shortcutsAria: "キーボード操作を表示", closeShortcuts: "キーボード操作を閉じる",
     featuredLabel: "主要プロジェクト", profileLabel: "プロフィール・資料",
-    dockAria: "スタジオ項目ナビゲーション", utilityAria: "スタジオ環境設定",
+    dockAria: "デスク項目ナビゲーション", utilityAria: "環境設定",
     hintShort: "ドラッグ · タップ", hint: "ドラッグで視点移動 · クリックで詳細を表示",
     skPresets: "カメラ切替", skTour: "ガイドツアー", skStep: "前へ / 次へ", skReset: "視点リセット", skEsc: "閉じる / 終了",
     fallback: "3D表示を停止しています（視差効果の軽減またはWebGL非対応）。下のボタンから各作品をご覧ください。",
     tLampOn: "デスクランプを点灯しました", tLampOff: "デスクランプを消灯しました",
     tRainOn: "窓の雨を表示しました", tRainOff: "窓の雨を停止しました",
-    tAudioOn: "Lo-Fi 環境音を再生しています", tAudioOff: "Lo-Fi 環境音をミュートしました",
-    tAudioBlock: "音声がブロックされました — もう一度お試しください",
-    tDark: "深夜 Lo-Fi モード", tLight: "朝霧モード", tReset: "カメラを全体視点に戻しました",
-    tSayHi: "Arisuが挨拶しています — スタジオへようこそ",
+    tAudioOn: "Lo-Fi・雨音を再生しています", tAudioOff: "Lo-Fi・雨音をミュートしました",
+    tAudioBlock: "音声がブロックされました — もう一度タップしてください",
+    tDark: "ダークモード", tLight: "ライトモード", tReset: "カメラを全体視点に戻しました",
+    tSayHi: "こんにちは、Arisuです。Abyanのポートフォリオデスクへようこそ。",
     tCelenganAdded: "+Rp 50rb のシミュレーションを3D画面へ反映しました",
-    tCartridgePrefix: "カートリッジ",
     tWatchModePrefix: "Bip Max",
   },
 };
 
-const CARTRIDGE_TITLES: Record<HandheldCartridgeId, string> = {
-  changhong: "Changhong AR",
-  celengan: "Celengan Quest",
-  arisu: "Arisu Link",
-  pedas: "PeDaS Arcade",
-};
-
-const WATCH_MODE_NAMES: Record<WatchScreenMode, string> = {
-  awake: "Awake",
-  sleepy: "Sleepy",
-  app: "Zepp OS App",
-  mic: "Uji Mic (WIP)",
+const WATCH_MODE_NAMES: Record<WatchScreenMode, Record<Locale, string>> = {
+  awake: { en: "Awake", id: "Aktif", ja: "起動中" },
+  sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
+  app: { en: "Zepp OS App", id: "Aplikasi Zepp OS", ja: "Zepp OS アプリ" },
+  mic: { en: "Mic Test (WIP)", id: "Uji Mic (WIP)", ja: "マイク検証 (WIP)" },
 };
 
 export function DeskExperience({ locale }: { locale: Locale }) {
@@ -123,6 +113,9 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const [rainEnabled, setRainEnabled] = useState(true);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [selectedPropId, setSelectedPropId] = useState<DeskPropId | null>(null);
+  const [monitorTab, setMonitorTab] = useState<MonitorTabId>("overview");
+  const [monitorPortalOpen, setMonitorPortalOpen] = useState(false);
+  const [monitorScreenBounds, setMonitorScreenBounds] = useState<MonitorScreenBounds | null>(null);
   const [, setHoveredPropId] = useState<DeskPropId | null>(null);
   const [cameraPreset, setCameraPreset] = useState<DeskCameraPreset>("overview");
   const [resetToken, setResetToken] = useState(0);
@@ -131,8 +124,6 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const [celenganTab, setCelenganTab] = useState<CelenganScreenTab>("dashboard");
   const [celenganBonus, setCelenganBonus] = useState(0);
   const [celenganPulseToken, setCelenganPulseToken] = useState(0);
-  const [handheldCartridge, setHandheldCartridge] = useState<HandheldCartridgeId>("changhong");
-  const [handheldPressToken, setHandheldPressToken] = useState(0);
   const [isFallback, setIsFallback] = useState(false);
   const [showHint, setShowHint] = useState(true);
   const [showLegend, setShowLegend] = useState(false);
@@ -140,17 +131,17 @@ export function DeskExperience({ locale }: { locale: Locale }) {
 
   const audioRef = useRef<DeskLofiAudioController | null>(null);
   const greetingAudioRef = useRef<HTMLAudioElement | null>(null);
-  const audioPlayingRef = useRef(false);
+  const audioDesiredRef = useRef(true);
   const watchModeRef = useRef<WatchScreenMode>("awake");
   const watchAutoSleptRef = useRef(false);
   const selectedPropRef = useRef<DeskPropId | null>(null);
+  const monitorPortalOpenRef = useRef(false);
 
-  audioPlayingRef.current = audioPlaying;
   watchModeRef.current = watchMode;
   selectedPropRef.current = selectedPropId;
+  monitorPortalOpenRef.current = monitorPortalOpen;
 
   useEffect(() => {
-    // Default /desk to Midnight Lo-Fi unless the user explicitly saved "light"
     let saved: string | null = null;
     try {
       saved = localStorage.getItem("abyan-theme");
@@ -173,6 +164,42 @@ export function DeskExperience({ locale }: { locale: Locale }) {
 
   useEffect(() => { audioRef.current?.setMode(isDark); }, [isDark]);
   useEffect(() => { audioRef.current?.setSpatialFocus(cameraPreset); }, [cameraPreset]);
+
+  // Default Lo-Fi + rain ON: try immediately on mount, and unlock on first user gesture if autoplay is suspended
+  useEffect(() => {
+    let cancelled = false;
+    if (!audioRef.current) audioRef.current = createDeskLofiAudio(isDark);
+    const ctrl = audioRef.current;
+
+    const tryStart = async () => {
+      if (cancelled || !audioDesiredRef.current) return false;
+      const ok = await ctrl.start();
+      if (!cancelled && audioDesiredRef.current) setAudioPlaying(ok);
+      return ok;
+    };
+
+    const removeUnlock = () => {
+      window.removeEventListener("pointerdown", onFirstGesture);
+      window.removeEventListener("keydown", onFirstGesture);
+    };
+    const onFirstGesture = () => {
+      removeUnlock();
+      if (!audioDesiredRef.current || ctrl.isPlaying()) return;
+      void tryStart();
+    };
+
+    void tryStart().then((ok) => {
+      if (!ok && !cancelled && audioDesiredRef.current) {
+        window.addEventListener("pointerdown", onFirstGesture, { passive: true, once: true });
+        window.addEventListener("keydown", onFirstGesture, { once: true });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      removeUnlock();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-transition Bip Max from Awake -> Sleepy in Dark Mode after >20s idle
   useEffect(() => {
@@ -243,34 +270,35 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     if (!audioRef.current) audioRef.current = createDeskLofiAudio(isDark);
     const ctrl = audioRef.current;
     if (ctrl.isPlaying()) {
+      audioDesiredRef.current = false;
       ctrl.stop();
       if (greetingAudioRef.current) greetingAudioRef.current.pause();
       setAudioPlaying(false);
       showSpatialToast(copy.tAudioOff);
       return;
     }
+    audioDesiredRef.current = true;
     ctrl.setMode(isDark);
     const ok = await ctrl.start();
     setAudioPlaying(ok);
     showSpatialToast(ok ? copy.tAudioOn : copy.tAudioBlock);
   }, [copy.tAudioBlock, copy.tAudioOff, copy.tAudioOn, isDark]);
 
+  // Always play Arisu greeting on explicit Say Hi click, independent of ambient Lo-Fi mute state
   const triggerSayHi = useCallback(() => {
     setFigurineNodToken((p) => p + 1);
     showSpatialToast(copy.tSayHi);
-    if (!audioPlayingRef.current) return;
     try {
       if (!greetingAudioRef.current) {
         const el = new Audio("/audio/arisu-greeting.mp3");
         el.preload = "none";
-        el.volume = 0.55;
+        el.volume = 0.82;
         greetingAudioRef.current = el;
       }
       const el = greetingAudioRef.current;
-      if (el.paused || el.ended) {
-        el.currentTime = 0;
-        void el.play().catch(() => {});
-      }
+      el.volume = 0.82;
+      el.currentTime = 0;
+      void el.play().catch(() => {});
     } catch {
       // Ignore playback errors safely
     }
@@ -279,8 +307,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const handleChangeWatchMode = useCallback((mode: WatchScreenMode, announce = false) => {
     watchAutoSleptRef.current = false;
     setWatchMode(mode);
-    if (announce) showSpatialToast(`${copy.tWatchModePrefix}: ${WATCH_MODE_NAMES[mode]}`);
-  }, [copy.tWatchModePrefix]);
+    if (announce) showSpatialToast(`${copy.tWatchModePrefix}: ${WATCH_MODE_NAMES[mode][locale]}`);
+  }, [copy.tWatchModePrefix, locale]);
 
   const handleChangeCelenganTab = useCallback((tab: CelenganScreenTab) => {
     setCelenganTab(tab);
@@ -292,23 +320,24 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     showSpatialToast(copy.tCelenganAdded);
   }, [copy.tCelenganAdded]);
 
-  const handleChangeHandheldCartridge = useCallback((cartridge: HandheldCartridgeId, announce = false) => {
-    setHandheldCartridge(cartridge);
-    setHandheldPressToken((p) => p + 1);
-    if (audioPlayingRef.current) audioRef.current?.playRetroBlip();
-    if (announce) showSpatialToast(`${copy.tCartridgePrefix}: ${CARTRIDGE_TITLES[cartridge]}`);
-  }, [copy.tCartridgePrefix]);
-
   const selectCameraPreset = useCallback((preset: DeskCameraPreset) => {
-    setTourStep(null); setSelectedPropId(null); setCameraPreset(preset);
+    setTourStep(null);
+    setMonitorPortalOpen(false);
+    setSelectedPropId(null);
+    setCameraPreset(preset);
   }, []);
 
   const handleResetView = useCallback(() => {
-    setTourStep(null); setSelectedPropId(null); setCameraPreset("overview");
-    setResetToken((p) => p + 1); showSpatialToast(copy.tReset);
+    setTourStep(null);
+    setMonitorPortalOpen(false);
+    setSelectedPropId(null);
+    setCameraPreset("overview");
+    setResetToken((p) => p + 1);
+    showSpatialToast(copy.tReset);
   }, [copy.tReset]);
 
   const handleStepProp = useCallback((delta: -1 | 1) => {
+    setMonitorPortalOpen(false);
     setSelectedPropId((cur) => {
       if (DRAWER_PROPS.length === 0) return null;
       const idx = DRAWER_PROPS.findIndex((p) => p.id === cur);
@@ -317,11 +346,20 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   }, []);
 
   const handleSelectProp = useCallback((id: DeskPropId) => {
-    setShowHint(false); setTourStep(null);
+    setShowHint(false);
+    setTourStep(null);
     const alreadyFocused = selectedPropRef.current === id;
+
+    if (id === "DESK_MONITOR_ARISU") {
+      // Zoom into the 3D monitor first; fullscreen modal opens only on explicit CTA click
+      setMonitorPortalOpen(false);
+      setSelectedPropId(id);
+      return;
+    }
 
     if (id === "DESK_FIGURINE_ARISU") {
       triggerSayHi();
+      setMonitorPortalOpen(false);
       setSelectedPropId(id);
       return;
     }
@@ -333,18 +371,6 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       return;
     }
 
-    if (alreadyFocused && id === "DESK_HANDHELD_GAME") {
-      setHandheldCartridge((cur) => {
-        const nextIdx = (HANDHELD_CARTRIDGES.indexOf(cur) + 1) % HANDHELD_CARTRIDGES.length;
-        const nextCart = HANDHELD_CARTRIDGES[nextIdx] ?? "changhong";
-        setHandheldPressToken((p) => p + 1);
-        if (audioPlayingRef.current) audioRef.current?.playRetroBlip();
-        showSpatialToast(`${copy.tCartridgePrefix}: ${CARTRIDGE_TITLES[nextCart]}`);
-        return nextCart;
-      });
-      return;
-    }
-
     if (alreadyFocused && id === "DESK_PHONE_CELENGAN") {
       setCelenganTab((cur) => {
         const nextIdx = (CELENGAN_SCREEN_TABS.indexOf(cur) + 1) % CELENGAN_SCREEN_TABS.length;
@@ -353,6 +379,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       return;
     }
 
+    setMonitorPortalOpen(false);
     const spec = DESK_PROPS[id];
     switch (spec.kind) {
       case "drawer": setSelectedPropId(id); break;
@@ -361,10 +388,14 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       case "toggle-theme": toggleTheme(); break;
       case "greet": triggerSayHi(); setSelectedPropId(id); break;
     }
-  }, [copy.tCartridgePrefix, handleChangeWatchMode, toggleAudio, toggleLamp, toggleTheme, triggerSayHi]);
+  }, [handleChangeWatchMode, toggleAudio, toggleLamp, toggleTheme, triggerSayHi]);
 
   const handleStartTour = useCallback(() => {
-    setShowHint(false); setShowLegend(false); setSelectedPropId(null); setTourStep(0);
+    setShowHint(false);
+    setShowLegend(false);
+    setMonitorPortalOpen(false);
+    setSelectedPropId(null);
+    setTourStep(0);
   }, []);
 
   const handleTourStep = useCallback((delta: -1 | 1) => {
@@ -380,7 +411,10 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     if (tourStep === null) return;
     const stop = DESK_TOUR_STOPS[tourStep];
     setTourStep(null);
-    if (stop?.propId) setSelectedPropId(stop.propId);
+    if (stop?.propId) {
+      setMonitorPortalOpen(false);
+      setSelectedPropId(stop.propId);
+    }
   }, [tourStep]);
 
   useEffect(() => {
@@ -388,7 +422,16 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)) return;
-      if (event.key === "Escape") { setShowLegend(false); setTourStep(null); setSelectedPropId(null); return; }
+      if (event.key === "Escape") {
+        setShowLegend(false);
+        if (monitorPortalOpenRef.current) {
+          setMonitorPortalOpen(false);
+          return;
+        }
+        setTourStep(null);
+        setSelectedPropId(null);
+        return;
+      }
       if (event.key === "?") { setShowLegend((v) => !v); return; }
       if (tourStep !== null) {
         if (event.key === "ArrowLeft") { event.preventDefault(); handleTourStep(-1); }
@@ -409,8 +452,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
 
   const activeTourStop = tourStep !== null ? DESK_TOUR_STOPS[tourStep] : null;
   const effectivePropId = activeTourStop ? activeTourStop.propId : selectedPropId;
-  const monitorPortalOpen = tourStep === null && selectedPropId === "DESK_MONITOR_ARISU";
-  const drawerProp = tourStep === null && selectedPropId && !monitorPortalOpen ? DESK_PROPS[selectedPropId] : null;
+  const isMonitorFocused = tourStep === null && selectedPropId === "DESK_MONITOR_ARISU";
+  const drawerProp = tourStep === null && selectedPropId && selectedPropId !== "DESK_MONITOR_ARISU" ? DESK_PROPS[selectedPropId] : null;
   const drawerIdx = selectedPropId ? DRAWER_PROPS.findIndex((p) => p.id === selectedPropId) : -1;
   const tourPosition = drawerIdx >= 0 ? `${String(drawerIdx + 1).padStart(2, "0")} / ${String(DRAWER_PROPS.length).padStart(2, "0")}` : undefined;
 
@@ -418,16 +461,27 @@ export function DeskExperience({ locale }: { locale: Locale }) {
     <section className="desk-studio-theme relative h-dvh w-full overflow-hidden bg-[var(--desk-bg)] text-[var(--desk-ink)]">
       <div className="absolute inset-0">
         <DeskSceneLoader
-          locale={locale} isDark={isDark} lampOn={lampOn} rainEnabled={rainEnabled} audioPlaying={audioPlaying}
-          selectedPropId={effectivePropId} cameraPreset={cameraPreset}
-          focusOffsetMode={tourStep !== null || monitorPortalOpen ? "center" : "drawer"}
-          resetToken={resetToken} figurineNodToken={figurineNodToken}
+          locale={locale}
+          isDark={isDark}
+          lampOn={lampOn}
+          rainEnabled={rainEnabled}
+          audioPlaying={audioPlaying}
+          selectedPropId={effectivePropId}
+          cameraPreset={cameraPreset}
+          focusOffsetMode={tourStep !== null || isMonitorFocused ? "center" : "drawer"}
+          resetToken={resetToken}
+          figurineNodToken={figurineNodToken}
           watchMode={watchMode}
-          celenganTab={celenganTab} celenganBonus={celenganBonus} celenganPulseToken={celenganPulseToken}
-          handheldCartridge={handheldCartridge} handheldPressToken={handheldPressToken}
-          onSelectProp={handleSelectProp} onHoverProp={setHoveredPropId}
+          celenganTab={celenganTab}
+          celenganBonus={celenganBonus}
+          celenganPulseToken={celenganPulseToken}
+          monitorTab={monitorTab}
+          onMonitorScreenBounds={setMonitorScreenBounds}
+          onSelectProp={handleSelectProp}
+          onHoverProp={setHoveredPropId}
           onKeyThock={() => audioRef.current?.playKeyThock()}
-          onModeFallback={setIsFallback} onFirstInteraction={() => setShowHint(false)}
+          onModeFallback={setIsFallback}
+          onFirstInteraction={() => setShowHint(false)}
         />
       </div>
 
@@ -438,12 +492,12 @@ export function DeskExperience({ locale }: { locale: Locale }) {
       />
 
       {isFallback ? (
-        <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 z-20 mx-auto max-w-xl rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] px-4 py-2.5 text-center text-xs text-[var(--desk-ink)] backdrop-blur-md">
+        <div role="status" className="pointer-events-auto absolute inset-x-4 top-20 z-20 mx-auto max-w-lg rounded-xl border border-[var(--desk-border)] bg-[var(--desk-panel)] px-4 py-2.5 text-center text-xs text-[var(--desk-ink)] backdrop-blur-md">
           {copy.fallback}
         </div>
       ) : null}
 
-      {tourStep === null && drawerProp === null && !monitorPortalOpen ? (
+      {tourStep === null && drawerProp === null && !isMonitorFocused ? (
         <>
           <DeskUtilityRail
             copy={copy} isDark={isDark} lampOn={lampOn} rainEnabled={rainEnabled}
@@ -466,22 +520,48 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         />
       ) : null}
 
+      {/* Zoomed-in interactive 3D monitor screen UI (before opening full-screen modal) */}
+      <DeskMonitorScreenUi
+        open={isMonitorFocused && !monitorPortalOpen}
+        bounds={monitorScreenBounds}
+        locale={locale}
+        activeTab={monitorTab}
+        onChangeTab={setMonitorTab}
+        onExpandFull={() => setMonitorPortalOpen(true)}
+        onCloseZoom={() => setSelectedPropId(null)}
+        onSelectOtherProp={(id) => {
+          setMonitorPortalOpen(false);
+          setSelectedPropId(id);
+        }}
+      />
+
+      {/* Full-screen portfolio modal opened ONLY by clicking "Click to Explore Full Portfolio" */}
       <DeskMonitorPortal
-        open={monitorPortalOpen}
+        open={isMonitorFocused && monitorPortalOpen}
         locale={locale}
         isDark={isDark}
-        onClose={() => setSelectedPropId(null)}
-        onSelectOtherProp={(id) => setSelectedPropId(id)}
+        activeTab={monitorTab}
+        onChangeTab={setMonitorTab}
+        onClose={() => setMonitorPortalOpen(false)}
+        onSelectOtherProp={(id) => {
+          setMonitorPortalOpen(false);
+          setSelectedPropId(id);
+        }}
       />
 
       <DeskPropDrawer
-        prop={drawerProp} locale={locale} onClose={() => setSelectedPropId(null)}
-        onPrev={() => handleStepProp(-1)} onNext={() => handleStepProp(1)} tourPosition={tourPosition}
-        watchMode={watchMode} onChangeWatchMode={(mode) => handleChangeWatchMode(mode, false)}
-        celenganTab={celenganTab} celenganBonus={celenganBonus}
-        onChangeCelenganTab={handleChangeCelenganTab} onSimulateCelenganAdd={handleSimulateCelenganAdd}
-        handheldCartridge={handheldCartridge}
-        onChangeHandheldCartridge={(cart) => handleChangeHandheldCartridge(cart, false)}
+        prop={drawerProp}
+        locale={locale}
+        onClose={() => setSelectedPropId(null)}
+        onPrev={() => handleStepProp(-1)}
+        onNext={() => handleStepProp(1)}
+        tourPosition={tourPosition}
+        watchMode={watchMode}
+        onChangeWatchMode={(mode) => handleChangeWatchMode(mode, false)}
+        celenganTab={celenganTab}
+        celenganBonus={celenganBonus}
+        onChangeCelenganTab={handleChangeCelenganTab}
+        onSimulateCelenganAdd={handleSimulateCelenganAdd}
         onTriggerSayHi={triggerSayHi}
       />
     </section>

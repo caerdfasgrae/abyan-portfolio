@@ -38,8 +38,8 @@ const CHORD_LOOP: readonly ChordVoicing[] = [
 const FURIN_NOTES: readonly number[] = [1318.51, 1567.98, 1975.53, 2349.32];
 const CFG = {
   chordMs: 3200, chimeMinMs: 7000, chimeSpanMs: 5000, fadeSec: 0.35, xfadeSec: 0.8,
-  master: 0.24, piano: 0.44, rain: 0.34, rainDarkHz: 680, rainLightHz: 420,
-  breeze: 0.16, vinyl: 0.045, silent: 0.0001,
+  master: 0.24, piano: 0.66, rain: 0.15, rainDarkHz: 560, rainLightHz: 420,
+  breeze: 0.11, vinyl: 0.045, silent: 0.0001,
 } as const;
 
 const drop = (nodes: readonly AudioNode[]) => nodes.forEach((n) => n.disconnect());
@@ -214,15 +214,15 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
 
     // Gentle warm bass root note
     const bFilt = makeFilter(ctx, "lowpass", 380, 0.7, t0, 200, dur);
-    const bEnv = makeEnv(ctx, t0, 0.06, 0.135, dur, [0.72, 0.072]);
-    const bHarmG = makeGain(ctx, 0.11, t0);
+    const bEnv = makeEnv(ctx, t0, 0.06, 0.18, dur, [0.72, 0.095]);
+    const bHarmG = makeGain(ctx, 0.12, t0);
     chain(bFilt, bEnv, pianoGain); bHarmG.connect(bFilt);
     const bOsc = spawnOsc(ctx, "sine", bassHz, t0, t0 + dur + 0.06, bFilt);
     const bHarm = spawnOsc(ctx, "triangle", bassHz * 2, t0, t0 + dur + 0.06, bHarmG);
     bOsc.onended = () => drop([bOsc, bHarm, bHarmG, bFilt, bEnv]);
 
     // Warm Rhodes chord notes: bell-tine attack, low-pass sweep & organic strum
-    const peak = 0.16 / Math.max(1, notes.length * 0.48), cutoff = darkMode ? 1160 : 1420;
+    const peak = 0.24 / Math.max(1, notes.length * 0.48), cutoff = darkMode ? 1240 : 1480;
     notes.forEach((hz, idx) => {
       const t = t0 + idx * 0.036 + Math.random() * 0.016;
       const filt = makeFilter(ctx, "lowpass", cutoff, 0.85, t, 450, dur);
@@ -266,7 +266,11 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     if (!active) return false;
     try {
       if (active.ctx.state === "suspended") await active.ctx.resume();
-      if (disposed || graph !== active || active.ctx.state !== "running") return false;
+      const running = !disposed && graph === active && active.ctx.state === "running";
+      if (!running) {
+        playing = false;
+        return false;
+      }
       ramp(active.masterGain.gain, CFG.master, active.ctx.currentTime, CFG.fadeSec);
       applyAmbience(active, CFG.fadeSec);
       if (!playing) {
@@ -319,7 +323,7 @@ export function createDeskLofiAudio(initialDark = true): DeskLofiAudioController
     const now = graph.ctx.currentTime;
     const pianoPanTarget = focus === "lofi" ? 0.0 : focus === "window" ? -0.35 : -0.18;
     const rainPanTarget = focus === "lofi" ? 0.32 : focus === "window" ? 0.0 : 0.08;
-    const rainBoost = focus === "window" ? 1.28 : focus === "lofi" ? 0.78 : 1.0;
+    const rainBoost = focus === "window" ? 1.12 : focus === "lofi" ? 0.85 : 1.0;
     try {
       if (graph.pianoPan) ramp(graph.pianoPan.pan, pianoPanTarget, now, 0.5);
       if (graph.rainPan) ramp(graph.rainPan.pan, rainPanTarget, now, 0.5);

@@ -226,14 +226,14 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       id: "Arisu AI",
     },
     tagline: {
-      en: "Open-source Windows MCP computer use, local YAML+MCP workflow engine, 3D VRM, and smartwatch R&D",
+      en: "Open-source Windows MCP computer use, local YAML+MCP workflow runner, 3D VRM, and smartwatch R&D",
       ja: "オープンソースのWindows MCP操作・ローカルYAML+MCP自動化・3D VRM・スマートウォッチ試作",
-      id: "Ekosistem asisten AI lokal: Windows MCP Computer Use, mesin alur YAML+MCP, 3D VRM, dan riset smartwatch",
+      id: "Asisten AI lokal: Windows MCP Computer Use, workflow runner YAML+MCP, 3D VRM, dan riset smartwatch",
     },
     summary: {
-      en: "My personal AI engineering suite—now with two public open-source releases: arisu-computer-use (Windows UIA + Native Chrome CDP + zero-credit Arisu Lens extractor) and arisu-flow (local-first YAML+MCP workflow engine with Web Studio UI), alongside a 3D VRM viewer and an Amazfit smartwatch prototype.",
+      en: "My personal AI tools, including two public open-source releases: arisu-computer-use (Windows UIA + Native Chrome CDP + zero-credit Arisu Lens extractor) and arisu-flow (local-first YAML+MCP workflow runner with Web Studio UI), plus a 3D VRM viewer and an Amazfit smartwatch prototype.",
       ja: "個人用AIツール群として開発し、2つの主要モジュールをオープンソース公開しています。Windows UIA・Chrome CDP・クレジット不要のWeb抽出を備えたarisu-computer-useと、ローカル動作のYAML+MCPワークフロー基盤arisu-flowに加え、3D VRMビューアや開発中のAmazfit版を含みます。",
-      id: "Rangkaian asisten AI pribadi yang dua modul utamanya sudah dirilis open-source: arisu-computer-use (kontrol Windows UIA + Chrome CDP + ekstraktor web/YouTube Arisu Lens tanpa kredit API) dan arisu-flow (mesin otomasi lokal YAML+MCP lengkap dengan Web Studio UI), berdampingan dengan viewer 3D VRM dan prototipe smartwatch Amazfit.",
+      id: "Kumpulan tools AI pribadi dengan dua rilis open-source publik: arisu-computer-use (kontrol Windows UIA + Chrome CDP + ekstraktor web/YouTube Arisu Lens tanpa kredit API) dan arisu-flow (workflow runner lokal YAML+MCP dengan Web Studio UI), plus viewer 3D VRM dan prototipe smartwatch Amazfit.",
     },
     stack: [
       "Python",
@@ -244,9 +244,9 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
       "Zepp OS (WIP)",
     ],
     story: {
-      en: "I wanted one local-first assistant setup that works across the things I actually use—without burning cloud API credits on routine web reads or automations. Shipping arisu-computer-use and arisu-flow as open-source plugins pushed me to harden safety guardrails, UIA reliability, and real end-to-end stdio tests.",
+      en: "I wanted one local-first assistant setup that works across the things I actually use, without burning cloud API credits on routine web reads or automations. Shipping arisu-computer-use and arisu-flow as open-source plugins pushed me to harden safety guardrails, UIA reliability, and real end-to-end stdio tests.",
       ja: "普段使うPC作業や情報収集を、クラウドAPI課金に頼らずローカル中心で回せる環境を目指して作りました。arisu-computer-useとarisu-flowをオープンソースとして公開する過程で、安全ガードレールやUIA制御の安定性、実環境でのstdio結合テストを徹底しました。",
-      id: "Berawal dari kebutuhan asisten lokal yang langsung berguna di rutinitas harian tanpa boros kredit API untuk baca web atau otomasi. Merilis arisu-computer-use dan arisu-flow sebagai proyek open-source melatih saya merapikan pagar keamanan lokal, kestabilan UIA/CDP, dan pengujian stdio menyeluruh.",
+      id: "Berawal dari kebutuhan asisten lokal yang langsung kepakai di rutinitas harian tanpa boros kredit API untuk baca web atau otomasi. Merilis arisu-computer-use dan arisu-flow sebagai proyek open-source melatih saya merapikan pengaman lokal, kestabilan UIA/CDP, dan pengujian stdio menyeluruh.",
     },
     capabilities: {
       en: [
@@ -262,9 +262,9 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
         "Arisu Watch（Amazfit / Zepp OS・開発中）：腕時計での音声TTS応答を試作中。BLE音声転送の安定化と小画面UI改修を継続中。",
       ],
       id: [
-        "arisu-computer-use (Open-Source MCP): otomasi UI-tree Windows, fast-lane Chrome CDP lokal, HUD 2D desktop, serta Arisu Lens v3 untuk baca web/YouTube/GitHub tanpa kredit API.",
-        "arisu-flow (Open-Source v0.2): mesin alur kerja YAML lokal dengan jembatan mcp.call universal, langkah LLM BYOK opsional, notifikasi Telegram/email, serta antarmuka Web Studio lokal.",
-        "Arisu 3D & Perkakas Kualitas: viewer karakter @pixiv/three-vrm ringan untuk GPU 2 GB VRAM dan skrip audit aksesibilitas UI design-forge.",
+        "arisu-computer-use (Open-Source MCP): otomasi UI-tree Windows, fast-lane Chrome CDP lokal, HUD 2D desktop, dan Arisu Lens v3 untuk baca web/YouTube/GitHub tanpa kredit API.",
+        "arisu-flow (Open-Source v0.2): workflow runner YAML lokal dengan mcp.call universal, langkah LLM BYOK opsional, notifikasi Telegram/email, dan tampilan Web Studio lokal.",
+        "Arisu 3D & Audit UI: viewer karakter @pixiv/three-vrm ringan untuk GPU 2 GB VRAM dan skrip cek aksesibilitas UI design-forge.",
         "Arisu Watch (Amazfit / Zepp OS, masih dikerjakan): eksperimen asisten suara TTS di jam tangan; kestabilan transfer BLE dan tata letak layar kecil masih terus dibenahi.",
       ],
     },
@@ -382,7 +382,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
           title: {
             en: "design-forge Gate",
             ja: "design-forge 品質検査",
-            id: "Perkakas design-forge",
+            id: "Skrip design-forge",
           },
           subtitle: {
             en: "Anti-slop & WCAG checker",

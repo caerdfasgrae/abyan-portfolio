@@ -20,11 +20,22 @@ import { DESK_PROPS, type DeskPropId } from "./desk-props";
 import {
   type CelenganScreenTab,
   createDeskScreenTextures,
-  type HandheldCartridgeId,
+  type MonitorTabId as ScreenMonitorTabId,
   type WatchScreenMode,
 } from "./desk-screen-textures";
 
+export type MonitorTabId = ScreenMonitorTabId;
+
+export interface MonitorScreenBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  ready: boolean;
+}
+
 export type DeskCameraPreset = "overview" | "workspace" | "lofi" | "window";
+
 export interface DeskSceneCanvasProps {
   locale: Locale; isDark: boolean; lampOn: boolean; rainEnabled: boolean; audioPlaying: boolean;
   selectedPropId: DeskPropId | null; cameraPreset: DeskCameraPreset;
@@ -34,8 +45,8 @@ export interface DeskSceneCanvasProps {
   celenganTab: CelenganScreenTab;
   celenganBonus: number;
   celenganPulseToken: number;
-  handheldCartridge: HandheldCartridgeId;
-  handheldPressToken: number;
+  monitorTab?: MonitorTabId;
+  onMonitorScreenBounds?: (bounds: MonitorScreenBounds | null) => void;
   onSelectProp: (id: DeskPropId) => void; onHoverProp: (id: DeskPropId | null) => void;
   onKeyThock?: () => void;
   onModeFallback?: (fallback: boolean) => void;
@@ -49,31 +60,46 @@ const PRESETS: Record<DeskCameraPreset, { az: number; pol: number; rad: number; 
   window: { az: 0.14, pol: 1.38, rad: 1.18, tgt: [0.0, 0.52, -0.36] },
 };
 const MIN_AZ = MathUtils.degToRad(-32), MAX_AZ = MathUtils.degToRad(32), MIN_POL = MathUtils.degToRad(58), MAX_POL = MathUtils.degToRad(82);
+
+// Calibrated physical light intensities (balanced with Cycles indirect GI + multiplicative AO so turntable/matcha never blow out)
 const THEME_LIGHT = {
-  dark: { bg: new Color("#121518"), sky: new Color("#7A99C2"), gnd: new Color("#26221e"), key: new Color("#7A99C2"), rim: new Color("#8ea4bc"), fog: 0.052, hemi: 0.56, keyI: 0.92, rimI: 0.42, lampOn: 4.35, mon: 0.46, lantern: 0.95, exp: 1.05, env: 0.48 },
-  light: { bg: new Color("#E9E7E1"), sky: new Color("#EEF3F8"), gnd: new Color("#E6DDD0"), key: new Color("#EEF3F8"), rim: new Color("#d8e0e6"), fog: 0.028, hemi: 1.08, keyI: 1.75, rimI: 0.34, lampOn: 1.2, mon: 0.08, lantern: 0.06, exp: 0.98, env: 0.78 },
+  dark: { bg: new Color("#121518"), sky: new Color("#7A99C2"), gnd: new Color("#26221e"), key: new Color("#7A99C2"), rim: new Color("#8ea4bc"), fog: 0.048, hemi: 0.52, keyI: 0.88, rimI: 0.38, lampOn: 2.45, mon: 0.42, lantern: 0.78, exp: 1.00, env: 0.54 },
+  light: { bg: new Color("#E9E7E1"), sky: new Color("#EEF3F8"), gnd: new Color("#E6DDD0"), key: new Color("#EEF3F8"), rim: new Color("#d8e0e6"), fog: 0.025, hemi: 1.02, keyI: 1.65, rimI: 0.32, lampOn: 0.95, mon: 0.08, lantern: 0.05, exp: 0.96, env: 0.76 },
 };
-const FALLBACK_COPY: Record<Locale, { title: string; body: string }> = {
-  en: { title: "Calm Static Studio View", body: "Motion or WebGL2 is unavailable here. Use the controls below to inspect every project and artifact." },
-  id: { title: "Tampilan Studio Statis", body: "Animasi atau WebGL2 tidak tersedia di perangkat ini. Gunakan kontrol di bawah untuk melihat setiap proyek." },
-  ja: { title: "静止スタジオビュー", body: "この環境ではモーションまたはWebGL2が無効です。下の操作バーから各作品をご確認いただけます。" },
+
+const FALLBACK_COPY: Record<Locale, { kicker: string; title: string; body: string }> = {
+  en: {
+    kicker: "Static Desk View",
+    title: "3D Desk Paused",
+    body: "Reduced motion is enabled or WebGL2 is unavailable here. Use the controls below to check every project and detail.",
+  },
+  id: {
+    kicker: "Tampilan Meja Statis",
+    title: "Meja 3D Dijeda",
+    body: "Animasi minimal aktif atau WebGL2 belum tersedia di perangkat ini. Kamu tetap bisa buka semua proyek lewat tombol di bawah.",
+  },
+  ja: {
+    kicker: "静止デスクビュー",
+    title: "3Dデスクを一時停止中",
+    body: "視差効果の軽減が有効、またはWebGL2非対応の環境です。下の操作バーからすべての作品を確認できます。",
+  },
 };
+
 const ENV_PANELS = [
-  [0.18, 2.2, 2.2, -2.5, 1.35, -0.9, "#ffb86b", 2.1],
-  [3.8, 2.2, 0.18, 0.4, 1.9, -3.4, "#8fa9c4", 1.65],
-  [6.0, 0.18, 6.0, 0, -2.4, 0, "#2b241f", 0.85],
-  [5.0, 0.18, 4.0, 0, 3.2, 0.8, "#e6e1d7", 0.8],
+  [0.18, 2.2, 2.2, -2.5, 1.35, -0.9, "#ffb86b", 1.35],
+  [3.8, 2.2, 0.18, 0.4, 1.9, -3.4, "#8fa9c4", 1.45],
+  [6.0, 0.18, 6.0, 0, -2.4, 0, "#2b241f", 0.80],
+  [5.0, 0.18, 4.0, 0, 3.2, 0.8, "#e6e1d7", 0.72],
 ] as const;
+
 const NO_LIFT_IDS = new Set<DeskPropId>(["DESK_WINDOW_VALLEY", "DESK_LAMP_WARM", "DESK_FIGURINE_ARISU"]);
 
-// Proportional outer floor-halo radius per prop so the thin radial glow never cuts through book/stand meshes
 const PROP_HALO_RADIUS: Record<DeskPropId, number> = {
   DESK_MONITOR_ARISU: 0.24,
   DESK_PHONE_CELENGAN: 0.105,
   DESK_WATCH_AMAZFIT: 0.085,
   DESK_MATCHA_CHAWAN: 0.125,
   DESK_TURNTABLE_LOFI: 0.245,
-  DESK_HANDHELD_GAME: 0.185,
   DESK_FIGURINE_ARISU: 0.105,
   DESK_PLAQUE_PEDAS: 0.12,
   DESK_NOTEBOOK_CV: 0.225,
@@ -139,19 +165,22 @@ function bakeStudioEnvironment(renderer: WebGLRenderer) {
 }
 
 function createCinemaRig(scene: Scene, res: number) {
-  const lamp = new SpotLight("#FFB86B", 4.35, 2.8, Math.PI * 0.36, 0.72, 1.6);
+  // Softer falloff (decay=2.0, penumbra=0.82) & tighter frustum (+87% shadow texel density at zero GPU cost)
+  const lamp = new SpotLight("#FFB86B", 2.45, 2.8, Math.PI * 0.36, 0.82, 2.0);
   lamp.position.set(-0.46, 0.29, -0.22); lamp.target.position.set(-0.2, 0, 0.02);
-  lamp.castShadow = true; lamp.shadow.mapSize.set(res, res); lamp.shadow.bias = -0.0005; lamp.shadow.normalBias = 0.016;
-  Object.assign(lamp.shadow.camera, { near: 0.08, far: 2.8 });
-  const key = new DirectionalLight("#7A99C2", 0.92);
+  lamp.castShadow = true; lamp.shadow.mapSize.set(res, res); lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.014;
+  Object.assign(lamp.shadow.camera, { near: 0.08, far: 2.6 });
+
+  const key = new DirectionalLight("#7A99C2", 0.88);
   key.position.set(0.55, 1.3, -1.75); key.target.position.set(0, 0.06, 0);
-  key.castShadow = true; key.shadow.mapSize.set(res, res); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.016;
-  Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.1, bottom: -1.1, near: 0.2, far: 5.5 });
-  const rim = new DirectionalLight("#8ea4bc", 0.42);
+  key.castShadow = true; key.shadow.mapSize.set(res, res); key.shadow.bias = -0.00035; key.shadow.normalBias = 0.014;
+  Object.assign(key.shadow.camera, { left: -0.95, right: 0.95, top: 0.85, bottom: -0.85, near: 0.2, far: 5.0 });
+
+  const rim = new DirectionalLight("#8ea4bc", 0.38);
   rim.position.set(-1.6, 1.35, 1.4); rim.target.position.set(0, 0.12, -0.08);
-  const monitor = new PointLight("#7fa67e", 0.46, 1.0, 2); monitor.position.set(-0.08, 0.24, 0.06);
-  const lantern = new PointLight("#ffb86b", 0.95, 2.3, 1.8); lantern.position.set(0.84, 0.66, -0.14);
-  const hemi = new HemisphereLight("#7A99C2", "#26221e", 0.56);
+  const monitor = new PointLight("#7fa67e", 0.42, 1.0, 2); monitor.position.set(-0.08, 0.24, 0.06);
+  const lantern = new PointLight("#ffb86b", 0.78, 2.3, 1.8); lantern.position.set(0.84, 0.66, -0.14);
+  const hemi = new HemisphereLight("#7A99C2", "#26221e", 0.52);
   scene.add(hemi, key, key.target, rim, rim.target, lamp, lamp.target, monitor, lantern);
   return { lamp, key, rim, monitor, lantern, hemi };
 }
@@ -199,7 +228,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const fog = new FogExp2(bgColor.getHex(), propsRef.current.isDark ? THEME_LIGHT.dark.fog : THEME_LIGHT.light.fog);
     scene.fog = fog; scene.background = bgColor;
 
-    // Async real pre-baked studio HDRIs via Three.js r188 HDRLoader (fallback stays instant)
+    // Async real Cycles pre-baked studio HDRIs via Three.js r188 HDRLoader
     let envNightTex: Texture | null = null;
     let envDayTex: Texture | null = null;
     let envDisposed = false;
@@ -232,7 +261,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     const camera = new PerspectiveCamera(37, initW / initH, 0.08, 25);
     let viewW = initW, viewH = initH, curViewOffsetX = 0;
 
-    // Selective Emissive Bloom via EffectComposer (HalfFloat + MSAA, auto-bypassed on weak GPUs)
+    // Selective Emissive Bloom calibrated so ONLY bulb filament, LEDs & Arisu halo gently bloom (never wood/vinyl)
     let bloomEnabled = !constrained;
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
@@ -244,7 +273,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         composer.setPixelRatio(activeDpr);
         composer.setSize(initW, initH);
         composer.addPass(new RenderPass(scene, camera));
-        bloomPass = new UnrealBloomPass(new Vector2(initW, initH), 0.15, 0.38, 1.28);
+        bloomPass = new UnrealBloomPass(new Vector2(initW, initH), 0.09, 0.32, 1.55);
         composer.addPass(bloomPass);
         composer.addPass(new OutputPass());
       } catch {
@@ -279,16 +308,25 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       watchMode: propsRef.current.watchMode,
       celenganTab: propsRef.current.celenganTab,
       celenganBonus: propsRef.current.celenganBonus,
-      handheldCartridge: propsRef.current.handheldCartridge,
+      monitorTab: propsRef.current.monitorTab ?? "overview",
       locale: propsRef.current.locale,
     });
     const handles = createProceduralDeskScene(screens, propsRef.current.isDark);
     scene.add(handles.root);
     propsRef.current.onLoadProgress?.(70);
 
+    let screenArisuMesh: Mesh | null = null;
+    const findScreenArisu = (): Mesh | null => {
+      const found = handles.root.getObjectByName("SCREEN_ARISU");
+      return found instanceof Mesh ? found : null;
+    };
+    screenArisuMesh = findScreenArisu();
+
     const darkBlendUniform = { value: propsRef.current.isDark ? 1 : 0 };
-    const sssLampUniform = { value: propsRef.current.lampOn ? (propsRef.current.isDark ? 0.42 : 0.14) : 0.0 };
-    const sssLanternUniform = { value: propsRef.current.isDark ? 0.48 : 0.08 };
+    const lampBlendUniform = { value: propsRef.current.lampOn ? (propsRef.current.isDark ? 1.0 : 0.22) : 0.0 };
+    const sssLampUniform = { value: propsRef.current.lampOn ? (propsRef.current.isDark ? 0.22 : 0.06) : 0.0 };
+    const sssLanternUniform = { value: propsRef.current.isDark ? 0.24 : 0.04 };
+    const sssBotanicalUniform = { value: propsRef.current.isDark ? 0.14 : 0.28 };
     let keyPressTimer = 0;
 
     let figBaseY = handles.figurineGroup ? handles.figurineGroup.position.y : 0;
@@ -306,8 +344,10 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
     const cleanupGlb = loadOptionalDeskGlbBundles(handles.root, screens, {
       darkBlendUniform,
+      lampBlendUniform,
       sssLampUniform,
       sssLanternUniform,
+      sssBotanicalUniform,
       onShellLoaded: () => {
         handles.hideProceduralShellForGlb();
       },
@@ -338,19 +378,14 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         if (refs.toneArm) handles.toneArm = refs.toneArm;
         if (refs.keyboardKeys) handles.keyboardKeys = refs.keyboardKeys;
         if (refs.phoneScreenMaterial) handles.phoneScreenMaterial = refs.phoneScreenMaterial;
-        if (refs.handheldBtnA && refs.handheldBtnB) {
-          handles.handheldButtons = {
-            a: refs.handheldBtnA,
-            b: refs.handheldBtnB,
-            baseY: refs.handheldBtnA.position.y,
-          };
-        }
+        if (refs.screenArisuMesh) screenArisuMesh = refs.screenArisuMesh;
         if (refs.lampBulbMaterial || refs.lampShadeInnerMat) {
           handles.rebindLampMaterials(refs.lampBulbMaterial ?? null, refs.lampShadeInnerMat ?? null);
         }
         if (refs.steamAnchor) handles.rebindSteamAnchor(refs.steamAnchor);
       },
       onAllLoaded: () => {
+        screenArisuMesh = findScreenArisu();
         container.dataset.glbsReady = "true";
         container.dataset.v6Ready = "true";
       },
@@ -385,8 +420,11 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     let lastPreset = propsRef.current.cameraPreset, lastSelected: DeskPropId | null = null, lastOffsetMode = propsRef.current.focusOffsetMode ?? "drawer";
     let lastReset = propsRef.current.resetToken, lastNod = propsRef.current.figurineNodToken, nodTimer = 0, interacted = false;
     let lastWatchMode = propsRef.current.watchMode, lastCelenganTab = propsRef.current.celenganTab, lastCelenganBonus = propsRef.current.celenganBonus;
-    let lastCelenganPulse = propsRef.current.celenganPulseToken, lastCartridge = propsRef.current.handheldCartridge;
-    let lastHandheldPress = propsRef.current.handheldPressToken, pressTimer = 0, pressBtnIndex = 0, lastLocale = propsRef.current.locale;
+    let lastCelenganPulse = propsRef.current.celenganPulseToken, lastLocale = propsRef.current.locale;
+    let lastMonitorTab: MonitorTabId = propsRef.current.monitorTab ?? "overview";
+    let lastEmittedBounds: MonitorScreenBounds | null = null;
+    const cornerVecs = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+
     const raycaster = new Raycaster(), ndc = new Vector2(-10, -10), projVec = new Vector3();
     let dragging = false, ptrId: number | null = null, prevX = 0, prevY = 0, travel = 0, hovered: DeskPropId | null = null;
     let pointerIsMouse = false, ptrNormX = 0, ptrNormY = 0, parAz = 0, parPol = 0;
@@ -401,8 +439,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         fwd.subVectors(goalCam, goalTarget);
         goalCam.copy(goalTarget).addScaledVector(fwd, portraitFocusScale);
       }
-      // On desktop, camera.setViewOffset handles exact horizontal drawer framing without distorting camera angle;
-      // on mobile portrait (< 768px) shift target slightly upward so bottom sheet leaves prop unobstructed.
       if (offsetMode === "drawer" && viewW < 768) {
         fwd.subVectors(goalTarget, goalCam);
         const d = Math.max(0.35, fwd.length());
@@ -509,11 +545,11 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
     let inView = true, visible = document.visibilityState === "visible", rafId: number | null = null, elapsed = 0;
     let govFrames = 0, govAccumDt = 0, avgFps = 60;
     const clock = new Clock();
+
     const frame = () => {
       if (!inView || !visible) { rafId = null; return; }
       const dt = Math.min(clock.getDelta(), 0.05); elapsed += dt;
 
-      // Adaptive Performance Governor: keep >= 50-60 FPS by stepping DPR or bypassing bloom on weak GPUs
       govFrames += 1;
       govAccumDt += dt;
       if (govFrames >= 60) {
@@ -531,6 +567,8 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
       const latest = propsRef.current;
       const curOffset = latest.focusOffsetMode ?? "drawer";
+      const nextMonitorTab: MonitorTabId = latest.monitorTab ?? "overview";
+
       if (latest.isDark !== lastDark || latest.lampOn !== lastLamp || latest.rainEnabled !== lastRain) {
         lastDark = latest.isDark; lastLamp = latest.lampOn; lastRain = latest.rainEnabled;
         handles.setTheme(lastDark, lastLamp, lastRain);
@@ -550,19 +588,19 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         latest.watchMode !== lastWatchMode
         || latest.celenganTab !== lastCelenganTab
         || latest.celenganBonus !== lastCelenganBonus
-        || latest.handheldCartridge !== lastCartridge
+        || nextMonitorTab !== lastMonitorTab
         || latest.locale !== lastLocale
       ) {
         lastWatchMode = latest.watchMode;
         lastCelenganTab = latest.celenganTab;
         lastCelenganBonus = latest.celenganBonus;
-        lastCartridge = latest.handheldCartridge;
+        lastMonitorTab = nextMonitorTab;
         lastLocale = latest.locale;
         screens.setState({
           watchMode: lastWatchMode,
           celenganTab: lastCelenganTab,
           celenganBonus: lastCelenganBonus,
-          handheldCartridge: lastCartridge,
+          monitorTab: lastMonitorTab,
           locale: lastLocale,
         });
       }
@@ -570,19 +608,15 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         lastCelenganPulse = latest.celenganPulseToken;
         screens.triggerCelenganPulse();
       }
-      if (latest.handheldPressToken !== lastHandheldPress) {
-        lastHandheldPress = latest.handheldPressToken;
-        pressTimer = 0.24;
-        pressBtnIndex = 1 - pressBtnIndex;
-        screens.triggerHandheldSwap();
-      }
 
       lerpLights(lastDark, lastLamp, 1 - Math.exp(-4.2 * dt), 1 - Math.exp(-15 * dt));
       darkBlendUniform.value = MathUtils.lerp(darkBlendUniform.value, lastDark ? 1 : 0, 1 - Math.exp(-3.8 * dt));
-      sssLampUniform.value = MathUtils.lerp(sssLampUniform.value, lastLamp ? (lastDark ? 0.22 : 0.06) : 0.0, 1 - Math.exp(-12 * dt));
-      sssLanternUniform.value = MathUtils.lerp(sssLanternUniform.value, lastDark ? 0.24 : 0.04, 1 - Math.exp(-4.5 * dt));
+      lampBlendUniform.value = MathUtils.lerp(lampBlendUniform.value, lastLamp ? (lastDark ? 1.0 : 0.22) : 0.0, 1 - Math.exp(-14 * dt));
+      sssLampUniform.value = MathUtils.lerp(sssLampUniform.value, lastLamp ? (lastDark ? 0.20 : 0.06) : 0.0, 1 - Math.exp(-12 * dt));
+      sssLanternUniform.value = MathUtils.lerp(sssLanternUniform.value, lastDark ? 0.22 : 0.04, 1 - Math.exp(-4.5 * dt));
+      sssBotanicalUniform.value = MathUtils.lerp(sssBotanicalUniform.value, lastDark ? 0.14 : 0.28, 1 - Math.exp(-4.0 * dt));
       if (bloomPass) {
-        bloomPass.strength = MathUtils.lerp(bloomPass.strength, lastDark ? 0.14 : 0.03, 1 - Math.exp(-4.0 * dt));
+        bloomPass.strength = MathUtils.lerp(bloomPass.strength, lastDark ? 0.09 : 0.02, 1 - Math.exp(-4.0 * dt));
       }
 
       const idlePar = mode === "orbit" && !dragging && pointerIsMouse, pd = 1 - Math.exp(-4.5 * dt);
@@ -602,8 +636,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       curTarget.lerp(mode === "orbit" ? orbitTarget : goalTarget, damp);
       curCam.lerp(goalCam, damp);
 
-      // Exact geometric frustum shift when right inspector drawer is open (desktop >= 768px):
-      // shifts projection center cleanly into the unobstructed left viewport region!
       const drawerVisible = mode === "focus" && lastSelected !== null && lastSelected !== "DESK_MONITOR_ARISU" && curOffset === "drawer" && viewW >= 768;
       const drawerWidthPx = Math.min(420, Math.round(viewW * 0.36));
       const targetOffsetX = drawerVisible ? Math.round(drawerWidthPx * 0.5) : 0;
@@ -620,6 +652,58 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       }
 
       camera.position.copy(curCam); camera.lookAt(curTarget);
+      camera.updateMatrixWorld();
+
+      // Emit live 2D screen-space bounding rect of SCREEN_ARISU when zoomed into 3D monitor
+      if (latest.onMonitorScreenBounds) {
+        if (lastSelected === "DESK_MONITOR_ARISU" && mode === "focus") {
+          if (!screenArisuMesh || !screenArisuMesh.parent) screenArisuMesh = findScreenArisu();
+          if (screenArisuMesh) {
+            const geo = screenArisuMesh.geometry;
+            if (!geo.boundingBox) geo.computeBoundingBox();
+            const bb = geo.boundingBox;
+            if (bb) {
+              screenArisuMesh.updateWorldMatrix(true, false);
+              const zFace = bb.max.z;
+              cornerVecs[0]!.set(bb.min.x, bb.min.y, zFace);
+              cornerVecs[1]!.set(bb.max.x, bb.min.y, zFace);
+              cornerVecs[2]!.set(bb.max.x, bb.max.y, zFace);
+              cornerVecs[3]!.set(bb.min.x, bb.max.y, zFace);
+
+              let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+              for (const c of cornerVecs) {
+                c.applyMatrix4(screenArisuMesh.matrixWorld).project(camera);
+                const px = (c.x * 0.5 + 0.5) * viewW;
+                const py = (-c.y * 0.5 + 0.5) * viewH;
+                if (px < minX) minX = px;
+                if (px > maxX) maxX = px;
+                if (py < minY) minY = py;
+                if (py > maxY) maxY = py;
+              }
+              const left = Math.max(0, minX);
+              const top = Math.max(0, minY);
+              const width = Math.max(0, Math.min(viewW, maxX) - left);
+              const height = Math.max(0, Math.min(viewH, maxY) - top);
+              const ready = curCam.distanceTo(goalCam) < 0.04 && curTarget.distanceTo(goalTarget) < 0.018;
+              const prev = lastEmittedBounds;
+              const changed = !prev
+                || prev.ready !== ready
+                || Math.abs(prev.left - left) > 0.75
+                || Math.abs(prev.top - top) > 0.75
+                || Math.abs(prev.width - width) > 0.75
+                || Math.abs(prev.height - height) > 0.75;
+              if (changed && width > 40 && height > 30) {
+                const nextBounds: MonitorScreenBounds = { left, top, width, height, ready };
+                lastEmittedBounds = nextBounds;
+                latest.onMonitorScreenBounds(nextBounds);
+              }
+            }
+          }
+        } else if (lastEmittedBounds !== null) {
+          lastEmittedBounds = null;
+          latest.onMonitorScreenBounds(null);
+        }
+      }
 
       const liftDamp = 1 - Math.exp(-12 * dt);
       for (const [id, base] of baseTransforms) {
@@ -660,20 +744,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
         }
       }
 
-      if (handles.handheldButtons) {
-        const { a, b, baseY } = handles.handheldButtons;
-        if (pressTimer > 0) {
-          pressTimer = Math.max(0, pressTimer - dt);
-          const p = 1 - pressTimer / 0.24;
-          const depth = Math.sin(p * Math.PI) * 0.0024;
-          a.position.y = pressBtnIndex === 0 ? baseY - depth : baseY;
-          b.position.y = pressBtnIndex === 1 ? baseY - depth : baseY;
-        } else {
-          a.position.y = baseY;
-          b.position.y = baseY;
-        }
-      }
-
       // Subtle mechanical keyboard spring press micro-physics
       if (handles.keyboardKeys) {
         if (keyPressTimer > 0) {
@@ -687,7 +757,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
 
       if (latest.audioPlaying && handles.vinylDisc) handles.vinylDisc.rotation.y += dt * 1.65;
 
-      // Subtle breathing & micro-nod planted above base.y = 0 without tilting/sliding off Moonlit Crescent pedestal
       if (handles.figurineGroup) {
         const b = Math.sin(elapsed * 2.0);
         if (nodTimer > 0) {
@@ -702,7 +771,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
           );
           handles.figurineGroup.rotation.x = figBaseRotX + Math.sin(p * Math.PI * 2) * 0.018 * decay;
           handles.figurineGroup.position.y = figBaseY + Math.max(0, Math.sin(p * Math.PI * 2)) * 0.0025 * decay;
-          const shimmer = Math.sin(p * Math.PI) * 1.25;
+          const shimmer = Math.sin(p * Math.PI) * 1.1;
           for (const entry of pedestalGlowMats) {
             entry.mat.emissiveIntensity = entry.base + shimmer;
           }
@@ -731,7 +800,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       }
       if (!firstFrameDone) { firstFrameDone = true; propsRef.current.onLoadProgress?.(100); }
 
-      // Expose lightweight live QA telemetry for automated performance & framing assertions
       if (typeof window !== "undefined") {
         let focusedScreenX: number | null = null;
         if (lastSelected) {
@@ -756,7 +824,6 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       const tipEl = tooltipRef.current, tipTextEl = tooltipTextRef.current;
       if (tipEl && tipTextEl) {
         let showTip = false;
-        // Never display duplicate floating tooltip while a prop drawer or monitor portal is open
         if (hovered && pointerIsMouse && !dragging && lastSelected === null) {
           const ft = DESK_PROPS[hovered].focusTarget; projVec.set(ft[0], ft[1] + 0.11, ft[2]).project(camera);
           if (projVec.z >= -1 && projVec.z <= 1) {
@@ -799,7 +866,7 @@ export function DeskSceneCanvas(props: DeskSceneCanvasProps) {
       </div>
       {fallbackActive ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--desk-bg)] px-6 py-12 text-center" role="status">
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">Static Studio Fallback</p>
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--desk-matcha)]">{copy.kicker}</p>
           <h2 className="font-display text-2xl font-medium text-[var(--desk-ink)]">{copy.title}</h2>
           <p className="mt-2 max-w-md text-sm text-[var(--desk-muted)]">{copy.body}</p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">

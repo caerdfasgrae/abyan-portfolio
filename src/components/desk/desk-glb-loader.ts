@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  NoColorSpace,
   type Object3D,
   SRGBColorSpace,
   type Texture,
@@ -24,18 +25,19 @@ export interface DeskGlbDynamicRefs {
   vinylDisc?: Object3D | null;
   toneArm?: Object3D | null;
   keyboardKeys?: Object3D | null;
-  handheldBtnA?: Mesh | null;
-  handheldBtnB?: Mesh | null;
   lampBulbMaterial?: MeshStandardMaterial | null;
   lampShadeInnerMat?: MeshStandardMaterial | null;
   phoneScreenMaterial?: MeshBasicMaterial | null;
   steamAnchor?: Object3D | null;
+  screenArisuMesh?: Mesh | null;
 }
 
 export interface LoadDeskGlbOptions {
   darkBlendUniform?: { value: number };
+  lampBlendUniform?: { value: number };
   sssLampUniform?: { value: number };
   sssLanternUniform?: { value: number };
+  sssBotanicalUniform?: { value: number };
   onPropReplaced?: (propId: DeskPropId, nextObj: Object3D, prevObj: Object3D | null) => void;
   onShellLoaded?: (shellRoot: Object3D) => void;
   onDynamicRefs?: (refs: DeskGlbDynamicRefs) => void;
@@ -76,7 +78,6 @@ function bindScreenTextures(
     SCREEN_ARISU: screens.arisu,
     SCREEN_CELENGAN: screens.celengan,
     SCREEN_AMAZFIT: screens.amazfit,
-    SCREEN_HANDHELD: screens.handheld,
   };
   let celenganMat: MeshBasicMaterial | null = null;
 
@@ -131,9 +132,13 @@ function patchCraftMaterials(
   obj: Object3D,
   nightLm: Texture | null,
   dayLm: Texture | null,
+  lampLm: Texture | null,
+  aoDeskMap: Texture | null,
   darkBlendUniform: { value: number },
+  lampBlendUniform: { value: number },
   sssLampUniform: { value: number },
   sssLanternUniform: { value: number },
+  sssBotanicalUniform: { value: number },
 ): void {
   const patched = new Set<MeshStandardMaterial>();
   obj.traverse((node) => {
@@ -147,13 +152,27 @@ function patchCraftMaterials(
         && nightLm
         && dayLm
       ) {
-        applyDualLightmapPatch(mat, nightLm, dayLm, darkBlendUniform);
+        applyDualLightmapPatch(
+          mat,
+          nightLm,
+          dayLm,
+          darkBlendUniform,
+          lampLm,
+          lampBlendUniform,
+          aoDeskMap,
+        );
         patched.add(mat);
       } else if (mat.name === "MAT_WASHI_LANTERN") {
         applyFakeTranslucencyPatch(mat, 0xffaa52, sssLanternUniform);
         patched.add(mat);
       } else if (mat.name === "MAT_LAMP_SHADE_EMERALD") {
         applyFakeTranslucencyPatch(mat, 0x3da86e, sssLampUniform);
+        patched.add(mat);
+      } else if (mat.name === "MAT_SUCCULENT_LEAF") {
+        applyFakeTranslucencyPatch(mat, 0x86c27e, sssBotanicalUniform);
+        patched.add(mat);
+      } else if (mat.name === "MAT_BONSAI_FOLIAGE") {
+        applyFakeTranslucencyPatch(mat, 0x62a05e, sssBotanicalUniform);
         patched.add(mat);
       }
     }
@@ -169,8 +188,7 @@ function extractDynamicRefs(obj: Object3D, phoneScreenMaterial: MeshBasicMateria
     else if (node.name === "DESK_TONEARM") refs.toneArm = node;
     else if (node.name === "DESK_KEYBOARD_KEYS") refs.keyboardKeys = node;
     else if (node.name === "ANCHOR_MATCHA_STEAM") refs.steamAnchor = node;
-    else if (node.name === "HANDHELD_BTN_A" && node instanceof Mesh) refs.handheldBtnA = node;
-    else if (node.name === "HANDHELD_BTN_B" && node instanceof Mesh) refs.handheldBtnB = node;
+    else if (node.name === "SCREEN_ARISU" && node instanceof Mesh) refs.screenArisuMesh = node;
     else if (node.name === "LAMP_BULB_EMISSIVE" && node instanceof Mesh) {
       const m = Array.isArray(node.material) ? node.material[0] : node.material;
       if (m instanceof MeshStandardMaterial) refs.lampBulbMaterial = m;
@@ -221,14 +239,15 @@ export function loadOptionalDeskGlbBundles(
     ? { onBundleLoaded: options }
     : (options ?? {});
   const darkBlendUniform = opts.darkBlendUniform ?? { value: 1 };
-  const sssLampUniform = opts.sssLampUniform ?? { value: 0.45 };
-  const sssLanternUniform = opts.sssLanternUniform ?? { value: 0.52 };
+  const lampBlendUniform = opts.lampBlendUniform ?? { value: 1 };
+  const sssLampUniform = opts.sssLampUniform ?? { value: 0.24 };
+  const sssLanternUniform = opts.sssLanternUniform ?? { value: 0.24 };
+  const sssBotanicalUniform = opts.sssBotanicalUniform ?? { value: 0.22 };
 
   const protectedTextures = new Set<Texture>([
     screens.arisu,
     screens.celengan,
     screens.amazfit,
-    screens.handheld,
   ]);
 
   const controller = new AbortController();
@@ -239,7 +258,7 @@ export function loadOptionalDeskGlbBundles(
   let dracoLoader: DRACOLoader | null = null;
   let cancelled = false;
 
-  const loadLightmap = async (url: string): Promise<Texture | null> => {
+  const loadUv1Texture = async (url: string, isSrgb: boolean): Promise<Texture | null> => {
     try {
       const tex = await new TextureLoader().loadAsync(url);
       if (cancelled) {
@@ -248,7 +267,7 @@ export function loadOptionalDeskGlbBundles(
       }
       tex.flipY = false;
       tex.channel = 1;
-      tex.colorSpace = SRGBColorSpace;
+      tex.colorSpace = isSrgb ? SRGBColorSpace : NoColorSpace;
       tex.needsUpdate = true;
       ownedTextures.push(tex);
       protectedTextures.add(tex);
@@ -279,9 +298,11 @@ export function loadOptionalDeskGlbBundles(
       return;
     }
 
-    const [nightLm, dayLm] = await Promise.all([
-      loadLightmap("/textures/desk/lightmap-midnight.webp"),
-      loadLightmap("/textures/desk/lightmap-morning.webp"),
+    const [nightLm, dayLm, lampLm, aoDeskMap] = await Promise.all([
+      loadUv1Texture("/textures/desk/lightmap-midnight.webp", true),
+      loadUv1Texture("/textures/desk/lightmap-morning.webp", true),
+      loadUv1Texture("/textures/desk/lightmap-lamp.webp", true),
+      loadUv1Texture("/textures/desk/ao-desk.webp", false),
     ]);
 
     const loader = new GLTFLoader(manager);
@@ -305,9 +326,13 @@ export function loadOptionalDeskGlbBundles(
             gltf.scene,
             nightLm,
             dayLm,
+            lampLm,
+            aoDeskMap,
             darkBlendUniform,
+            lampBlendUniform,
             sssLampUniform,
             sssLanternUniform,
+            sssBotanicalUniform,
           );
 
           const shellNode = gltf.scene.getObjectByName("DESK_STUDIO_SHELL_V6");

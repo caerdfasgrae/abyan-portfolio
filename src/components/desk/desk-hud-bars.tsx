@@ -8,7 +8,7 @@ import { DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import type { Locale } from "@/i18n";
 
 const FEATURED_IDS: readonly DeskPropId[] = ["DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_WATCH_AMAZFIT"];
-const PROFILE_IDS: readonly DeskPropId[] = ["DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_HANDHELD_GAME", "DESK_FIGURINE_ARISU"];
+const PROFILE_IDS: readonly DeskPropId[] = ["DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_FIGURINE_ARISU"];
 const CAMERA_PRESETS: readonly DeskCameraPreset[] = ["overview", "workspace", "lofi", "window"];
 const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "en", label: "EN" },

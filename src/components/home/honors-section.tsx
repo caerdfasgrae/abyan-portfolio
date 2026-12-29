@@ -1,8 +1,53 @@
 import { ArrowUpRight } from "lucide-react";
 import { CopyInlineButton } from "@/components/ui/copy-inline-button";
-import type { Dictionary } from "@/i18n";
+import type { Dictionary, Locale } from "@/i18n";
+
+const HONORS_META: Record<
+  Locale,
+  {
+    kicker: string;
+    nationalBadge: string;
+    rankLabel: string;
+    publicLabel: string;
+    copiedSuffix: string;
+    copyPrefix: string;
+  }
+> = {
+  en: {
+    kicker: "02 / HONORS & OPEN SOURCE",
+    nationalBadge: "National #1 · 2026",
+    rankLabel: "Rank",
+    publicLabel: "PUBLIC",
+    copiedSuffix: "URL copied",
+    copyPrefix: "Copy GitHub URL for",
+  },
+  id: {
+    kicker: "02 / PRESTASI & OPEN SOURCE",
+    nationalBadge: "Juara 1 Nasional · 2026",
+    rankLabel: "Peringkat",
+    publicLabel: "PUBLIK",
+    copiedSuffix: "link disalin",
+    copyPrefix: "Salin link GitHub",
+  },
+  ja: {
+    kicker: "02 / 受賞・OSS",
+    nationalBadge: "全国第1位 · 2026",
+    rankLabel: "順位",
+    publicLabel: "公開",
+    copiedSuffix: "URLをコピーしました",
+    copyPrefix: "GitHub URLをコピー:",
+  },
+};
+
+function detectLocale(dict: Dictionary): Locale {
+  if (dict.nav.intro === "Profil") return "id";
+  if (dict.nav.intro === "プロフィール") return "ja";
+  return "en";
+}
 
 export function HonorsSection({ dict }: { dict: Dictionary }) {
+  const locale = detectLocale(dict);
+  const meta = HONORS_META[locale];
   const certifications = dict.honors.items.filter((i) => i.kind === "certification");
   const repoCount = String(dict.honors.openSourceItems.length).padStart(2, "0");
 
@@ -14,7 +59,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
         <div data-scroll-reveal>
           <p className="font-mono text-[11px] font-medium tracking-[0.14em] uppercase text-matcha font-tabular">
-            03 / HONORS &amp; OPEN SOURCE
+            {meta.kicker}
           </p>
           <h2 className="mt-2 font-display text-3xl tracking-tight text-ink sm:text-4xl">
             {dict.honors.sectionTitle}
@@ -36,7 +81,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
             <div className="min-w-0 sm:col-span-9">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="inline-flex items-center rounded-full border border-camellia/35 bg-camellia/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-camellia">
-                  National #1 · 2026
+                  {meta.nationalBadge}
                 </span>
                 <span className="font-mono text-xs text-muted">
                   {dict.honors.pedasSubtitle}
@@ -72,7 +117,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
               className="flex items-baseline justify-between border-t border-hairline/80 pt-4 sm:col-span-3 sm:flex-col sm:items-end sm:justify-center sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
             >
               <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted sm:mb-1">
-                Rank
+                {meta.rankLabel}
               </span>
               <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular sm:text-7xl lg:text-[5.25rem]">
                 #1
@@ -91,7 +136,7 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
               {dict.honors.openSourceTitle}
             </h3>
             <span className="font-mono text-[11px] text-muted font-tabular">
-              {repoCount} / PUBLIC
+              {repoCount} / {meta.publicLabel}
             </span>
           </div>
 
@@ -141,8 +186,8 @@ export function HonorsSection({ dict }: { dict: Dictionary }) {
 
                   <CopyInlineButton
                     value={repo.url}
-                    toastText={`${repo.name} URL copied`}
-                    ariaLabel={`Copy ${repo.name} GitHub URL`}
+                    toastText={`${repo.name} ${meta.copiedSuffix}`}
+                    ariaLabel={`${meta.copyPrefix} ${repo.name}`}
                     className="shrink-0"
                   />
                 </li>

@@ -18,25 +18,25 @@ const FOOTER_COPY: Record<
   }
 > = {
   en: {
-    colophonKicker: "Colophon · Contact",
+    colophonKicker: "Contact",
     copyToast: "abyannz2003@gmail.com copied",
     copyAria: "Copy email address",
     backToTop: "Back to top",
-    edition: "Matcha & Rain Monograph · v3.0",
+    edition: "Abyan Nandana Zachary · Portfolio",
   },
   id: {
-    colophonKicker: "Kolofon · Kontak",
+    colophonKicker: "Kontak",
     copyToast: "abyannz2003@gmail.com disalin",
     copyAria: "Salin alamat email",
     backToTop: "Kembali ke atas",
-    edition: "Monograf Matcha & Rain · v3.0",
+    edition: "Portofolio Abyan Nandana Zachary",
   },
   ja: {
-    colophonKicker: "奥付・連絡先",
+    colophonKicker: "連絡先",
     copyToast: "abyannz2003@gmail.com をコピーしました",
     copyAria: "メールアドレスをコピー",
     backToTop: "トップへ戻る",
-    edition: "Matcha & Rain Monograph · v3.0",
+    edition: "アビヤン・ナンダナ・ザカリー · ポートフォリオ",
   },
 };
 

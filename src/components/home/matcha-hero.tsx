@@ -17,25 +17,31 @@ const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
   ],
   id: [
     { value: "PeDaS 2026", label: "Juara 1 Nasional (APTIKOM × PANDI)" },
-    { value: "Saitama, Japan", label: "Magang On-Site 6 Bulan" },
-    { value: "PT Softem", label: "Software Engineer Intern (Java 21 / Spring)" },
+    { value: "Saitama, Jepang", label: "Magang Lapangan 6 Bulan" },
+    { value: "PT Softem", label: "Magang Software Engineer (Java 21 / Spring)" },
   ],
   ja: [
-    { value: "PeDaS 2026", label: "全国1位 (APTIKOM × PANDI)" },
-    { value: "Saitama, Japan", label: "現地インターンシップ 6ヶ月" },
-    { value: "PT Softem", label: "ソフトウェアエンジニアインターン (Java 21 / Spring)" },
+    { value: "PeDaS 2026", label: "全国第1位 (APTIKOM × PANDI)" },
+    { value: "埼玉県・日本", label: "現地インターンシップ 6か月" },
+    { value: "PT Softem", label: "ソフトウェアエンジニア・インターン (Java 21 / Spring)" },
   ],
+};
+
+const HERO_KICKER: Record<Locale, string> = {
+  en: "00 / INTRO",
+  id: "00 / PROFIL",
+  ja: "00 / プロフィール",
 };
 
 const HERO_DESK_CTA: Record<Locale, string> = {
   en: "Explore 3D Desk",
-  id: "Jelajahi Meja 3D",
+  id: "Buka Meja 3D",
   ja: "3Dデスクを見る",
 };
 
 const HERO_SCROLL_CUE: Record<Locale, { label: string; ariaLabel: string }> = {
-  en: { label: "Scroll", ariaLabel: "Scroll to featured systems" },
-  id: { label: "Gulir", ariaLabel: "Gulir ke proyek unggulan" },
+  en: { label: "Scroll", ariaLabel: "Scroll to featured projects" },
+  id: { label: "Gulir", ariaLabel: "Gulir ke proyek utama" },
   ja: { label: "スクロール", ariaLabel: "主要プロジェクトへスクロール" },
 };
 
@@ -62,7 +68,7 @@ export function MatchaHero({ locale, dict }: { locale: Locale; dict: Dictionary 
               aria-hidden="true"
             />
             <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-ink/80">
-              01 / MONOGRAPH
+              {HERO_KICKER[locale]}
             </span>
             <span className="text-ink/35" aria-hidden="true">
               /

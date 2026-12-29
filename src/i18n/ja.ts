@@ -31,7 +31,7 @@ export const ja: Dictionary = {
     primaryCta: "CelenganKitaとArisu AIを見る",
     secondaryCta: "A4経歴書を開く",
     sceneCaption:
-      "静かな朝の抹茶茶畑と穏やかな木漏れ日（Komorebi）・谷霧のライティング演出",
+      "朝の抹茶茶畑とやわらかな陽光・霧の風景",
   },
   work: {
     sectionTitle: "普段から自分で使っている2つの開発",
@@ -42,7 +42,7 @@ export const ja: Dictionary = {
     privateDemoCta: "非公開アプリ · デモを相談",
     archiveTitle: "これまでの主な開発アーカイブ",
     archiveSubtitle:
-      "AR製品研修プロトタイプとSpring Bootバックエンド設計の抜粋（外部ホスティング非依存）。",
+      "AR製品研修プロトタイプとSpring Bootバックエンド開発の記録です。",
     archiveItems: [
       {
         id: "changhong-ar",

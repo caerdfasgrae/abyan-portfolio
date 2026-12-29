@@ -10,33 +10,33 @@ export type { DeskCameraPreset, DeskSceneCanvasProps };
 
 const LOADER_COPY: Record<Locale, { label: string; sub: string; lite: string; resume: string; errTitle: string; errBody: string; stallTitle: string; stallBody: string }> = {
   en: {
-    label: "Preparing Matcha & Rain Studio",
+    label: "Loading 3D Portfolio Desk",
     sub: "Jakarta (WIB) — Saitama (JST)",
     lite: "Switch to Lite Mode",
     resume: "Resume (A4)",
-    errTitle: "3D Studio Temporarily Unavailable",
-    errBody: "WebGL encountered an unexpected error on this device. You can continue comfortably in Lite Mode or reach out directly below.",
-    stallTitle: "3D Studio Taking Longer Than Expected",
-    stallBody: "WebGL appears slow or blocked on this device. You can switch to Lite Mode or use the direct links below.",
+    errTitle: "3D Desk Temporarily Unavailable",
+    errBody: "WebGL hit an unexpected error on this device. You can keep browsing in Lite Mode or reach out below.",
+    stallTitle: "3D Desk Is Taking Longer Than Expected",
+    stallBody: "WebGL looks slow or blocked on this device. You can switch to Lite Mode or use the direct links below.",
   },
   id: {
-    label: "Menyiapkan Studio Matcha & Rain",
+    label: "Menyiapkan Meja Portofolio 3D",
     sub: "Jakarta (WIB) — Saitama (JST)",
     lite: "Pindah ke Mode Ringan",
-    resume: "Resume (A4)",
-    errTitle: "Studio 3D Sementara Tidak Tersedia",
-    errBody: "WebGL mengalami kendala pada perangkat ini. Anda tetap dapat menjelajah melalui Mode Ringan atau menghubungi langsung di bawah.",
-    stallTitle: "Studio 3D Memerlukan Waktu Lebih Lama",
-    stallBody: "WebGL tampak lambat atau diblokir di perangkat ini. Anda dapat pindah ke Mode Ringan atau gunakan tautan langsung di bawah.",
+    resume: "CV (A4)",
+    errTitle: "Meja 3D Sementara Tidak Bisa Dibuka",
+    errBody: "WebGL mengalami kendala di perangkat ini. Kamu tetap bisa lanjut lewat Mode Ringan atau hubungi langsung di bawah.",
+    stallTitle: "Meja 3D Memerlukan Waktu Lebih Lama",
+    stallBody: "WebGL terasa lambat atau diblokir di perangkat ini. Kamu bisa pindah ke Mode Ringan atau pakai tautan langsung di bawah.",
   },
   ja: {
-    label: "Matcha & Rain スタジオを準備中",
+    label: "3Dポートフォリオデスクを準備中",
     sub: "Jakarta (WIB) — Saitama (JST)",
     lite: "ライトモードへ切替",
-    resume: "レジュメ (A4)",
-    errTitle: "3Dスタジオを一時的に表示できません",
+    resume: "履歴書 (A4)",
+    errTitle: "3Dデスクを一時的に表示できません",
     errBody: "この環境でWebGLエラーが発生しました。ライトモードまたは下の直接リンクからご覧いただけます。",
-    stallTitle: "3Dスタジオの読み込みに時間がかかっています",
+    stallTitle: "3Dデスクの読み込みに時間がかかっています",
     stallBody: "この環境ではWebGLが低速または制限されている可能性があります。ライトモードや下のリンクをご利用ください。",
   },
 };
@@ -124,30 +124,36 @@ export function DeskSceneLoader(props: DeskSceneCanvasProps) {
   const [stalled, setStalled] = useState(false);
   const reachedReadyRef = useRef(false);
   const readyTimerRef = useRef<number | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
   const copy = LOADER_COPY[props.locale];
 
   const handleProgress = useCallback((pct: number) => {
     setProgress((prev) => Math.max(prev, pct));
-    props.onLoadProgress?.(pct);
-    if (pct >= 100 && !reachedReadyRef.current) {
-      reachedReadyRef.current = true;
+    propsRef.current.onLoadProgress?.(pct);
+    if (pct >= 100) {
+      // Always clear any prior stall-triggered fallback banner once frame 1 renders
+      propsRef.current.onModeFallback?.(false);
       setStalled(false);
-      readyTimerRef.current = window.setTimeout(() => setReady(true), 180);
+      if (!reachedReadyRef.current) {
+        reachedReadyRef.current = true;
+        readyTimerRef.current = window.setTimeout(() => setReady(true), 180);
+      }
     }
-  }, [props]);
+  }, []);
 
   useEffect(() => {
     const stallTimer = window.setTimeout(() => {
       if (!reachedReadyRef.current) {
         setStalled(true);
-        props.onModeFallback?.(true);
+        propsRef.current.onModeFallback?.(true);
       }
-    }, 6000);
+    }, 12_000);
     return () => {
       window.clearTimeout(stallTimer);
       if (readyTimerRef.current !== null) window.clearTimeout(readyTimerRef.current);
     };
-  }, [props]);
+  }, []);
 
   return (
     <DeskWebGLErrorBoundary locale={props.locale}>

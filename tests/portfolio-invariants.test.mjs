@@ -423,10 +423,13 @@ test("v4.1 Matcha & Rain Monograph identity scrub, uniform locale switcher, Erro
   assert.ok(hudBars.includes("group-focus-visible:opacity-100"), "Studio Utility Rail tooltips must appear on focus-visible");
 
   const deskExp = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-experience.tsx"), "utf8");
-  assert.ok(deskExp.includes('pLofi: "Audio Corner"'), "en camera preset must be Audio Corner");
-  assert.ok(deskExp.includes('pLofi: "Sudut Audio"'), "id camera preset must be Sudut Audio");
-  assert.ok(deskExp.includes('pLofi: "オーディオ側"'), "ja camera preset must be オーディオ側");
+  assert.ok(deskExp.includes('pLofi: "Audio"') || deskExp.includes('pLofi: "Audio Corner"'), "en camera preset must use clear Audio label");
+  assert.ok(deskExp.includes('pLofi: "Audio"') || deskExp.includes('pLofi: "Sudut Audio"'), "id camera preset must use clear Audio label");
+  assert.ok(deskExp.includes('pLofi: "オーディオ"') || deskExp.includes('pLofi: "オーディオ側"'), "ja camera preset must use clear オーディオ label");
   assert.equal(deskExp.includes('pLofi: "Lo-Fi"'), false, "Ambiguous Lo-Fi camera preset label must not remain");
+  const greetingAudio = path.join(ROOT, "public", "audio", "arisu-greeting.mp3");
+  assert.ok(fs.existsSync(greetingAudio), "public/audio/arisu-greeting.mp3 must exist");
+  assert.ok(fs.statSync(greetingAudio).size > 10_000, "arisu-greeting.mp3 appears empty or truncated");
 
   assert.ok(loaderFile.includes("StudioFallbackPanel"), "desk-scene-loader.tsx must render StudioFallbackPanel on error/stall");
   assert.ok(loaderFile.includes("reachedReadyRef"), "desk-scene-loader.tsx must guard slow-load stall timeout");

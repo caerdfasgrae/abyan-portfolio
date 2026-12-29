@@ -1,49 +1,131 @@
 "use client";
 
 import { Play } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
 type ArisuMode = "lens" | "flow" | "watch";
 
-const MODE_DETAILS: Record<
-  ArisuMode,
-  {
-    tab: string;
-    repo: string;
-    status: string;
-    cmd: string;
-    result: string;
-    trace: string;
-    watchLine: string;
-  }
-> = {
+interface ModeDetail {
+  tab: string;
+  repo: string;
+  status: Record<Locale, string>;
+  cmd: string;
+  result: Record<Locale, string>;
+  trace: Record<Locale, string>;
+  watchLine: Record<Locale, string>;
+}
+
+const MODE_DETAILS: Record<ArisuMode, ModeDetail> = {
   lens: {
     tab: "Lens v3",
     repo: "arisu-computer-use",
-    status: "0 credits · 4ms",
+    status: {
+      en: "0 credits · 4ms",
+      id: "0 kredit · 4ms",
+      ja: "課金ゼロ · 4ms",
+    },
     cmd: "arisu_lens.scrape(url)",
-    result: "Win32 UIA · CDP · YT/Docs",
-    trace: "ok · 4ms · 12 nodes extracted",
-    watchLine: "Desktop MCP Active",
+    result: {
+      en: "Win32 UIA · CDP · YT/Docs",
+      id: "Win32 UIA · CDP · Web/YT",
+      ja: "Win32 UIA · CDP · Web/YT",
+    },
+    trace: {
+      en: "ok · 4ms · 12 nodes extracted",
+      id: "ok · 4ms · 12 node terbaca",
+      ja: "ok · 4ms · 12ノード取得",
+    },
+    watchLine: {
+      en: "Desktop MCP Ready",
+      id: "MCP Desktop Aktif",
+      ja: "デスクトップMCP稼働中",
+    },
   },
   flow: {
     tab: "Flow v0.2",
     repo: "arisu-flow",
-    status: "stdio MCP · OK",
+    status: {
+      en: "stdio MCP · OK",
+      id: "stdio MCP · OK",
+      ja: "stdio MCP · OK",
+    },
     cmd: "arisu-flow run radar.yaml",
-    result: "mcp.call -> Telegram ✓",
-    trace: "ok · 240ms · digest queued",
-    watchLine: "Digest Sent · 08:00",
+    result: {
+      en: "mcp.call -> Telegram ✓",
+      id: "mcp.call -> Telegram ✓",
+      ja: "mcp.call -> Telegram ✓",
+    },
+    trace: {
+      en: "ok · 240ms · digest queued",
+      id: "ok · 240ms · ringkasan terkirim",
+      ja: "ok · 240ms · 通知を送信",
+    },
+    watchLine: {
+      en: "Digest Sent · 08:00",
+      id: "Ringkasan Terkirim · 08:00",
+      ja: "ダイジェスト送信 · 08:00",
+    },
   },
   watch: {
     tab: "Watch WIP",
     repo: "Zepp OS R&D",
-    status: "BLE Queue · WIP",
+    status: {
+      en: "BLE Queue · WIP",
+      id: "Antrean BLE · WIP",
+      ja: "BLE転送 · 開発中",
+    },
     cmd: "ble.transferFile(tts.mp3)",
-    result: "Audio & small-screen UX WIP",
-    trace: "wip · chunk 1/4 buffered (BLE)",
-    watchLine: "BLE Audio & UI R&D",
+    result: {
+      en: "BLE audio & small-screen UI WIP",
+      id: "Audio BLE & UI layar kecil WIP",
+      ja: "BLE音声・小画面UI 改修中",
+    },
+    trace: {
+      en: "wip · chunk 1/4 buffered (BLE)",
+      id: "wip · paket 1/4 masuk buffer BLE",
+      ja: "wip · チャンク 1/4 転送中 (BLE)",
+    },
+    watchLine: {
+      en: "BLE Audio & UI R&D",
+      id: "Riset Audio BLE & UI",
+      ja: "BLE音声・UI試作中",
+    },
+  },
+};
+
+const PREVIEW_COPY: Record<
+  Locale,
+  {
+    watchFooter: string;
+    tablistAria: string;
+    readyPrompt: string;
+    running: string;
+    runBtn: string;
+  }
+> = {
+  en: {
+    watchFooter: "Amazfit Prototype",
+    tablistAria: "Arisu AI modules",
+    readyPrompt: "Ready · press Run",
+    running: "Running...",
+    runBtn: "Run",
+  },
+  id: {
+    watchFooter: "Prototipe Amazfit",
+    tablistAria: "Modul Arisu AI",
+    readyPrompt: "Siap · tekan Jalankan",
+    running: "Menjalankan...",
+    runBtn: "Jalankan",
+  },
+  ja: {
+    watchFooter: "Amazfit 試作機",
+    tablistAria: "Arisu AI モジュール",
+    readyPrompt: "待機中 · 実行を押す",
+    running: "実行中...",
+    runBtn: "実行",
   },
 };
 
@@ -53,7 +135,12 @@ function formatLocalClock(date: Date): string {
   return `${hh}:${mm}`;
 }
 
-export function ArisuInteractivePreview() {
+export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Locale } = {}) {
+  const pathname = usePathname() || "/en";
+  const locale: Locale =
+    propLocale ?? (pathname.startsWith("/id") ? "id" : pathname.startsWith("/ja") ? "ja" : "en");
+  const copy = PREVIEW_COPY[locale];
+
   const [mode, setMode] = useState<ArisuMode>("lens");
   const [clock, setClock] = useState("14:32");
   const [running, setRunning] = useState(false);
@@ -87,7 +174,7 @@ export function ArisuInteractivePreview() {
     setLastTrace(null);
     timerRef.current = setTimeout(() => {
       setRunning(false);
-      setLastTrace(MODE_DETAILS[mode].trace);
+      setLastTrace(MODE_DETAILS[mode].trace[locale]);
     }, 240);
   };
 
@@ -112,11 +199,11 @@ export function ArisuInteractivePreview() {
                   WIP · Zepp OS
                 </span>
                 <p className="text-[11px] leading-snug text-[#E5EFEA]">
-                  {active.watchLine}
+                  {active.watchLine[locale]}
                 </p>
               </div>
               <p className="text-center font-mono text-[9px] text-[#8FA8A0]">
-                Amazfit Prototype
+                {copy.watchFooter}
               </p>
             </div>
             {/* Realistic knurled side crown */}
@@ -138,13 +225,13 @@ export function ArisuInteractivePreview() {
               <span className="h-2 w-2 rounded-full bg-stage-matcha/50" />
             </div>
             <span className="font-mono text-[9.5px] text-stage-muted">
-              arisu-studio
+              arisu-local
             </span>
           </div>
 
           <div
             role="tablist"
-            aria-label="Arisu AI modules"
+            aria-label={copy.tablistAria}
             className="grid grid-cols-3 gap-1 rounded-lg bg-stage/80 p-1"
           >
             {(["lens", "flow", "watch"] as const).map((key) => {
@@ -179,13 +266,13 @@ export function ArisuInteractivePreview() {
             <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
               <span className="truncate text-stage-matcha">{active.repo}</span>
               <span className={`shrink-0 ${watchFocused ? "text-stage-camellia" : "text-stage-muted"}`}>
-                {active.status}
+                {active.status[locale]}
               </span>
             </div>
 
             <div className="rounded-lg border border-stage-hairline/70 bg-stage/80 px-3 py-2 font-mono text-[10px] text-stage-ink">
               <p className="truncate text-stage-matcha">$ {active.cmd}</p>
-              <p className="mt-1 text-stage-muted">{active.result}</p>
+              <p className="mt-1 text-stage-muted">{active.result[locale]}</p>
               <p
                 aria-live="polite"
                 className={`mt-1.5 border-t border-stage-hairline/60 pt-1.5 transition-opacity duration-200 ${
@@ -198,7 +285,7 @@ export function ArisuInteractivePreview() {
                       : "opacity-60 text-stage-muted"
                 }`}
               >
-                {running ? "Running…" : (lastTrace ?? "Ready · press Run")}
+                {running ? copy.running : (lastTrace ?? copy.readyPrompt)}
               </p>
             </div>
 
@@ -209,7 +296,7 @@ export function ArisuInteractivePreview() {
               className="craft-interactive inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stage-hairline bg-stage/90 px-3 py-1 font-mono text-[10.5px] font-semibold text-stage-ink hover:border-stage-matcha/60 hover:text-stage-matcha disabled:opacity-70"
             >
               <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-              <span>{running ? "Running..." : "Run"}</span>
+              <span>{running ? copy.running : copy.runBtn}</span>
             </button>
           </div>
         </div>

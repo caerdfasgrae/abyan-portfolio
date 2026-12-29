@@ -31,18 +31,18 @@ export const en: Dictionary = {
     primaryCta: "See CelenganKita & Arisu AI",
     secondaryCta: "Open Resume (A4)",
     sceneCaption:
-      "Still morning Ciwidey matcha tea hills with calm volumetric Komorebi sunbeams and gentle valley mist",
+      "Morning matcha tea hills with soft sunlight and light valley mist",
   },
   work: {
     sectionTitle: "Projects I Use Every Day",
     sectionSubtitle:
-      "Two ecosystems I actively build, maintain, and rely on in my own daily workflow.",
+      "Two projects I actively build, maintain, and use every day.",
     readStory: "Read details & architecture",
     viewRepo: "View on GitHub",
     privateDemoCta: "Private app · Request demo",
     archiveTitle: "Selected Earlier Builds",
     archiveSubtitle:
-      "Self-hosted highlights from prior AR product training and Spring Boot backend engineering.",
+      "Highlights from earlier AR product training and Spring Boot backend builds.",
     archiveItems: [
       {
         id: "changhong-ar",
@@ -53,7 +53,7 @@ export const en: Dictionary = {
         summary:
           "Mobile Augmented Reality product showcase built for retail promoter training, allowing teams to place and inspect 3D TV, AC, and refrigerator units on real tables.",
         stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
-        badge: "Self-Hosted Capture",
+        badge: "App Screenshot",
         imageSrc: "/archive/changhong-ar-showcase.webp",
         imageAlt:
           "Changhong AR Virtual Showcase app placing a 3D television model onto a table with TV, AC, and refrigerator selectors",

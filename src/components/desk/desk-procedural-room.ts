@@ -3,7 +3,7 @@ import {
   Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D, PlaneGeometry,
   SphereGeometry, Sprite, SpriteMaterial,
 } from "three";
-import { buildDeskProps, createResourceTracker, type HandheldButtonRefs } from "./desk-procedural-props";
+import { buildDeskProps, createResourceTracker } from "./desk-procedural-props";
 import { buildStudioRoomDecor } from "./desk-room-decor";
 import type { DeskScreenTextures } from "./desk-screen-textures";
 import { createDeskProceduralTextures } from "./desk-textures";
@@ -19,7 +19,6 @@ export interface DeskSceneHandles {
   lampConeMesh: Object3D | null;
   figurineGroup: Object3D | null;
   phoneScreenMaterial: MeshBasicMaterial | null;
-  handheldButtons: HandheldButtonRefs | null;
   windowRainMesh: Object3D | null;
   hoverRing: Mesh | null;
   hideProceduralShellForGlb: () => void;
@@ -57,7 +56,6 @@ export function createProceduralDeskScene(
   tabletop.receiveShadow = tabletop.castShadow = true;
   procTableShell.add(tabletop);
 
-  // Subtle chamfered front & side bevel strips to eliminate razor-sharp box edges
   const frontLip = new Mesh(t.geo(new CylinderGeometry(0.018, 0.018, 1.4, 12)), woodTopMat);
   frontLip.rotation.z = Math.PI / 2; frontLip.position.set(0, -0.019, 0.346);
   frontLip.receiveShadow = frontLip.castShadow = true; procTableShell.add(frontLip);
@@ -136,26 +134,26 @@ export function createProceduralDeskScene(
   shadeOuter.position.set(0.118, 0.312, 0); shadeOuter.rotation.z = 0.32; lamp.add(shadeOuter);
 
   const shadeInnerMat = t.mat(new MeshStandardMaterial({
-    color: 0xe7bc6d, emissive: 0xffb86b, emissiveIntensity: initialDark ? 0.85 : 0.04, roughness: 0.35, metalness: 0.76, side: DoubleSide,
+    color: 0xe7bc6d, emissive: 0xffb86b, emissiveIntensity: initialDark ? 0.62 : 0.04, roughness: 0.35, metalness: 0.76, side: DoubleSide,
   }));
   const shadeInner = new Mesh(t.geo(new ConeGeometry(0.071, 0.092, 24, 1, true)), shadeInnerMat);
   shadeInner.position.set(0.118, 0.31, 0); shadeInner.rotation.z = 0.32; lamp.add(shadeInner);
 
   const lampBulbMaterial = t.mat(new MeshStandardMaterial({
-    color: 0xfff0cc, emissive: 0xffb86b, emissiveIntensity: initialDark ? 2.2 : 0.05, roughness: 0.18,
+    color: 0xfff0cc, emissive: 0xffb86b, emissiveIntensity: initialDark ? 1.85 : 0.05, roughness: 0.18,
   }));
   const bulb = new Mesh(t.geo(new SphereGeometry(0.02, 16, 12)), lampBulbMaterial);
   bulb.name = "LAMP_BULB_EMISSIVE"; bulb.position.set(0.122, 0.288, 0); lamp.add(bulb);
 
   const lampHaloMat = t.mat(new SpriteMaterial({
-    map: textures.softGlow, color: 0xffc67c, transparent: true, opacity: initialDark ? 0.38 : 0.0, blending: AdditiveBlending, depthWrite: false,
+    map: textures.softGlow, color: 0xffc67c, transparent: true, opacity: initialDark ? 0.20 : 0.0, blending: AdditiveBlending, depthWrite: false,
   }));
   const lampHaloMesh = new Sprite(lampHaloMat);
-  lampHaloMesh.position.set(0.122, 0.286, 0); lampHaloMesh.scale.set(0.14, 0.14, 1); lampHaloMesh.raycast = noopRay;
+  lampHaloMesh.position.set(0.122, 0.286, 0); lampHaloMesh.scale.set(0.13, 0.13, 1); lampHaloMesh.raycast = noopRay;
   lamp.add(lampHaloMesh);
 
   const lampConeMat = t.mat(new MeshBasicMaterial({
-    color: 0xffc677, transparent: true, opacity: initialDark ? 0.042 : 0.0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide,
+    color: 0xffc677, transparent: true, opacity: initialDark ? 0.024 : 0.0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide,
   }));
   const lampConeMesh = new Mesh(t.geo(new ConeGeometry(0.24, 0.34, 28, 1, true)), lampConeMat);
   lampConeMesh.position.set(0.175, 0.142, 0); lampConeMesh.rotation.z = 0.32;
@@ -215,7 +213,6 @@ export function createProceduralDeskScene(
   let activePhoneScreenMat: MeshBasicMaterial | null = built.phoneScreenMaterial;
   let activeToneArm: Object3D | null = built.toneArm;
 
-  // Keep lampHaloMesh & lampConeMesh anchored on root at world coords so replacing DESK_LAMP_WARM with GLB keeps the volumetric glow alive!
   lampHaloMesh.position.set(-0.46, 0.295, -0.22);
   lampConeMesh.position.set(-0.41, 0.145, -0.21);
   lampConeMesh.rotation.set(0, -0.16, 0.32);
@@ -246,17 +243,17 @@ export function createProceduralDeskScene(
 
   const update = (dt: number, elapsed: number, isDark: boolean, lampOn: boolean, audioPlaying: boolean, rainEnabled: boolean): void => {
     darkBlend += ((isDark ? 1 : 0) - darkBlend) * (1 - Math.exp(-3.8 * dt));
-    lampBlend += ((lampOn ? 1 : 0) - lampBlend) * (1 - Math.exp(-15 * dt)); // ~180ms incandescent ramp
+    lampBlend += ((lampOn ? 1 : 0) - lampBlend) * (1 - Math.exp(-15 * dt));
     rainBlend += ((rainEnabled ? 1 : 0) - rainBlend) * (1 - Math.exp(-6.5 * dt));
 
-    activeLampBulbMat.emissiveIntensity = 0.04 + lampBlend * (isDark ? 2.6 : 1.05);
-    activeShadeInnerMat.emissiveIntensity = 0.02 + lampBlend * (isDark ? 0.92 : 0.28);
-    lampHaloMat.opacity = lampBlend * (isDark ? 0.34 : 0.12);
+    // Calibrated warm incandescent emissive (no blown-out glare over turntable/matcha)
+    activeLampBulbMat.emissiveIntensity = 0.04 + lampBlend * (isDark ? 1.85 : 0.85);
+    activeShadeInnerMat.emissiveIntensity = 0.02 + lampBlend * (isDark ? 0.62 : 0.22);
+    lampHaloMat.opacity = lampBlend * (isDark ? 0.20 : 0.08);
     lampHaloMesh.visible = lampBlend > 0.01;
-    lampConeMat.opacity = lampBlend * (isDark ? 0.042 : 0.014);
+    lampConeMat.opacity = lampBlend * (isDark ? 0.024 : 0.008);
     lampConeMesh.visible = lampBlend > 0.01;
 
-    // Softly dim warm-cream CelenganKita phone screen to prevent ACES Filmic blowout
     if (activePhoneScreenMat) {
       const gain = 0.92 - darkBlend * 0.16;
       activePhoneScreenMat.color.setRGB(gain, gain * (1 - darkBlend * 0.012), gain * (1 - darkBlend * 0.04));
@@ -284,7 +281,7 @@ export function createProceduralDeskScene(
     }
 
     if (lampBlend > 0.05) {
-      const pulse = 0.14 + Math.sin(elapsed * 2.2) * 0.004;
+      const pulse = 0.13 + Math.sin(elapsed * 2.2) * 0.003;
       lampHaloMesh.scale.set(pulse, pulse, 1);
     }
   };
@@ -302,7 +299,6 @@ export function createProceduralDeskScene(
     lampConeMesh,
     figurineGroup: built.figurineGroup,
     phoneScreenMaterial: built.phoneScreenMaterial,
-    handheldButtons: built.handheldButtons,
     windowRainMesh: roomDecor.windowRainMesh,
     hoverRing,
     hideProceduralShellForGlb,

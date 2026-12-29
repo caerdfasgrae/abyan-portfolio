@@ -15,20 +15,20 @@ export function RootSmartEntry() {
       return;
     }
 
-    // Default Entry: Lightweight editorial monograph (/en) so portfolio info is visible immediately
+    // Default entry: lightweight portfolio view (/en) so portfolio info is visible immediately
     router.replace("/en");
   }, [router]);
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-[#0e1311] px-6 text-center text-[#e6ede8]">
       <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#7fa67e]">
-        Abyan Nandana Zachary · Matcha &amp; Rain Studio
+        Abyan Nandana Zachary · Software Engineer
       </p>
       <h1 className="mt-3 font-display text-2xl font-medium tracking-tight text-white">
         Opening Portfolio…
       </h1>
       <p className="mt-2 max-w-md text-xs leading-relaxed text-[#9cb0a4]">
-        Loading the editorial monograph so information is ready right away. You can also explore the interactive 3D Studio Desk anytime.
+        Loading the lightweight portfolio view so information is ready right away. You can also explore the interactive 3D desk anytime.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link

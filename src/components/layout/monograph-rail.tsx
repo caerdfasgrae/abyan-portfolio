@@ -21,10 +21,10 @@ const RAIL_META: Record<Locale, {
   primaryNavAria: string;
 }> = {
   en: {
-    indexLabel: "Monograph Index",
+    indexLabel: "Navigation",
     deskLabel: "3D Desk",
-    availability: "Available for engineering roles",
-    coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
+    availability: "Open to engineering roles",
+    coordinates: "Jakarta (WIB) · Saitama (JST)",
     searchLabel: "Search & Commands",
     searchAria: "Open quick command palette (Ctrl+K)",
     mobileNavAria: "Mobile navigation",
@@ -33,21 +33,21 @@ const RAIL_META: Record<Locale, {
   ja: {
     indexLabel: "目次",
     deskLabel: "3Dデスク",
-    availability: "エンジニアリング職を募集中",
-    coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
+    availability: "エンジニア職の相談歓迎",
+    coordinates: "ジャカルタ (WIB) · 埼玉 (JST)",
     searchLabel: "検索・コマンド",
     searchAria: "コマンドパレットを開く (Ctrl+K)",
     mobileNavAria: "モバイルナビゲーション",
     primaryNavAria: "メインナビゲーション",
   },
   id: {
-    indexLabel: "Indeks Monograf",
+    indexLabel: "Menu",
     deskLabel: "Meja 3D",
-    availability: "Terbuka untuk peran engineering",
-    coordinates: "JKT · WIB (UTC+7) — TYO · JST (UTC+9)",
-    searchLabel: "Cari & Perintah",
-    searchAria: "Buka palet perintah cepat (Ctrl+K)",
-    mobileNavAria: "Navigasi seluler",
+    availability: "Terbuka untuk peluang kerja",
+    coordinates: "Jakarta (WIB) · Saitama (JST)",
+    searchLabel: "Cari & Pintasan",
+    searchAria: "Buka menu perintah cepat (Ctrl+K)",
+    mobileNavAria: "Navigasi mobile",
     primaryNavAria: "Navigasi utama",
   },
 };
@@ -272,7 +272,7 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
         </div>
 
         <div className="space-y-3.5 border-t border-hairline pt-5">
-          {/* Calm steady availability + dual-timezone colophon */}
+          {/* Availability + Jakarta/Saitama timezone note */}
           <div className="space-y-1 text-[11px] leading-snug text-muted">
             <p className="flex items-center gap-2 text-ink">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-matcha" aria-hidden="true" />

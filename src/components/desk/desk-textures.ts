@@ -4,7 +4,11 @@ export interface DeskProceduralTextures {
   woodMap: CanvasTexture;
   woodBump: CanvasTexture;
   plasterMap: CanvasTexture;
+  plasterBump: CanvasTexture;
   feltMap: CanvasTexture;
+  bambooCulmMap: CanvasTexture;
+  bambooCulmBump: CanvasTexture;
+  bambooLeafMap: CanvasTexture;
   contactShadow: CanvasTexture;
   softGlow: CanvasTexture;
   selectionHalo: CanvasTexture;
@@ -32,7 +36,7 @@ function makeTex(
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
   if (repeat) tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.anisotropy = srgb ? 4 : 1;
+  tex.anisotropy = srgb ? 4 : 2;
   tex.needsUpdate = true;
   return tex;
 }
@@ -87,32 +91,117 @@ function buildWoodPair(): { woodMap: CanvasTexture; woodBump: CanvasTexture } {
   return { woodMap, woodBump };
 }
 
+function buildPlasterPair(): { plasterMap: CanvasTexture; plasterBump: CanvasTexture } {
+  const cCol = document.createElement("canvas"), cBump = document.createElement("canvas");
+  cCol.width = cBump.width = cCol.height = cBump.height = 512;
+  const ctx = cCol.getContext("2d"), bCtx = cBump.getContext("2d");
+  if (ctx && bCtx) {
+    ctx.fillStyle = "#ece6da"; ctx.fillRect(0, 0, 512, 512);
+    bCtx.fillStyle = "#808080"; bCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 42; i++) {
+      const x = hash(i * 17 + 1) * 512, y = hash(i * 31 + 5) * 512, r = 42 + hash(i * 43 + 9) * 95;
+      const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+      g.addColorStop(0, i % 2 === 0 ? "rgba(214,200,178,0.24)" : "rgba(255,252,244,0.22)");
+      g.addColorStop(1, "rgba(236,230,218,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+      const bg = bCtx.createRadialGradient(x, y, 6, x, y, r);
+      bg.addColorStop(0, i % 2 === 0 ? "rgba(102,102,102,0.34)" : "rgba(162,162,162,0.30)");
+      bg.addColorStop(1, "rgba(128,128,128,0)");
+      bCtx.fillStyle = bg; bCtx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // Hand-troweled Shikkui plaster sweeping arcs
+    ctx.strokeStyle = "rgba(170,158,140,0.14)"; ctx.lineWidth = 10;
+    bCtx.strokeStyle = "rgba(168,168,168,0.26)"; bCtx.lineWidth = 9;
+    for (let i = 0; i < 24; i++) {
+      const cx = hash(i * 23) * 512, cy = hash(i * 59) * 512, rad = 38 + hash(i * 11) * 52;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0.2, 1.9); ctx.stroke();
+      bCtx.beginPath(); bCtx.arc(cx, cy, rad, 0.2, 1.9); bCtx.stroke();
+    }
+    for (let i = 0; i < 1100; i++) {
+      const px = hash(i * 7 + 2) * 512, py = hash(i * 19 + 4) * 512;
+      ctx.fillStyle = i % 3 === 0 ? "rgba(126,114,96,0.12)" : "rgba(255,252,246,0.16)";
+      ctx.fillRect(px, py, 1.6, 1.6);
+      bCtx.fillStyle = i % 2 === 0 ? "rgba(96,96,96,0.28)" : "rgba(162,162,162,0.24)";
+      bCtx.fillRect(px, py, 1.8, 1.8);
+    }
+  }
+  const plasterMap = new CanvasTexture(cCol);
+  plasterMap.colorSpace = SRGBColorSpace; plasterMap.wrapS = plasterMap.wrapT = RepeatWrapping; plasterMap.anisotropy = 4;
+  const plasterBump = new CanvasTexture(cBump);
+  plasterBump.colorSpace = NoColorSpace; plasterBump.wrapS = plasterBump.wrapT = RepeatWrapping; plasterBump.anisotropy = 2;
+  return { plasterMap, plasterBump };
+}
+
+function buildBambooPair(): { bambooCulmMap: CanvasTexture; bambooCulmBump: CanvasTexture; bambooLeafMap: CanvasTexture } {
+  const cCulm = document.createElement("canvas"), bCulm = document.createElement("canvas");
+  cCulm.width = bCulm.width = 256; cCulm.height = bCulm.height = 512;
+  const ctx = cCulm.getContext("2d"), bCtx = bCulm.getContext("2d");
+  if (ctx && bCtx) {
+    // Rich waxy bamboo culm gradient with 6 subtle internode shading bands + pale chalky node rings
+    const bg = ctx.createLinearGradient(0, 0, 256, 0);
+    bg.addColorStop(0, "#355537"); bg.addColorStop(0.38, "#4b7148");
+    bg.addColorStop(0.72, "#3f6340"); bg.addColorStop(1, "#355537");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 512);
+    bCtx.fillStyle = "#808080"; bCtx.fillRect(0, 0, 256, 512);
+
+    // Fine vertical fibrous striations
+    for (let x = 0; x < 256; x += 2) {
+      const s = hash(x * 13 + 7);
+      ctx.fillStyle = s > 0.5 ? `rgba(156,194,132,${0.06 + s * 0.08})` : `rgba(22,42,24,${0.08 + s * 0.09})`;
+      ctx.fillRect(x, 0, 1.5, 512);
+      bCtx.fillStyle = s > 0.5 ? "rgba(154,154,154,0.32)" : "rgba(102,102,102,0.32)";
+      bCtx.fillRect(x, 0, 1.5, 512);
+    }
+
+    // 8 natural internodes along 2.70m culm: subtle olive gradient + delicate hairline nodal rings (no stark white cut-line)
+    const nodes = 8;
+    const step = 512 / nodes;
+    for (let i = 0; i < nodes; i++) {
+      const ny = i * step;
+      const internodeGrad = ctx.createLinearGradient(0, ny, 0, ny + step);
+      internodeGrad.addColorStop(0.0, "rgba(176,194,150,0.16)");
+      internodeGrad.addColorStop(0.10, "rgba(138,168,118,0.08)");
+      internodeGrad.addColorStop(0.88, "rgba(22,42,24,0.16)");
+      internodeGrad.addColorStop(1.0, "rgba(16,30,18,0.46)");
+      ctx.fillStyle = internodeGrad; ctx.fillRect(0, ny, 256, step);
+      ctx.fillStyle = "rgba(178,192,152,0.28)"; ctx.fillRect(0, ny + 1.5, 256, 2);
+      ctx.fillStyle = "rgba(20,34,20,0.52)"; ctx.fillRect(0, ny, 256, 1.8);
+      bCtx.fillStyle = "#c4c4c4"; bCtx.fillRect(0, ny + 1.5, 256, 3);
+      bCtx.fillStyle = "#3e3e3e"; bCtx.fillRect(0, ny, 256, 2);
+    }
+    // Natural architectural shade darkening along lower half of culm behind windowsill
+    const baseShade = ctx.createLinearGradient(0, 260, 0, 512);
+    baseShade.addColorStop(0, "rgba(14,24,16,0)");
+    baseShade.addColorStop(1, "rgba(14,24,16,0.42)");
+    ctx.fillStyle = baseShade; ctx.fillRect(0, 260, 256, 252);
+  }
+  const bambooCulmMap = new CanvasTexture(cCulm);
+  bambooCulmMap.colorSpace = SRGBColorSpace; bambooCulmMap.wrapS = bambooCulmMap.wrapT = RepeatWrapping; bambooCulmMap.anisotropy = 4;
+  const bambooCulmBump = new CanvasTexture(bCulm);
+  bambooCulmBump.colorSpace = NoColorSpace; bambooCulmBump.wrapS = bambooCulmBump.wrapT = RepeatWrapping; bambooCulmBump.anisotropy = 2;
+
+  const bambooLeafMap = makeTex(256, 64, true, false, (lctx) => {
+    const g = lctx.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, "#2f5336"); g.addColorStop(0.42, "#467248");
+    g.addColorStop(0.82, "#578652"); g.addColorStop(1, "#6c985e");
+    lctx.fillStyle = g; lctx.fillRect(0, 0, 256, 64);
+    // Parallel bamboo leaf venation + crisp pale central midrib
+    lctx.strokeStyle = "rgba(170,210,148,0.22)"; lctx.lineWidth = 1;
+    for (const dy of [-18, -11, -5, 5, 11, 18]) {
+      lctx.beginPath(); lctx.moveTo(0, 32 + dy * 0.4); lctx.quadraticCurveTo(128, 32 + dy, 256, 32 + dy * 0.2); lctx.stroke();
+    }
+    lctx.strokeStyle = "rgba(206,232,178,0.55)"; lctx.lineWidth = 2;
+    lctx.beginPath(); lctx.moveTo(0, 32); lctx.lineTo(256, 32); lctx.stroke();
+  });
+
+  return { bambooCulmMap, bambooCulmBump, bambooLeafMap };
+}
+
 export function createDeskProceduralTextures(): DeskProceduralTextures {
   const { woodMap, woodBump } = buildWoodPair();
-
-  const plasterMap = makeTex(512, 512, true, true, (ctx) => {
-    ctx.fillStyle = "#ece6da";
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 36; i++) {
-      const x = hash(i * 17 + 1) * 512, y = hash(i * 31 + 5) * 512, r = 45 + hash(i * 43 + 9) * 95;
-      const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-      g.addColorStop(0, i % 2 === 0 ? "rgba(218,205,184,0.22)" : "rgba(255,252,244,0.22)");
-      g.addColorStop(1, "rgba(236,230,218,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    ctx.strokeStyle = "rgba(176,164,146,0.12)";
-    ctx.lineWidth = 10;
-    for (let i = 0; i < 18; i++) {
-      ctx.beginPath();
-      ctx.arc(hash(i * 23) * 512, hash(i * 59) * 512, 42 + hash(i * 11) * 48, 0.2, 1.8);
-      ctx.stroke();
-    }
-    for (let i = 0; i < 900; i++) {
-      ctx.fillStyle = i % 3 === 0 ? "rgba(130,118,100,0.11)" : "rgba(255,252,246,0.16)";
-      ctx.fillRect(hash(i * 7 + 2) * 512, hash(i * 19 + 4) * 512, 1.5, 1.5);
-    }
-  });
+  const { plasterMap, plasterBump } = buildPlasterPair();
+  const { bambooCulmMap, bambooCulmBump, bambooLeafMap } = buildBambooPair();
 
   const feltMap = makeTex(512, 256, true, true, (ctx) => {
     ctx.fillStyle = "#263e35";
@@ -156,7 +245,6 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
     ctx.fillRect(0, 0, 128, 128);
   });
 
-  // Soft hollow radial floor halo that frames a prop's perimeter without slicing across meshes
   const selectionHalo = makeTex(256, 256, true, false, (ctx) => {
     const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
     g.addColorStop(0, "rgba(127,166,126,0)");
@@ -224,20 +312,20 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
     for (let x = 22; x < 236; x += 14) for (let y = 26; y < 358; y += 14) ctx.fillRect(x, y, 1.5, 1.5);
     ctx.strokeStyle = "#2f6c4e"; ctx.lineWidth = 2;
     const nodes: Array<[number, number, number, number, string]> = [
-      [34, 52, 82, 34, "MCP Core"], [144, 52, 78, 34, "Vision"],
-      [88, 132, 92, 34, "Arisu Flow"], [38, 212, 80, 32, "Desktop"], [142, 212, 80, 32, "Watch WIP"],
+      [34, 52, 82, 34, "MCP Core"], [144, 52, 78, 34, "Arisu Lens"],
+      [88, 132, 92, 34, "arisu-flow"], [38, 212, 80, 32, "Celengan"], [142, 212, 80, 32, "Bip Max"],
     ];
     for (const [nx, ny, nw, nh, label] of nodes) {
       ctx.fillStyle = "#e6efe8"; ctx.fillRect(nx, ny, nw, nh); ctx.strokeRect(nx, ny, nw, nh);
-      ctx.fillStyle = "#1d352a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.fillText(label, nx + 10, ny + 21);
+      ctx.fillStyle = "#1d352a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.fillText(label, nx + 8, ny + 21);
     }
     ctx.beginPath();
     ctx.moveTo(116, 69); ctx.lineTo(144, 69); ctx.moveTo(132, 86); ctx.lineTo(132, 132);
     ctx.moveTo(112, 166); ctx.lineTo(78, 212); ctx.moveTo(156, 166); ctx.lineTo(182, 212);
     ctx.stroke();
     ctx.fillStyle = "#2b674b"; ctx.fillRect(284, 34, 192, 8);
-    ctx.fillStyle = "#1d2a24"; ctx.font = "700 14px Georgia, serif"; ctx.fillText("STUDIO RESUME · NOTES", 284, 64);
-    for (const [title, sy] of [["AI & AGENTIC SYSTEMS", 98], ["SPATIAL WEB & 3D", 184], ["MOBILE & AR CRAFT", 270]] as const) {
+    ctx.fillStyle = "#1d2a24"; ctx.font = "700 14px Georgia, serif"; ctx.fillText("ABYAN · NOTES", 284, 64);
+    for (const [title, sy] of [["AI & MCP TOOLS", 98], ["WEB & 3D APPS", 184], ["JAVA & MOBILE", 270]] as const) {
       ctx.fillStyle = "#2f6c4e"; ctx.fillRect(284, sy - 9, 8, 8);
       ctx.font = "700 10px ui-monospace, monospace"; ctx.fillText(title, 298, sy - 1);
       ctx.fillStyle = "rgba(44,58,50,0.34)";
@@ -287,12 +375,14 @@ export function createDeskProceduralTextures(): DeskProceduralTextures {
   });
 
   const all = [
-    woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
+    woodMap, woodBump, plasterMap, plasterBump, feltMap,
+    bambooCulmMap, bambooCulmBump, bambooLeafMap,
+    contactShadow, softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
   ];
   return {
-    woodMap, woodBump, plasterMap, feltMap, contactShadow,
-    softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
+    woodMap, woodBump, plasterMap, plasterBump, feltMap,
+    bambooCulmMap, bambooCulmBump, bambooLeafMap,
+    contactShadow, softGlow, selectionHalo, matchaFoam, plaquePlate, notebookPages, studioPoster, figurineFace,
     dispose: () => { for (const tex of all) tex.dispose(); },
   };
 }

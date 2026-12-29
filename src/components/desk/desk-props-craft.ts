@@ -14,7 +14,7 @@ export interface PropMaterials {
   anodized: MeshStandardMaterial; charcoal: MeshStandardMaterial; titanium: MeshStandardMaterial;
   walnut: MeshStandardMaterial; cedar: MeshStandardMaterial; brass: MeshStandardMaterial;
   aluminum: MeshStandardMaterial; ceramic: MeshPhysicalMaterial; cream: MeshStandardMaterial;
-  matcha: MeshStandardMaterial; camellia: MeshStandardMaterial; sage: MeshStandardMaterial;
+  matcha: MeshStandardMaterial; camellia: MeshStandardMaterial;
   vinyl: MeshStandardMaterial; vinylGroove: MeshStandardMaterial; bamboo: MeshStandardMaterial;
   skin: MeshStandardMaterial; hair: MeshStandardMaterial; shadowMat: MeshBasicMaterial;
   screenGlass: MeshPhysicalMaterial;
@@ -34,7 +34,6 @@ export function createPropMaterials(textures: DeskProceduralTextures, t: Resourc
     cream: std({ color: 0xece9e2, roughness: 0.86, metalness: 0.0, envMapIntensity: 0.65 }),
     matcha: std({ color: 0x7fa67e, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.75 }),
     camellia: std({ color: 0xc4614d, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.75 }),
-    sage: std({ color: 0x6f927a, roughness: 0.44, metalness: 0.08, envMapIntensity: 0.95 }),
     vinyl: std({ color: 0x111315, roughness: 0.16, metalness: 0.28, envMapIntensity: 1.35 }),
     vinylGroove: std({ color: 0x1f2428, roughness: 0.12, metalness: 0.7, envMapIntensity: 1.38 }),
     bamboo: std({ color: 0xd4b98d, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.68 }),

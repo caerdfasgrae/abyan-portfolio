@@ -31,7 +31,7 @@ export const en: Dictionary = {
     primaryCta: "Explore Projects",
     secondaryCta: "Resume (A4)",
     sceneCaption:
-      "Morning matcha tea hills with soft sunlight and light valley mist",
+      "Morning green tea hills with soft sunlight and light valley mist",
   },
   work: {
     sectionTitle: "Projects I Build & Use",
@@ -62,7 +62,7 @@ export const en: Dictionary = {
         ],
         architectureNote:
           "No printed markers needed: ARCore detects real surfaces so TV and AC models can sit on tables or walls, while refrigerators stay locked to flat floors or tables with rotate, scale, and spec info.",
-        actionHref: "#experience",
+        actionHref: "#exp-changhong",
         actionLabel: "See Changhong role",
         imageSrc: "/archive/changhong-ar-showcase.webp",
         imageAlt:
@@ -86,7 +86,7 @@ export const en: Dictionary = {
         ],
         architectureNote:
           "Separates what admins and students can access using JWT roles, marks deleted students inactive instead of erasing rows from MySQL, and automatically records created/updated times.",
-        actionHref: "#experience",
+        actionHref: "#exp-softem",
         actionLabel: "See Java backend experience",
       },
     ],
@@ -227,32 +227,32 @@ export const en: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "Jakarta, Indonesia",
         highlights: [
-          "Built a markerless Augmented Reality (AR) Virtual Showcase prototype using Unity, AR Foundation, ARCore, and Blender for 3D product demos and retail promoter training.",
-          "Turned technical product specs and competitor comparisons into clear training slides and guides for marketing and store promoters.",
+          "Researched TV, AC, refrigerator, and washing machine specs and competitor advantages, turning them into clear selling points and training guides for marketing and store promoters.",
+          "Initiated and built a markerless Augmented Reality (AR) Virtual Showcase prototype using Unity, AR Foundation, ARCore, and Blender for 3D product demos and promoter training.",
         ],
         tags: ["Unity", "AR Foundation", "ARCore", "Blender", "Product Research"],
       },
       {
         id: "ninomiya",
         period: "Sep 2025 – Mar 2026",
-        role: "Manufacturing & Operations Intern",
+        role: "Manufacturing Intern",
         organization: "Ninomiya Manufacturing Co., Ltd.",
         location: "Chichibu, Saitama, Japan",
         highlights: [
-          "Completed a 6-month on-site internship in Japan, learning teamwork, punctuality, and daily reporting in a Japanese-speaking workplace (valuable hands-on reference while still learning Japanese at N5).",
-          "Reviewed iPad operational logs to spot recurring bottlenecks and helped build simple internal workflow tools, including an Obentou lunch ordering system.",
-          "Updated standard work instructions (SOP) and visual guides so picking staff could follow steps faster.",
+          "Supported daily metal-sheet manufacturing operations in Chichibu, Saitama: picking, deburring (baritori), shipment preparation, and shipping documentation (shukka).",
+          "Reviewed iPad production records to identify bottlenecks, organized workflow findings into a Gantt chart for process improvement (kaizen), and contributed to the internal Obentou lunch-ordering system.",
+          "Updated standard work instructions (SOP) and visual picking guides while practicing workplace discipline and daily reporting in Japan (JLPT N5).",
         ],
-        tags: ["6 mo in Japan", "Ops Logs", "Internal Tools", "SOP"],
+        tags: ["Chichibu, Japan", "Kaizen & Gantt", "Obentou Tool", "SOP"],
       },
       {
-        id: "shollu",
-        period: "May 2022 – Mar 2023",
-        role: "UI/UX Design Intern",
-        organization: "Shollu Phillein Technology",
-        location: "Indonesia",
+        id: "solu",
+        period: "Jun 2022 – Mar 2023",
+        role: "User Interface Designer",
+        organization: "Solu Filantropi Teknologi",
+        location: "Jakarta, Indonesia",
         highlights: [
-          "Designed web interfaces and reusable Figma components to keep screens consistent across the app.",
+          "Designed web interfaces and reusable Figma components to keep screens consistent across the product.",
           "Collaborated with developers during handoff and tested VR prototypes using Unity and Oculus Quest 2.",
         ],
         tags: ["Figma", "UI Components", "UI/UX", "Unity VR"],

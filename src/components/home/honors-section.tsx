@@ -100,7 +100,7 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                 <a
                   href="https://github.com/caerdfasgrae/PEDAS-2026"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="craft-interactive group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-canvas px-4 py-2 font-mono text-xs font-semibold text-matcha hover:border-matcha hover:text-ink"
                 >
                   <span>{dict.honors.pedasRepoLabel}</span>
@@ -165,7 +165,7 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                   <a
                     href={repo.url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
                   >
                     <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">

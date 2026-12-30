@@ -3,6 +3,7 @@
 import { ArrowRight, Award, Box, Smartphone, Watch } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { Locale } from "@/i18n";
 
 type DeckKey = "desk" | "pedas" | "celengan" | "arisu";
@@ -23,12 +24,12 @@ interface DeckSlide {
 const SLIDES: readonly DeckSlide[] = [
   {
     key: "desk",
-    img: "/scenes/desk-studio-preview.webp",
+    img: withDeskAssetVersion("/scenes/desk-studio-preview.webp"),
     aspect: "landscape",
     href: (locale) => `/${locale}/desk`,
     tabLabel: { en: "3D Desk", id: "Meja 3D", ja: "3Dデスク" },
     badge: { en: "WebGL2 · Interactive", id: "WebGL2 · Interaktif", ja: "WebGL2 · 体験型" },
-    title: { en: "Matcha & Rain 3D Desk", id: "Meja Studio 3D", ja: "Matcha & Rain 3Dデスク" },
+    title: { en: "Interactive 3D Desk", id: "Meja Kerja 3D Interaktif", ja: "インタラクティブ3Dデスク" },
     caption: {
       en: "Click props, browse 7 project flowcharts on the monitor, toggle lamp, rain & Lo-Fi.",
       id: "Klik objek meja, lihat 7 diagram alur di monitor, atur lampu, hujan & Lo-Fi.",
@@ -36,14 +37,14 @@ const SLIDES: readonly DeckSlide[] = [
     },
     cta: { en: "Enter 3D Desk", id: "Buka Meja 3D", ja: "3Dデスクを開く" },
     alt: {
-      en: "Preview of Abyan's interactive Matcha and Rain 3D developer desk",
-      id: "Pratinjau meja studio 3D interaktif Matcha & Rain milik Abyan",
-      ja: "AbyanのMatcha & Rain 3Dインタラクティブデスクのプレビュー",
+      en: "Preview of Abyan's interactive 3D developer desk studio",
+      id: "Pratinjau meja kerja 3D interaktif milik Abyan",
+      ja: "Abyanのインタラクティブ3Dデスクのプレビュー",
     },
   },
   {
     key: "pedas",
-    img: "/archive/pedas-2026-stage.webp",
+    img: withDeskAssetVersion("/archive/pedas-2026-stage.webp"),
     aspect: "portrait",
     href: () => "#honors",
     tabLabel: { en: "PeDaS #1", id: "PeDaS #1", ja: "PeDaS 1位" },
@@ -63,9 +64,9 @@ const SLIDES: readonly DeckSlide[] = [
   },
   {
     key: "celengan",
-    img: "/textures/desk/celengan-dashboard.webp",
+    img: withDeskAssetVersion("/textures/desk/celengan-dashboard.webp"),
     aspect: "portrait",
-    href: () => "#systems",
+    href: () => "#project-celengankita",
     tabLabel: { en: "Celengan", id: "Celengan", ja: "Celengan" },
     badge: { en: "Web PWA & Android", id: "Web PWA & Android", ja: "Web PWA・Android" },
     title: { en: "CelenganKita", id: "CelenganKita", ja: "CelenganKita" },
@@ -83,9 +84,9 @@ const SLIDES: readonly DeckSlide[] = [
   },
   {
     key: "arisu",
-    img: "/textures/desk/watch-awake.webp",
-    aspect: "portrait",
-    href: () => "#systems",
+    img: withDeskAssetVersion("/archive/arisu-hero-hd.webp"),
+    aspect: "landscape",
+    href: () => "#project-arisu-ai",
     tabLabel: { en: "Arisu", id: "Arisu", ja: "Arisu" },
     badge: { en: "OSS MCP & Watch WIP", id: "OSS MCP & Jam WIP", ja: "OSS MCP・時計WIP" },
     title: { en: "Arisu AI Toolkit", id: "Arisu AI Toolkit", ja: "Arisu AI ツール群" },
@@ -96,9 +97,9 @@ const SLIDES: readonly DeckSlide[] = [
     },
     cta: { en: "Explore Arisu AI", id: "Lihat Arisu AI", ja: "Arisu AIを見る" },
     alt: {
-      en: "Custom Arisu watchface screen running on Amazfit Bip Max",
-      id: "Layar watchface Arisu asli di smartwatch Amazfit Bip Max",
-      ja: "Amazfit Bip Max向けカスタムArisu文字盤",
+      en: "Arisu AI desktop automation toolkit and companion avatar preview",
+      id: "Pratinjau avatar dan perangkat otomasi Arisu AI Toolkit",
+      ja: "Arisu AIツールキットのアバタープレビュー",
     },
   },
 ];

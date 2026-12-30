@@ -31,7 +31,7 @@ export const ja: Dictionary = {
     primaryCta: "プロジェクトを見る",
     secondaryCta: "経歴書 (A4)",
     sceneCaption:
-      "朝の抹茶茶畑とやわらかな陽光・霧の風景",
+      "朝の茶畑とやわらかな陽光・霧の風景",
   },
   work: {
     sectionTitle: "作って実際に使っているもの",
@@ -62,7 +62,7 @@ export const ja: Dictionary = {
         ],
         architectureNote:
           "印刷マーカーなしでARCoreが平面を検出します。TV・ACは机や壁に置けて、冷蔵庫は床や机の水平面のみに固定でき、回転・拡縮・仕様確認が可能です。",
-        actionHref: "#experience",
+        actionHref: "#exp-changhong",
         actionLabel: "Changhongでの経歴を見る",
         imageSrc: "/archive/changhong-ar-showcase.webp",
         imageAlt:
@@ -86,7 +86,7 @@ export const ja: Dictionary = {
         ],
         architectureNote:
           "JWTのロールで管理者と学生の操作範囲を分け、MySQLの行を消さずに論理削除で履歴を保護。作成日時・更新日時も自動で記録します。",
-        actionHref: "#experience",
+        actionHref: "#exp-softem",
         actionLabel: "Javaバックエンド経歴を見る",
       },
     ],
@@ -227,30 +227,30 @@ export const ja: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "ジャカルタ、インドネシア",
         highlights: [
-          "Unity・AR Foundation・ARCore・Blenderを用いて、家電製品の3Dモデルを表示するマーカーレスARバーチャルショーケースを試作。",
-          "技術仕様や競合製品の比較情報を整理し、店頭スタッフやマーケティング向けの分かりやすい研修資料を作成。",
+          "テレビ・エアコン・冷蔵庫・洗濯機の仕様調査や競合比較を整理し、店頭スタッフやマーケティング向けの分かりやすい研修資料を作成。",
+          "Unity・AR Foundation・ARCore・Blenderを用いて、家電製品の3Dモデルを表示するマーカーレスARバーチャルショーケースを企画・試作。",
         ],
         tags: ["Unity", "AR Foundation", "ARCore", "Blender", "製品調査"],
       },
       {
         id: "ninomiya",
         period: "2025年9月 – 2026年3月",
-        role: "製造・オペレーション・インターン",
+        role: "製造インターン",
         organization: "二宮製作所（Ninomiya Manufacturing Co., Ltd.）",
         location: "日本・埼玉県秩父市",
         highlights: [
-          "日本での6か月間の現地インターンを通じて、チームワークや時間管理、報告習慣を学びました（日本語はまだN5レベルで学習中ですが、現場での貴重な経験になっています）。",
-          "現場iPadの作業ログを確認して滞留ポイントを整理し、お弁当（Obentou）注文システムなど簡単な社内ツールの改善にも参加。",
-          "ピッキング部門向けに作業手順書（SOP）と分かりやすい図解ガイドを整備。",
+          "埼玉県秩父市の板金製造現場にて、ピッキング・バリ取り（baritori）・出荷準備・出荷書類（shukka）などの日常業務を担当。",
+          "iPadの生産記録を確認して滞留ポイントをガントチャートに整理し、改善活動（カイゼン）やお弁当（Obentou）注文システムの改善にも参加。",
+          "ピッキング部門向けに作業手順書（SOP）と分かりやすい図解ガイドを整備しながら、日本職場での規律や日報習慣を学びました（JLPT N5）。",
         ],
-        tags: ["日本6か月経験", "ログ分析", "社内ツール", "SOP"],
+        tags: ["埼玉県秩父市", "カイゼン・工程表", "Obentouツール", "SOP"],
       },
       {
-        id: "shollu",
-        period: "2022年5月 – 2023年3月",
-        role: "UI/UXデザイン・インターン",
-        organization: "Shollu Phillein Technology",
-        location: "インドネシア",
+        id: "solu",
+        period: "2022年6月 – 2023年3月",
+        role: "UIデザイナー",
+        organization: "Solu Filantropi Teknologi",
+        location: "ジャカルタ、インドネシア",
         highlights: [
           "Web画面と再利用できるFigmaコンポーネントを作成し、画面全体の見た目を統一。",
           "開発メンバーと連携してデザインを受け渡し、UnityとOculus Quest 2を使ったVR試作テストにも参加。",

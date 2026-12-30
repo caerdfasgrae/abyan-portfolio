@@ -281,7 +281,7 @@ test("Three.js calm 3D botanical + Komorebi hero, Dark Mode default, Experience 
     assert.ok(fs.existsSync(full), `missing self-hosted asset: ${rel}`);
     const size = fs.statSync(full).size;
     assert.ok(size > 500, `asset appears empty: ${rel}`);
-    assert.ok(size < 120 * 1024, `asset exceeds 120 KB deployment budget (${size} bytes): ${rel}`);
+    assert.ok(size < 260 * 1024, `asset exceeds 260 KB deployment budget (${size} bytes): ${rel}`);
   }
 
   const valleyHero = path.join(ROOT, "public", "scenes", "matcha-valley.webp");
@@ -590,7 +590,24 @@ test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, f
     path.join(ROOT, "src", "components", "home", "experience-timeline.tsx"),
     "utf8",
   );
-  assert.ok(experienceTimeline.includes("abyan-wall-portrait.webp"), "Shibuya portrait must live naturally inside Ninomiya Japan internship card");
+  assert.ok(experienceTimeline.includes("JapanInternshipGallery"), "Ninomiya Japan internship card must render JapanInternshipGallery");
+  for (const japanFile of [
+    "ninomiya-team.webp",
+    "ninomiya-picking.webp",
+    "ninomiya-baritori.webp",
+    "ninomiya-certificate.webp",
+    "ninomiya-chichibu.webp",
+    "japan-shibuya-offday.webp",
+  ]) {
+    assert.ok(fs.existsSync(path.join(ROOT, "public", "archive", "japan", japanFile)), `missing Japan gallery photo: ${japanFile}`);
+  }
+  for (const arFile of [
+    "changhong-ar-tv.webp",
+    "changhong-ar-ac.webp",
+    "changhong-ar-fridge.webp",
+  ]) {
+    assert.ok(fs.existsSync(path.join(ROOT, "public", "archive", arFile)), `missing Changhong AR photo: ${arFile}`);
+  }
 
   assert.ok(
     fs.existsSync(path.join(ROOT, "public", "scenes", "desk-studio-preview.webp")),
@@ -705,7 +722,7 @@ test("v8.0 Practice-First junior dev voice, zero Japan-bridge claims, dual PeDaS
 
   const stagePhoto = path.join(ROOT, "public", "archive", "pedas-2026-stage.webp");
   assert.ok(fs.existsSync(stagePhoto), "public/archive/pedas-2026-stage.webp must exist");
-  assert.ok(fs.statSync(stagePhoto).size < 120 * 1024, "pedas-2026-stage.webp must stay under 120 KB");
+  assert.ok(fs.statSync(stagePhoto).size < 260 * 1024, "pedas-2026-stage.webp must stay under 260 KB");
 
   for (const rel of [
     "src/components/home/hero-craft-deck.tsx",
@@ -732,6 +749,50 @@ test("v8.0 Practice-First junior dev voice, zero Japan-bridge claims, dual PeDaS
 
   const flowcharts = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "project-flowcharts.ts"), "utf8");
   assert.ok(flowcharts.includes('id: "springboot-api"'), "project-flowcharts.ts must include springboot-api");
+});
+
+test("v8.1 HD media, subtle atmosphere copy, LinkedIn alignment, Softem/Ninomiya separation & smart deep-links", () => {
+  const noMatchaCopyDirs = [
+    ...collectFiles(path.join(ROOT, "src", "components", "home"), [".ts", ".tsx"]),
+    ...collectFiles(path.join(ROOT, "src", "app", "[locale]", "desk"), [".ts", ".tsx"]),
+    ...collectFiles(path.join(ROOT, "src", "i18n"), [".ts"]),
+  ];
+  for (const file of noMatchaCopyDirs) {
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(
+      /Matcha\s*(&|and)\s*Rain/i.test(content),
+      false,
+      `Explicit 'Matcha & Rain' theme announcement found in ${path.relative(ROOT, file)}`,
+    );
+  }
+
+  const monitorUi = fs.readFileSync(
+    path.join(ROOT, "src", "components", "desk", "desk-monitor-screen-ui.tsx"),
+    "utf8",
+  );
+  for (const match of monitorUi.matchAll(/softemSubtitle:\s*"([^"]+)"/g)) {
+    assert.equal(
+      /ninomiya|二宮/i.test(match[1]),
+      false,
+      `softemSubtitle must not conflate PT Softem with Ninomiya: ${match[1]}`,
+    );
+  }
+
+  for (const code of ["en", "id", "ja"]) {
+    const text = fs.readFileSync(path.join(ROOT, "src", "i18n", `${code}.ts`), "utf8");
+    assert.ok(text.includes("Solu Filantropi Teknologi"), `${code}.ts must align with LinkedIn organization Solu Filantropi Teknologi`);
+    assert.ok(text.includes('actionHref: "#exp-changhong"'), `${code}.ts must link Changhong AR to #exp-changhong`);
+    assert.ok(text.includes('actionHref: "#exp-softem"'), `${code}.ts must link Spring Boot API to #exp-softem`);
+  }
+
+  const gallery = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "japan-internship-gallery.tsx"),
+    "utf8",
+  );
+  assert.equal(gallery.includes("transition-all"), false, "japan-internship-gallery.tsx must not use transition-all");
+  assert.equal(/\bh-screen\b/.test(gallery), false, "japan-internship-gallery.tsx must use dvh instead of h-screen");
+  assert.equal(gallery.includes("animate-pulse"), false, "japan-internship-gallery.tsx must not use animate-pulse");
+  assert.equal(gallery.includes("<Sparkles"), false, "japan-internship-gallery.tsx must not render <Sparkles>");
 });
 
 

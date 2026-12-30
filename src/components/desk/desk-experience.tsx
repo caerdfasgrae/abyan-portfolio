@@ -19,6 +19,7 @@ import {
   type WatchScreenMode,
 } from "@/components/desk/desk-screen-textures";
 import { DESK_TOUR_STOPS, DeskTourBar } from "@/components/desk/desk-tour-bar";
+import { PROJECT_FLOWCHARTS, type ProjectFlowchartId } from "@/components/desk/project-flowcharts";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
 import type { Locale } from "@/i18n";
 
@@ -156,6 +157,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const [discoveredProps, setDiscoveredProps] = useState<Set<DeskPropId>>(() => new Set());
   const [selectedPropId, setSelectedPropId] = useState<DeskPropId | null>(null);
   const [monitorTab, setMonitorTab] = useState<MonitorTabId>("overview");
+  const [monitorProjectId, setMonitorProjectId] = useState<ProjectFlowchartId>("celengankita");
   const [monitorPortalOpen, setMonitorPortalOpen] = useState(false);
   const [monitorScreenBounds, setMonitorScreenBounds] = useState<MonitorScreenBounds | null>(null);
   const [, setHoveredPropId] = useState<DeskPropId | null>(null);
@@ -654,10 +656,15 @@ export function DeskExperience({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const validTabs: readonly MonitorTabId[] = ["overview", "projects", "architecture", "career"];
+    const validProjects = PROJECT_FLOWCHARTS.map((p) => p.id);
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab") as MonitorTabId | null;
     if (tabParam && validTabs.includes(tabParam)) {
       setMonitorTab(tabParam);
+    }
+    const projectParam = params.get("project") as ProjectFlowchartId | null;
+    if (projectParam && validProjects.includes(projectParam)) {
+      setMonitorProjectId(projectParam);
     }
     const focusParam = params.get("focus") as DeskPropId | null;
     if (!focusParam || !DESK_PROP_IDS.includes(focusParam)) return;
@@ -812,6 +819,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         bounds={monitorScreenBounds}
         locale={locale}
         activeTab={monitorTab}
+        initialProjectId={monitorProjectId}
+        onSelectProjectId={setMonitorProjectId}
         onChangeTab={setMonitorTab}
         onExpandFull={() => setMonitorPortalOpen(true)}
         onCloseZoom={() => {
@@ -831,6 +840,8 @@ export function DeskExperience({ locale }: { locale: Locale }) {
         locale={locale}
         isDark={isDark}
         activeTab={monitorTab}
+        initialProjectId={monitorProjectId}
+        onSelectProjectId={setMonitorProjectId}
         onChangeTab={setMonitorTab}
         onClose={() => setMonitorPortalOpen(false)}
         onSelectOtherProp={(id) => {

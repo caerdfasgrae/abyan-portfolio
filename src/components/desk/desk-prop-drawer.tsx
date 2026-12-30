@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText, Hand, M
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { DeskPropSpec } from "@/components/desk/desk-props";
 import {
   CELENGAN_SCREEN_TABS,
@@ -279,7 +280,7 @@ export function DeskPropDrawer({
                   </div>
                   <figure className="overflow-hidden rounded-lg border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
                     <Image
-                      src="/textures/desk/watch-actual-wrist.webp"
+                      src={withDeskAssetVersion("/textures/desk/watch-actual-wrist.webp")}
                       alt={copy.watchPhotoAlt}
                       width={560}
                       height={620}
@@ -371,7 +372,7 @@ export function DeskPropDrawer({
                   </div>
                   <figure className="overflow-hidden rounded-xl border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
                     <Image
-                      src={pedasPhoto === "stage" ? "/archive/pedas-2026-stage.webp" : "/textures/desk/pedas-trophy-actual.webp"}
+                      src={withDeskAssetVersion(pedasPhoto === "stage" ? "/archive/pedas-2026-stage.webp" : "/textures/desk/pedas-trophy-actual.webp")}
                       alt={pedasPhoto === "stage" ? copy.pedasStageAlt : copy.pedasPhotoAlt}
                       width={520}
                       height={620}

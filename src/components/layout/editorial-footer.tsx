@@ -97,7 +97,7 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
             <a
               href="https://github.com/caerdfasgrae"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="craft-interactive editorial-link-underline inline-flex min-h-[44px] items-center gap-1 font-medium text-ink hover:text-matcha"
             >
               <span>GitHub</span>
@@ -106,7 +106,7 @@ export function EditorialFooter({ locale, dict }: { locale: Locale; dict: Dictio
             <a
               href="https://linkedin.com/in/abyannandanaz"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="craft-interactive editorial-link-underline inline-flex min-h-[44px] items-center gap-1 font-medium text-ink hover:text-matcha"
             >
               <span>LinkedIn</span>

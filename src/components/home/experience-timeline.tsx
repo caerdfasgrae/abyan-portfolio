@@ -1,4 +1,5 @@
 import type { Dictionary, Locale } from "@/i18n";
+import { JapanInternshipGallery } from "./japan-internship-gallery";
 
 const EXPERIENCE_META: Record<
   Locale,
@@ -6,30 +7,34 @@ const EXPERIENCE_META: Record<
     kicker: string;
     gpaLabel: string;
     currentBadge: string;
-    shibuyaCaption: string;
-    shibuyaAlt: string;
+    prevSchoolLabel: string;
+    prevSchoolName: string;
+    prevSchoolDetail: string;
   }
 > = {
   en: {
     kicker: "04 / EXPERIENCE & EDUCATION",
     gpaLabel: "Academic",
     currentBadge: "Current",
-    shibuyaCaption: "During 6 mo in Japan · Shibuya, Tokyo",
-    shibuyaAlt: "Abyan Nandana Zachary during an evening walk in Shibuya, Tokyo",
+    prevSchoolLabel: "Vocational High School",
+    prevSchoolName: "SMK Negeri 26 Pembangunan Jakarta",
+    prevSchoolDetail: "Information Technology · 2019 – 2023",
   },
   id: {
     kicker: "04 / PENGALAMAN & PENDIDIKAN",
     gpaLabel: "Akademik",
     currentBadge: "Aktif",
-    shibuyaCaption: "Momen 6 bln di Jepang · Shibuya, Tokyo",
-    shibuyaAlt: "Abyan Nandana Zachary saat jalan-jalan malam di Shibuya, Tokyo",
+    prevSchoolLabel: "Pendidikan Sebelumnya",
+    prevSchoolName: "SMK Negeri 26 Pembangunan Jakarta",
+    prevSchoolDetail: "Teknologi Informasi · 2019 – 2023",
   },
   ja: {
     kicker: "04 / 経歴・学歴",
     gpaLabel: "成績",
     currentBadge: "現在",
-    shibuyaCaption: "日本滞在中のスナップ · 東京・渋谷",
-    shibuyaAlt: "夜の東京・渋谷で撮影されたAbyan Nandana Zacharyの写真",
+    prevSchoolLabel: "出身高校",
+    prevSchoolName: "SMK Negeri 26 Pembangunan Jakarta",
+    prevSchoolDetail: "情報技術科 · 2019年 – 2023年",
   },
 };
 
@@ -69,8 +74,9 @@ export function ExperienceTimeline({ locale, dict }: { locale: Locale; dict: Dic
               return (
                 <li
                   key={item.id}
+                  id={`exp-${item.id}`}
                   data-stagger-item
-                  className="experience-row-card group relative rounded-2xl border border-hairline/80 bg-canvas px-5 py-7 sm:px-7 sm:py-8"
+                  className="experience-row-card group relative scroll-mt-[84px] rounded-2xl border border-hairline/80 bg-canvas px-5 py-7 sm:px-7 sm:py-8 lg:scroll-mt-8"
                 >
                   {/* Timeline dot centered precisely on the x=12px spine axis */}
                   <span
@@ -103,51 +109,30 @@ export function ExperienceTimeline({ locale, dict }: { locale: Locale; dict: Dic
                     </div>
 
                     <div className="min-w-0 lg:col-span-8 lg:border-l lg:border-hairline/70 lg:pl-8">
-                      <div className={showJapanSnapshot ? "flex flex-col gap-5 sm:flex-row sm:items-start" : ""}>
-                        <div className="min-w-0 flex-1">
-                          <ul className="space-y-2.5 text-sm leading-relaxed text-muted">
-                            {item.highlights.map((point) => (
-                              <li key={point} className="flex gap-3">
-                                <span
-                                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-matcha/85"
-                                  aria-hidden="true"
-                                />
-                                <span>{point}</span>
-                              </li>
-                            ))}
-                          </ul>
+                      <ul className="space-y-2.5 text-sm leading-relaxed text-muted">
+                        {item.highlights.map((point) => (
+                          <li key={point} className="flex gap-3">
+                            <span
+                              className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-matcha/85"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
 
-                          <ul className="mt-5 flex flex-wrap gap-1.5">
-                            {item.tags.map((tag) => (
-                              <li
-                                key={tag}
-                                className="inline-flex items-center rounded-full border border-hairline/90 bg-rail/45 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/35 group-hover:text-ink"
-                              >
-                                {tag}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
+                      <ul className="mt-5 flex flex-wrap gap-1.5">
+                        {item.tags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="inline-flex items-center rounded-full border border-hairline/90 bg-rail/45 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/35 group-hover:text-ink"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
 
-                        {showJapanSnapshot ? (
-                          <figure className="mx-auto w-[132px] shrink-0 rounded-xl border border-hairline bg-rail/55 p-1.5 sm:mx-0">
-                            <div className="aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#0e1514]">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src="/textures/desk/abyan-wall-portrait.webp"
-                                alt={meta.shibuyaAlt}
-                                width={320}
-                                height={400}
-                                loading="lazy"
-                                className="h-full w-full object-cover object-center"
-                              />
-                            </div>
-                            <figcaption className="mt-1.5 text-center font-mono text-[9.5px] leading-snug text-muted">
-                              {meta.shibuyaCaption}
-                            </figcaption>
-                          </figure>
-                        ) : null}
-                      </div>
+                      {showJapanSnapshot ? <JapanInternshipGallery locale={locale} /> : null}
                     </div>
                   </div>
                 </li>
@@ -188,10 +173,16 @@ export function ExperienceTimeline({ locale, dict }: { locale: Locale; dict: Dic
               </div>
             </div>
 
-            <div className="mt-5 border-t border-hairline/75 pt-4">
+            <div className="mt-5 space-y-3 border-t border-hairline/75 pt-4">
               <p className="text-xs leading-relaxed text-muted">
                 {dict.experience.educationCoursework}
               </p>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-hairline/70 bg-canvas/70 px-3.5 py-2.5">
+                <p className="text-xs font-semibold text-ink">{meta.prevSchoolName}</p>
+                <p className="font-mono text-[10.5px] text-muted font-tabular">
+                  {meta.prevSchoolDetail}
+                </p>
+              </div>
             </div>
           </div>
         </div>

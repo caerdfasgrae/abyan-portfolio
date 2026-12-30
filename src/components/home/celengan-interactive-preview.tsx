@@ -1,7 +1,9 @@
 "use client";
 
-import { Plus, ScanLine, Wifi, WifiOff } from "lucide-react";
+import { Plus, ScanLine, Wifi, WifiOff, X, ZoomIn } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
@@ -9,9 +11,9 @@ type CelenganViewMode = "real" | "demo";
 type CelenganScreenKey = "dashboard" | "savings" | "record";
 
 const SCREEN_URLS: Record<CelenganScreenKey, string> = {
-  dashboard: "/textures/desk/celengan-dashboard.webp",
-  savings: "/textures/desk/celengan-savings.webp",
-  record: "/textures/desk/celengan-record.webp",
+  dashboard: withDeskAssetVersion("/textures/desk/celengan-dashboard.webp"),
+  savings: withDeskAssetVersion("/textures/desk/celengan-savings.webp"),
+  record: withDeskAssetVersion("/textures/desk/celengan-record.webp"),
 };
 
 const COPY: Record<
@@ -41,6 +43,9 @@ const COPY: Record<
     scannedDelta: string;
     modeGroupAria: string;
     screenGroupAria: string;
+    zoomAria: string;
+    closeAria: string;
+    modalHint: string;
   }
 > = {
   en: {
@@ -72,6 +77,9 @@ const COPY: Record<
     scannedDelta: "-48k",
     modeGroupAria: "CelenganKita preview mode",
     screenGroupAria: "CelenganKita app screens",
+    zoomAria: "Open HD CelenganKita screenshot",
+    closeAria: "Close screenshot preview",
+    modalHint: "Switch screens above · Esc to close",
   },
   id: {
     realToggle: "UI Asli",
@@ -102,6 +110,9 @@ const COPY: Record<
     scannedDelta: "-48rb",
     modeGroupAria: "Mode pratinjau CelenganKita",
     screenGroupAria: "Layar aplikasi CelenganKita",
+    zoomAria: "Perbesar screenshot CelenganKita HD",
+    closeAria: "Tutup pratinjau screenshot",
+    modalHint: "Ganti layar di atas · Esc untuk tutup",
   },
   ja: {
     realToggle: "実画面",
@@ -132,6 +143,9 @@ const COPY: Record<
     scannedDelta: "-48k",
     modeGroupAria: "CelenganKita プレビュー切替",
     screenGroupAria: "CelenganKita アプリ画面",
+    zoomAria: "CelenganKita 画面を拡大表示",
+    closeAria: "プレビューを閉じる",
+    modalHint: "上のボタンで画面切替 · Escで閉じる",
   },
 };
 
@@ -150,7 +164,24 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
     { label: c.initialScan, delta: c.initialScanDelta, positive: false },
     { label: c.initialGoal, delta: c.initialGoalDelta, positive: true },
   ]);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const scanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogFocusTrap(dialogRef, zoomOpen, { initialFocusRef: closeRef });
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setZoomOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomOpen]);
 
   useEffect(() => {
     return () => {
@@ -220,16 +251,27 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
 
         {viewMode === "real" ? (
           <div className="space-y-2">
-            <div className="overflow-hidden rounded-[22px] border border-[#e7e2d8] bg-[#f8f4ec] pt-2">
+            <button
+              type="button"
+              onClick={() => setZoomOpen(true)}
+              aria-label={`${c.zoomAria}: ${c.tabs[screen]}`}
+              className="craft-interactive group relative block w-full cursor-pointer overflow-hidden rounded-[22px] border border-[#e7e2d8] bg-[#f8f4ec] pt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#27543A]"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={SCREEN_URLS[screen]}
                 alt={c.screenAlts[screen]}
-                width={440}
-                height={860}
-                className="h-[346px] w-full object-contain object-top"
+                width={709}
+                height={1466}
+                className="h-[346px] w-full object-contain object-top transition-transform duration-200 group-hover:scale-[1.02]"
               />
-            </div>
+              <span
+                aria-hidden="true"
+                className="absolute right-2 bottom-2 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-[#132322]/85 text-[#f4f6f1] backdrop-blur-xs"
+              >
+                <ZoomIn className="h-3.5 w-3.5 text-[#9cd19b]" />
+              </span>
+            </button>
 
             <div
               role="tablist"
@@ -334,6 +376,72 @@ export function CelenganInteractivePreview({ locale = "en" }: { locale?: Locale 
           </div>
         )}
       </div>
+
+      {zoomOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="celengan-hd-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            aria-hidden="true"
+            onClick={() => setZoomOpen(false)}
+            className="absolute inset-0 bg-[#070d0c]/88 backdrop-blur-md"
+          />
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stage-hairline bg-[#0e1918] p-4 text-stage-ink shadow-2xl sm:p-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="celengan-hd-modal-title" className="font-display text-xl font-medium leading-tight">
+                  CelenganKita
+                </h3>
+                <p className="mt-0.5 font-mono text-[11px] text-stage-matcha">
+                  {c.tabs[screen]}
+                </p>
+              </div>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                aria-label={c.closeAria}
+                className="craft-interactive inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-stage-hairline bg-stage text-stage-ink hover:border-stage-matcha"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-full border border-stage-hairline bg-stage p-1">
+              {(["dashboard", "savings", "record"] as const).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={screen === key}
+                  onClick={() => setScreen(key)}
+                  className={`craft-interactive min-h-[44px] cursor-pointer rounded-full font-mono text-xs font-semibold ${
+                    screen === key
+                      ? "bg-stage-matcha text-[#132322]"
+                      : "text-stage-muted hover:text-stage-ink"
+                  }`}
+                >
+                  {c.tabs[key]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-stage-hairline bg-[#f8f4ec] p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={SCREEN_URLS[screen]}
+                alt={c.screenAlts[screen]}
+                className="mx-auto max-h-[62dvh] w-auto rounded-lg object-contain"
+              />
+            </div>
+            <p className="mt-2.5 text-center font-mono text-[10px] text-stage-muted">{c.modalHint}</p>
+          </div>
+        </div>
+      ) : null}
     </DewGlassStage>
   );
 }

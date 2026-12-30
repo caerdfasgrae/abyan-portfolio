@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Box, FileText } from "lucide-react";
 import Link from "next/link";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { Locale } from "@/i18n";
 
 const INVITE_COPY: Record<
@@ -22,7 +23,7 @@ const INVITE_COPY: Record<
     heading: "Step inside the interactive 3D desk.",
     body: "Want to explore hands-on? Open the WebGL2 desk studio to zoom into the 3D monitor and browse 7 project flowcharts, try the CelenganKita phone and PeDaS #1 plaque, check my Amazfit Bip Max watch prototype, and mix Lo-Fi & window rain.",
     previewCaption: "WebGL2 Studio · Live Lamp & Lo-Fi",
-    previewAlt: "Preview of Abyan's Matcha and Rain 3D interactive developer studio desk",
+    previewAlt: "Preview of Abyan's interactive 3D developer studio desk",
     primaryCta: "Enter 3D Studio Desk",
     secondaryCta: "Open Resume (A4)",
     tags: ["WebGL2 · 60fps", "Live Lo-Fi & Rain", "8 Exhibits · 5 Controls"],
@@ -39,7 +40,7 @@ const INVITE_COPY: Record<
     heading: "Masuk ke meja kerja 3D interaktif.",
     body: "Lebih suka eksplorasi langsung? Buka studio meja WebGL2 untuk zoom ke monitor 3D dan lihat 7 diagram alur proyek, coba HP CelenganKita dan plakat PeDaS #1, cek eksperimen jam Amazfit Bip Max, serta atur musik Lo-Fi & hujan.",
     previewCaption: "Studio WebGL2 · Lampu & Lo-Fi Live",
-    previewAlt: "Pratinjau meja kerja 3D interaktif Matcha & Rain milik Abyan",
+    previewAlt: "Pratinjau meja kerja 3D interaktif milik Abyan",
     primaryCta: "Buka Meja Studio 3D",
     secondaryCta: "Buka CV (A4)",
     tags: ["WebGL2 · 60fps", "Audio Lo-Fi & Hujan", "8 Objek · 5 Kontrol"],
@@ -56,7 +57,7 @@ const INVITE_COPY: Record<
     heading: "インタラクティブ3Dデスクへ。",
     body: "実際に触って見たい方はWebGL2の3Dデスクへどうぞ。3Dモニターの7つの構成図、CelenganKitaのスマホ画面、PeDaS全国1位の記念盾、Amazfit Bip Maxの試作、Lo-Fiと雨音のミキサーまで体験できます。",
     previewCaption: "WebGL2スタジオ · 照明とLo-Fi",
-    previewAlt: "AbyanのMatcha & Rain 3Dインタラクティブデスクのプレビュー",
+    previewAlt: "Abyanのインタラクティブ3Dデスクのプレビュー",
     primaryCta: "3Dデスクを開く",
     secondaryCta: "履歴書 (A4)",
     tags: ["WebGL2 · 60fps", "Lo-Fi・雨音ミキサー", "8展示 · 5環境操作"],
@@ -89,7 +90,7 @@ export function StudioDeskInvitation({ locale }: { locale: Locale }) {
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#091211]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/scenes/desk-studio-preview.webp"
+                  src={withDeskAssetVersion("/scenes/desk-studio-preview.webp")}
                   alt={copy.previewAlt}
                   width={960}
                   height={600}

@@ -17,8 +17,10 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import { ProjectFlowchartExplorer } from "@/components/desk/desk-monitor-screen-ui";
 import type { MonitorTabId } from "@/components/desk/desk-screen-textures";
+import type { ProjectFlowchartId } from "@/components/desk/project-flowcharts";
 import { showSpatialToast } from "@/components/ui/spatial-toast";
 import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import { getDictionary, type Locale } from "@/i18n";
@@ -30,6 +32,8 @@ export interface DeskMonitorPortalProps {
   locale: Locale;
   isDark: boolean;
   activeTab: MonitorTabId;
+  initialProjectId?: ProjectFlowchartId;
+  onSelectProjectId?: (id: ProjectFlowchartId) => void;
   onChangeTab: (tab: MonitorTabId) => void;
   onClose: () => void;
   onSelectOtherProp?: (id: "DESK_PHONE_CELENGAN" | "DESK_WATCH_AMAZFIT" | "DESK_PLAQUE_PEDAS") => void;
@@ -158,6 +162,8 @@ export function DeskMonitorPortal({
   open,
   locale,
   activeTab,
+  initialProjectId = "celengankita",
+  onSelectProjectId,
   onChangeTab,
   onClose,
   onSelectOtherProp,
@@ -475,7 +481,10 @@ export function DeskMonitorPortal({
                     </Link>
                     <button
                       type="button"
-                      onClick={() => onChangeTab("architecture")}
+                      onClick={() => {
+                        onSelectProjectId?.("celengankita");
+                        onChangeTab("architecture");
+                      }}
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/15 px-3 text-xs text-[#d6e4dc] hover:border-[#7fa67e]"
                     >
                       {copy.viewFlowchart}
@@ -523,10 +532,10 @@ export function DeskMonitorPortal({
                   <div>
                     <div className="flex h-36 w-full items-center justify-center bg-[#09120e] py-2">
                       <Image
-                        src="/archive/changhong-ar-showcase.webp"
+                        src={withDeskAssetVersion("/archive/changhong-ar-showcase.webp")}
                         alt="Changhong AR Unity and ARCore markerless product showcase"
-                        width={374}
-                        height={846}
+                        width={748}
+                        height={1692}
                         className="h-full w-auto object-contain"
                       />
                     </div>
@@ -543,7 +552,10 @@ export function DeskMonitorPortal({
                   <div className="p-4">
                     <button
                       type="button"
-                      onClick={() => onChangeTab("architecture")}
+                      onClick={() => {
+                        onSelectProjectId?.("changhong-ar");
+                        onChangeTab("architecture");
+                      }}
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/15 px-3.5 text-xs text-[#d6e4dc] hover:border-[#7fa67e]"
                     >
                       <GitBranch className="h-3.5 w-3.5 text-[#7fa67e]" />
@@ -580,7 +592,11 @@ export function DeskMonitorPortal({
           {activeTab === "architecture" ? (
             <div className="space-y-3">
               <p className="font-mono text-xs text-[#9eb3a7]">{copy.flowHint}</p>
-              <ProjectFlowchartExplorer locale={locale} />
+              <ProjectFlowchartExplorer
+                locale={locale}
+                initialProjectId={initialProjectId}
+                onSelectProjectId={onSelectProjectId}
+              />
             </div>
           ) : null}
 

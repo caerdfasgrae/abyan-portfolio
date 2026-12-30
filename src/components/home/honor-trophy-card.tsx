@@ -2,6 +2,7 @@
 
 import { X, ZoomIn } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { Locale } from "@/i18n";
 
 type ProofPhotoKey = "trophy" | "stage";
@@ -75,8 +76,8 @@ export function HonorTrophyCard({ locale }: { locale: Locale }) {
 
   const src =
     photo === "stage"
-      ? "/archive/pedas-2026-stage.webp"
-      : "/textures/desk/pedas-trophy-actual.webp";
+      ? withDeskAssetVersion("/archive/pedas-2026-stage.webp")
+      : withDeskAssetVersion("/textures/desk/pedas-trophy-actual.webp");
   const alt = photo === "stage" ? copy.stageAlt : copy.trophyAlt;
   const caption = photo === "stage" ? copy.stageCaption : copy.trophyCaption;
 

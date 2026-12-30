@@ -1,4 +1,4 @@
-import { ArrowUpRight, Box, ChevronDown, GitBranch, Lock } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Box, ChevronDown, GitBranch, Lock } from "lucide-react";
 import Link from "next/link";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
@@ -86,8 +86,9 @@ export function SystemsShowcase({
             return (
               <article
                 key={project.slug}
+                id={`project-${project.slug}`}
                 data-scroll-reveal
-                className="grid gap-8 py-10 sm:gap-10 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-14"
+                className="grid scroll-mt-[84px] gap-8 py-10 sm:gap-10 sm:py-16 lg:scroll-mt-8 lg:grid-cols-12 lg:items-center lg:gap-14"
               >
                 <div
                   className={
@@ -153,7 +154,7 @@ export function SystemsShowcase({
                       className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"
                     >
                       <span>{dict.work.readStory}</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
 
                     {project.publicRepos.length > 0 ? (
@@ -162,7 +163,7 @@ export function SystemsShowcase({
                           key={repo.url}
                           href={repo.url}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="craft-interactive group inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-stage-muted hover:text-stage-ink"
                         >
                           <span>{repo.label}</span>
@@ -266,7 +267,7 @@ export function SystemsShowcase({
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
-                      href={`/${locale}/desk?focus=DESK_MONITOR_ARISU&tab=architecture`}
+                      href={`/${locale}/desk?focus=DESK_MONITOR_ARISU&tab=architecture&project=${item.id === "changhong-ar" ? "changhong-ar" : "springboot-api"}`}
                       className="craft-interactive inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[11px] text-stage-muted hover:text-stage-matcha"
                     >
                       <Box className="h-3.5 w-3.5 shrink-0 text-stage-matcha" aria-hidden="true" />
@@ -279,7 +280,7 @@ export function SystemsShowcase({
                         className="craft-interactive group inline-flex min-h-[44px] shrink-0 items-center gap-1 font-mono text-[11px] font-medium text-stage-matcha hover:text-stage-ink"
                       >
                         <span>{item.actionLabel}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                        <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
                       </a>
                     ) : null}
                   </div>

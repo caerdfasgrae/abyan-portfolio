@@ -7,7 +7,7 @@ const DESK_META: Record<Locale, { title: string; description: string; noscriptTi
   en: {
     title: "3D Interactive Desk — Abyan Nandana Zachary",
     description:
-      "Explore Abyan Nandana Zachary's Matcha & Rain 3D developer studio desk. Inspect Arisu AI, CelenganKita, PeDaS #1 trophy, Amazfit Bip Max (WIP), Shibuya portrait, and ambient rain audio.",
+      "Explore Abyan Nandana Zachary's interactive 3D developer studio desk. Inspect Arisu AI, CelenganKita, PeDaS #1 trophy, Amazfit Bip Max (WIP), Shibuya snapshot, and ambient rain audio.",
     noscriptTitle: "Abyan Nandana Zachary — Interactive 3D Desk (JavaScript disabled)",
     lite: "Open Lite Mode Portfolio",
     resume: "Open Printable A4 Resume",
@@ -15,7 +15,7 @@ const DESK_META: Record<Locale, { title: string; description: string; noscriptTi
   id: {
     title: "Meja 3D Interaktif — Abyan Nandana Zachary",
     description:
-      "Jelajahi meja studio 3D Matcha & Rain milik Abyan Nandana Zachary. Inspeksi Arisu AI, CelenganKita, Amazfit Bip Max (WIP), PeDaS #1, foto Shibuya, dan audio hujan.",
+      "Jelajahi meja kerja 3D interaktif milik Abyan Nandana Zachary. Inspeksi Arisu AI, CelenganKita, Amazfit Bip Max (WIP), PeDaS #1, foto di Shibuya, dan audio hujan.",
     noscriptTitle: "Abyan Nandana Zachary — Meja 3D Interaktif (JavaScript nonaktif)",
     lite: "Buka Portofolio Mode Ringan",
     resume: "Buka Resume A4 Siap Cetak",
@@ -23,7 +23,7 @@ const DESK_META: Record<Locale, { title: string; description: string; noscriptTi
   ja: {
     title: "3D インタラクティブデスク — Abyan Nandana Zachary",
     description:
-      "Abyan Nandana Zachary の Matcha & Rain 3D エンジニアデスク。Arisu AI、CelenganKita、Amazfit Bip Max (WIP)、PeDaS 全国1位、渋谷のポートレート写真、雨の環境音を体験できます。",
+      "Abyan Nandana Zachary のインタラクティブ3Dエンジニアデスク。Arisu AI、CelenganKita、Amazfit Bip Max (WIP)、PeDaS 全国1位、渋谷のスナップ写真、雨の環境音を体験できます。",
     noscriptTitle: "Abyan Nandana Zachary — 3D インタラクティブデスク（JavaScript 無効）",
     lite: "ライトモードのポートフォリオを開く",
     resume: "印刷用 A4 レジュメを開く",

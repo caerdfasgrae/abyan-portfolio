@@ -115,7 +115,7 @@ export default async function CaseStudyDetailPage({
                       key={repo.url}
                       href={repo.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className={
                         idx === 0
                           ? "craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full bg-stage-matcha px-5 py-2 text-sm font-semibold text-[#132322] hover:opacity-90"

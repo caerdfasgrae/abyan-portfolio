@@ -1,4 +1,5 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { Locale } from "@/i18n";
 
 export type WatchScreenMode = "awake" | "sleepy" | "app" | "mic";
@@ -41,16 +42,16 @@ const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"
 const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"] as const;
 
 const WATCH_URLS: Record<WatchScreenMode, string> = {
-  awake: "/textures/desk/watch-awake.webp",
-  sleepy: "/textures/desk/watch-sleepy.webp",
-  app: "/textures/desk/watch-app.webp",
-  mic: "/textures/desk/watch-mic-wip.webp",
+  awake: withDeskAssetVersion("/textures/desk/watch-awake.webp"),
+  sleepy: withDeskAssetVersion("/textures/desk/watch-sleepy.webp"),
+  app: withDeskAssetVersion("/textures/desk/watch-app.webp"),
+  mic: withDeskAssetVersion("/textures/desk/watch-mic-wip.webp"),
 };
 
 const CELENGAN_URLS: Record<CelenganScreenTab, string> = {
-  dashboard: "/textures/desk/celengan-dashboard.webp",
-  savings: "/textures/desk/celengan-savings.webp",
-  record: "/textures/desk/celengan-record.webp",
+  dashboard: withDeskAssetVersion("/textures/desk/celengan-dashboard.webp"),
+  savings: withDeskAssetVersion("/textures/desk/celengan-savings.webp"),
+  record: withDeskAssetVersion("/textures/desk/celengan-record.webp"),
 };
 
 const MONITOR_COPY: Record<

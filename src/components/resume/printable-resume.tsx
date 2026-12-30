@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Printer } from "lucide-react";
 import Link from "next/link";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
 
@@ -55,10 +56,10 @@ export function PrintableResume({
           <div className="shrink-0 overflow-hidden rounded-[4px] border border-hairline bg-canvas p-0.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/profile-resume.webp"
+              src={withDeskAssetVersion("/brand/profile-resume.webp")}
               alt={dict.resume.photoAlt}
-              width={400}
-              height={500}
+              width={800}
+              height={1000}
               className="h-[92px] w-[74px] rounded-[2px] object-cover object-top print:h-[28mm] print:w-[22.4mm]"
             />
           </div>
@@ -141,6 +142,14 @@ export function PrintableResume({
             <p className="mt-1 font-mono text-xs font-semibold text-ink">
               {dict.experience.educationMeta}
             </p>
+            <div className="mt-3 border-t border-hairline/60 pt-2">
+              <p className="text-xs font-semibold text-ink">
+                SMK Negeri 26 Pembangunan Jakarta
+              </p>
+              <p className="text-[11px] text-muted">
+                Information Technology · 2019 – 2023
+              </p>
+            </div>
           </div>
 
           <div>

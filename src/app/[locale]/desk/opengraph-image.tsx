@@ -12,13 +12,13 @@ export function generateStaticParams() {
 const DESK_OG_COPY: Record<Locale, { badge: string; title: string; subtitle: string }> = {
   en: {
     badge: "EN · 3D STUDIO DESK",
-    title: "Matcha & Rain Interactive 3D Developer Desk.",
+    title: "Interactive 3D Developer Studio Desk.",
     subtitle:
       "Explore 8 interactive exhibits and 5 studio controls in WebGL2: 3D monitor flowcharts, CelenganKita phone, PeDaS #1 plaque, Lo-Fi & rain.",
   },
   id: {
     badge: "ID · MEJA STUDIO 3D",
-    title: "Meja Kerja 3D Interaktif — Matcha & Rain Studio.",
+    title: "Meja Kerja 3D Interaktif — Studio Portofolio.",
     subtitle:
       "Jelajahi 8 objek pameran dan 5 kontrol suasana di WebGL2: monitor 3D, layar CelenganKita, plakat PeDaS #1, audio Lo-Fi & hujan.",
   },

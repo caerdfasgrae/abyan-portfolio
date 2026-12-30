@@ -29,13 +29,13 @@
 
 ## Experience
 - Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 – Present): Java 21, Spring Boot, Apache POI Excel reports (Chohyou), SVN, QA checklists, Hou-Ren-So team habits.
-- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Built a markerless AR Virtual Showcase prototype with Unity, AR Foundation, ARCore, and Blender, and prepared retail product training guides.
-- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month hands-on internship in Japan — iPad operational log review, internal workflow tools (including an Obentou ordering system), and picking division SOP guides.
-- UI/UX Design Intern — Shollu Phillein Technology (May 2022 – Mar 2023): Figma UI components and Unity VR prototyping.
+- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Product research across TV/AC/fridge/washing machines and markerless AR Virtual Showcase prototype with Unity, AR Foundation, ARCore, and Blender.
+- Manufacturing Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): Daily metal-sheet operations (picking, baritori, shukka), iPad log review with Gantt chart kaizen analysis, internal Obentou ordering tool, and picking SOP guides.
+- User Interface Designer — Solu Filantropi Teknologi (Jun 2022 – Mar 2023): Figma UI components and Unity VR prototyping.
 
 ## Design Intent & Conscious Constraints
 - Dual-Mode Architecture: Lite Mode (`/[locale]`) is the intentional default entry so every visitor can explore projects, interactive demos, honors, and resume immediately without WebGL wait times; the 3D Interactive Desk (`/[locale]/desk`) is an opt-in creative showcase connected via `?focus=` deep links.
 - Authentic Student/Junior Voice: All copy is written in grounded, practice-first language avoiding inflated senior claims or jargon, and positions Japan internship experience honestly as supporting experience rather than a bridge/interpreter claim.
-- Visual Proof & Cozy Studio: The Lite Mode 3D invitation showcases the actual 3D studio preview (`desk-studio-preview.webp`), the Shibuya snapshot sits naturally beside the Ninomiya Japan internship and on the 3D desk wall lightbox, and PeDaS 2026 showcases both the real marble trophy photo and the national stage winning photo.
+- Visual Proof & Cozy Studio: The Lite Mode 3D invitation showcases the actual 3D studio preview (`desk-studio-preview.webp`), the Ninomiya Japan internship displays a 6-photo gallery from Chichibu, Saitama plus one clearly labeled off-day Shibuya snapshot, Changhong AR showcases actual TV, AC, and Fridge AR screenshots, and PeDaS 2026 showcases both the real marble trophy photo and the national stage winning photo.
 - Zero-Fabrication & Honesty Policy: This site never invents fake metrics, fake latency numbers, or unverified percentages. CelenganKita is honestly marked as a Private Repository with real screenshots and an interactive demo, and Amazfit Bip Max (Zepp OS) is explicitly marked Work in Progress.
 - Infrastructure Constraint (Zero-Billing Sandbox): Hosted on Google Cloud Run Starter Tier (`https://abyan-portofolio.cloud.run`, `--no-build --run-upload`, `--max=1`), keeping lightweight WebP/Meshopt assets and strict Three.js code-splitting.

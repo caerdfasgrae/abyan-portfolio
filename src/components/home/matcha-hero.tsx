@@ -13,17 +13,17 @@ interface ProofItem {
 
 const HERO_PROOF_ITEMS: Record<Locale, ProofItem[]> = {
   en: [
-    { value: "PT Softem", label: "Java 21 / Spring Boot Intern", href: "#experience" },
+    { value: "PT Softem", label: "Java 21 / Spring Boot Intern", href: "#exp-softem" },
     { value: "PeDaS 2026", label: "1st Place National · APTIKOM × PANDI", href: "#honors" },
     { value: "Daily Apps & OSS", label: "CelenganKita · Arisu", href: "#systems" },
   ],
   id: [
-    { value: "PT Softem", label: "Magang Java 21 / Spring Boot", href: "#experience" },
+    { value: "PT Softem", label: "Magang Java 21 / Spring Boot", href: "#exp-softem" },
     { value: "PeDaS 2026", label: "Juara 1 Nasional · APTIKOM × PANDI", href: "#honors" },
     { value: "Aplikasi & OSS", label: "CelenganKita · Arisu MCP & YAML", href: "#systems" },
   ],
   ja: [
-    { value: "PT Softem", label: "Java 21 / Spring Boot インターン", href: "#experience" },
+    { value: "PT Softem", label: "Java 21 / Spring Boot インターン", href: "#exp-softem" },
     { value: "PeDaS 2026", label: "全国第1位 · APTIKOM × PANDI", href: "#honors" },
     { value: "個人開発・OSS", label: "CelenganKita · Arisu MCP / YAML", href: "#systems" },
   ],

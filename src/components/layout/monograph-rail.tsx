@@ -287,11 +287,11 @@ export function MonographRail({ locale, dict }: { locale: Locale; dict: Dictiona
 
           <div className="flex items-center justify-between gap-2 border-t border-hairline/70 pt-2.5 text-xs text-muted">
             <div className="flex items-center gap-3.5">
-              <a href="https://github.com/caerdfasgrae" target="_blank" rel="noreferrer" className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha">
+              <a href="https://github.com/caerdfasgrae" target="_blank" rel="noopener noreferrer" className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha">
                 <span>GitHub</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
-              <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noreferrer" className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha">
+              <a href="https://linkedin.com/in/abyannandanaz" target="_blank" rel="noopener noreferrer" className="craft-interactive inline-flex min-h-[44px] items-center gap-1 hover:text-matcha">
                 <span>LinkedIn</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>

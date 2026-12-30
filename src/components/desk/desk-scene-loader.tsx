@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { Locale } from "@/i18n";
 import type { DeskCameraPreset, DeskSceneCanvasProps } from "./desk-scene-canvas";
 
@@ -46,7 +47,7 @@ function DeskPosterBackdrop() {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/scenes/desk-studio-preview.webp"
+        src={withDeskAssetVersion("/scenes/desk-studio-preview.webp")}
         alt=""
         width={1280}
         height={800}

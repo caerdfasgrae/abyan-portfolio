@@ -1,8 +1,10 @@
 "use client";
 
-import { Play } from "lucide-react";
+import { Play, X, ZoomIn } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
+import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
@@ -11,11 +13,11 @@ type WatchFaceKey = "awake" | "sleepy" | "app" | "mic" | "wrist";
 
 const WATCH_FACES: readonly WatchFaceKey[] = ["awake", "sleepy", "app", "mic", "wrist"];
 const WATCH_URLS: Record<WatchFaceKey, string> = {
-  awake: "/textures/desk/watch-awake.webp",
-  sleepy: "/textures/desk/watch-sleepy.webp",
-  app: "/textures/desk/watch-app.webp",
-  mic: "/textures/desk/watch-mic-wip.webp",
-  wrist: "/textures/desk/watch-actual-wrist.webp",
+  awake: withDeskAssetVersion("/textures/desk/watch-awake.webp"),
+  sleepy: withDeskAssetVersion("/textures/desk/watch-sleepy.webp"),
+  app: withDeskAssetVersion("/textures/desk/watch-app.webp"),
+  mic: withDeskAssetVersion("/textures/desk/watch-mic-wip.webp"),
+  wrist: withDeskAssetVersion("/textures/desk/watch-actual-wrist.webp"),
 };
 
 const WATCH_LABELS: Record<WatchFaceKey, Record<Locale, string>> = {
@@ -79,6 +81,9 @@ const PREVIEW_COPY: Record<
     runBtn: string;
     tapCycle: string;
     realPhotoBtn: string;
+    zoomAria: string;
+    closeAria: string;
+    modalHint: string;
   }
 > = {
   en: {
@@ -89,6 +94,9 @@ const PREVIEW_COPY: Record<
     runBtn: "Run",
     tapCycle: "Tap watch",
     realPhotoBtn: "Wrist Photo",
+    zoomAria: "Open HD smartwatch screen preview",
+    closeAria: "Close smartwatch preview",
+    modalHint: "Switch screens above · Esc to close",
   },
   id: {
     watchAria: "Ganti tampilan asli smartwatch Amazfit Bip Max dan foto di tangan",
@@ -98,6 +106,9 @@ const PREVIEW_COPY: Record<
     runBtn: "Jalankan",
     tapCycle: "Ketuk jam",
     realPhotoBtn: "Foto Asli",
+    zoomAria: "Perbesar layar smartwatch HD",
+    closeAria: "Tutup pratinjau smartwatch",
+    modalHint: "Ganti layar di atas · Esc untuk tutup",
   },
   ja: {
     watchAria: "Amazfit Bip Max 実機画面と手首写真を切り替え",
@@ -107,6 +118,9 @@ const PREVIEW_COPY: Record<
     runBtn: "実行",
     tapCycle: "タップで切替",
     realPhotoBtn: "実機写真",
+    zoomAria: "スマートウォッチ画面を拡大表示",
+    closeAria: "プレビューを閉じる",
+    modalHint: "上のボタンで画面切替 · Escで閉じる",
   },
 };
 
@@ -127,7 +141,24 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
   const [clock, setClock] = useState("14:32");
   const [running, setRunning] = useState(false);
   const [lastTrace, setLastTrace] = useState<string | null>(null);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useDialogFocusTrap(dialogRef, zoomOpen, { initialFocusRef: closeRef });
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setZoomOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomOpen]);
 
   const active = MODE_DETAILS[mode];
   const watchFocused = mode === "watch" || watchFace === "mic";
@@ -177,7 +208,7 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
               type="button"
               onClick={handleCycleWatch}
               aria-label={copy.watchAria}
-              className={`craft-interactive relative h-[196px] w-[166px] cursor-pointer overflow-hidden rounded-[34px] border-[5px] bg-[#0B1215] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.65)] ${
+              className={`craft-interactive relative h-[212px] w-[178px] cursor-pointer overflow-hidden rounded-[34px] border-[5px] bg-[#0B1215] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.65)] ${
                 watchFocused ? "border-[#F2A3B3]/75" : "border-[#263f3d] hover:border-stage-matcha/70"
               }`}
             >
@@ -185,8 +216,8 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
               <img
                 src={WATCH_URLS[watchFace]}
                 alt={`Amazfit Bip Max — ${WATCH_LABELS[watchFace][locale]}`}
-                width={512}
-                height={600}
+                width={1024}
+                height={1200}
                 className="h-full w-full object-cover"
               />
               {showClockOverlay ? (
@@ -213,6 +244,14 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
               className="craft-interactive cursor-pointer rounded-full border border-stage-hairline bg-stage/70 px-2 py-0.5 text-[8.5px] text-stage-ink hover:border-stage-matcha"
             >
               {watchFace === "wrist" ? copy.tapCycle : copy.realPhotoBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomOpen(true)}
+              aria-label={copy.zoomAria}
+              className="craft-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-stage-hairline bg-stage/70 text-stage-matcha hover:border-stage-matcha"
+            >
+              <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -298,6 +337,72 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
           </div>
         </div>
       </div>
+
+      {zoomOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="arisu-watch-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            aria-hidden="true"
+            onClick={() => setZoomOpen(false)}
+            className="absolute inset-0 bg-[#070d0c]/88 backdrop-blur-md"
+          />
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stage-hairline bg-[#0e1918] p-4 text-stage-ink shadow-2xl sm:p-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="arisu-watch-modal-title" className="font-display text-xl font-medium leading-tight">
+                  Amazfit Bip Max
+                </h3>
+                <p className="mt-0.5 font-mono text-[11px] text-stage-matcha">
+                  {WATCH_LABELS[watchFace][locale]}
+                </p>
+              </div>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                aria-label={copy.closeAria}
+                className="craft-interactive inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-stage-hairline bg-stage text-stage-ink hover:border-stage-matcha"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {WATCH_FACES.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={watchFace === key}
+                  onClick={() => setWatchFace(key)}
+                  className={`craft-interactive min-h-[38px] cursor-pointer rounded-full border px-3 font-mono text-[10.5px] font-semibold ${
+                    watchFace === key
+                      ? "border-stage-matcha bg-stage-matcha text-[#132322]"
+                      : "border-stage-hairline bg-stage text-stage-muted hover:text-stage-ink"
+                  }`}
+                >
+                  {WATCH_LABELS[key][locale]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-stage-hairline bg-[#070e0d] p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={WATCH_URLS[watchFace]}
+                alt={`Amazfit Bip Max — ${WATCH_LABELS[watchFace][locale]}`}
+                className="mx-auto max-h-[60dvh] w-auto rounded-lg object-contain"
+              />
+            </div>
+            <p className="mt-2.5 text-center font-mono text-[10px] text-stage-muted">{copy.modalHint}</p>
+          </div>
+        </div>
+      ) : null}
     </DewGlassStage>
   );
 }

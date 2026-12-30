@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
 import type { MonitorTabId } from "@/components/desk/desk-screen-textures";
 import {
   type FlowchartNode,
@@ -58,6 +59,9 @@ const SCREEN_COPY: Record<
     flowchartArrow: string;
     nationalHonorTag: string;
     experienceTag: string;
+    earlierInternshipsTag: string;
+    earlierInternshipsTitle: string;
+    earlierInternshipsSub: string;
     educationTag: string;
     experienceTitle: string;
     quickFlowTitle: string;
@@ -87,7 +91,7 @@ const SCREEN_COPY: Record<
     inspectTrophy: "3D Trophy",
     openRepo: "GitHub",
     pedasSubtitle: "#1 National · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · JP System QA · 6 mo Japan (Ninomiya)",
+    softemSubtitle: "Aug 2026 – Present · Java Spring Boot, Apache POI & SVN",
     eduSubtitle: "GPA 3.83 / 4.00 · Unsada",
     changhongSub: "Unity + ARCore markerless AR app for 3D appliance promo & staff training.",
     watchSub: "Custom Amazfit Bip Max watchface & BLE Gemini TTS bridge (WIP).",
@@ -98,8 +102,11 @@ const SCREEN_COPY: Record<
     arisuShortBio: "Windows MCP control, Arisu Lens reader, and YAML workflows.",
     flowchartArrow: "Flowchart →",
     nationalHonorTag: "01 · National Honor",
-    experienceTag: "02 · Experience",
-    educationTag: "03 · Education",
+    experienceTag: "02 · Current Internship",
+    earlierInternshipsTag: "03 · Earlier Internships",
+    earlierInternshipsTitle: "Changhong & Ninomiya Mfg.",
+    earlierInternshipsSub: "Changhong AR (Jakarta) · Ninomiya Mfg. (Chichibu, Saitama)",
+    educationTag: "04 · Education",
     experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "7 Project Flowcharts",
     quickFlowSub: "Interactive input → output diagrams",
@@ -127,7 +134,7 @@ const SCREEN_COPY: Record<
     inspectTrophy: "Plakat 3D",
     openRepo: "GitHub",
     pedasSubtitle: "Juara 1 Nasional · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · QA Sistem Jepang · 6 bln Jepang (Ninomiya)",
+    softemSubtitle: "Agu 2026 – Sekarang · Java Spring Boot, Apache POI & SVN",
     eduSubtitle: "IPK 3,83 / 4,00 · Unsada",
     changhongSub: "Aplikasi AR markerless Unity + ARCore untuk promosi 3D & pelatihan staf ritel.",
     watchSub: "Watchface Amazfit Bip Max & eksperimen suara BLE Gemini TTS (WIP).",
@@ -138,8 +145,11 @@ const SCREEN_COPY: Record<
     arisuShortBio: "Kontrol Windows MCP, pembaca web Arisu Lens & alur YAML.",
     flowchartArrow: "Lihat Diagram →",
     nationalHonorTag: "01 · Prestasi Nasional",
-    experienceTag: "02 · Pengalaman Kerja",
-    educationTag: "03 · Pendidikan",
+    experienceTag: "02 · Magang Aktif",
+    earlierInternshipsTag: "03 · Magang Sebelumnya",
+    earlierInternshipsTitle: "Changhong & Ninomiya Mfg.",
+    earlierInternshipsSub: "Changhong AR (Jakarta) · Ninomiya Mfg. (Chichibu, Saitama)",
+    educationTag: "04 · Pendidikan",
     experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "7 Diagram Alur Proyek",
     quickFlowSub: "Alur interaktif dari input ke output",
@@ -167,7 +177,7 @@ const SCREEN_COPY: Record<
     inspectTrophy: "3D盾",
     openRepo: "GitHub",
     pedasSubtitle: "全国1位 · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · 日本向けQA · 日本現地6か月（二宮製作所）",
+    softemSubtitle: "2026年8月–現在 · Java Spring Boot・Apache POI・SVN",
     eduSubtitle: "GPA 3.83 / 4.00 · Unsada",
     changhongSub: "店舗スタッフ向けのUnity + ARCore マーカーレスAR家電デモアプリ。",
     watchSub: "Amazfit Bip Max文字盤＆BLE Gemini TTS音声連携試作（開発中）。",
@@ -178,8 +188,11 @@ const SCREEN_COPY: Record<
     arisuShortBio: "Windows MCP制御、Arisu Lens抽出、YAML自動化ツール。",
     flowchartArrow: "構成図を見る →",
     nationalHonorTag: "01 · 全国受賞",
-    experienceTag: "02 · 実務経験",
-    educationTag: "03 · 学歴",
+    experienceTag: "02 · 現在のインターン",
+    earlierInternshipsTag: "03 · 過去のインターン",
+    earlierInternshipsTitle: "Changhong・二宮製作所",
+    earlierInternshipsSub: "Changhong AR（ジャカルタ）・二宮製作所（埼玉県秩父市）",
+    educationTag: "04 · 学歴",
     experienceTitle: "PT Softem Mitra Indonesia",
     quickFlowTitle: "7つのシステム構成図",
     quickFlowSub: "入力から出力までの流れを確認",
@@ -205,12 +218,21 @@ export function ProjectFlowchartExplorer({
   locale,
   compact = false,
   initialProjectId = "celengankita",
+  onSelectProjectId,
 }: {
   locale: Locale;
   compact?: boolean;
   initialProjectId?: ProjectFlowchartId;
+  onSelectProjectId?: (id: ProjectFlowchartId) => void;
 }) {
   const [projectId, setProjectId] = useState<ProjectFlowchartId>(initialProjectId);
+
+  useEffect(() => {
+    setProjectId(initialProjectId);
+    const nextProj = PROJECT_FLOWCHARTS.find((p) => p.id === initialProjectId);
+    setSelectedNodeId(nextProj?.nodes[0]?.id ?? "");
+  }, [initialProjectId]);
+
   const project = useMemo(
     () => PROJECT_FLOWCHARTS.find((p) => p.id === projectId) ?? PROJECT_FLOWCHARTS[0]!,
     [projectId],
@@ -224,6 +246,7 @@ export function ProjectFlowchartExplorer({
 
   const handleSelectProject = (nextId: ProjectFlowchartId) => {
     setProjectId(nextId);
+    onSelectProjectId?.(nextId);
     const nextProj = PROJECT_FLOWCHARTS.find((p) => p.id === nextId);
     setSelectedNodeId(nextProj?.nodes[0]?.id ?? "");
   };
@@ -497,6 +520,8 @@ export function DeskMonitorScreenUi({
   bounds,
   locale,
   activeTab,
+  initialProjectId = "celengankita",
+  onSelectProjectId,
   onChangeTab,
   onExpandFull,
   onCloseZoom,
@@ -507,6 +532,8 @@ export function DeskMonitorScreenUi({
   bounds: MonitorScreenBounds | null;
   locale: Locale;
   activeTab: MonitorTabId;
+  initialProjectId?: ProjectFlowchartId;
+  onSelectProjectId?: (id: ProjectFlowchartId) => void;
   onChangeTab: (tab: MonitorTabId) => void;
   onExpandFull: () => void;
   onCloseZoom: () => void;
@@ -724,10 +751,10 @@ export function DeskMonitorScreenUi({
             <div className="flex items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-[#101b16] p-2.5">
               <div className="flex h-28 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#09120e]">
                 <Image
-                  src="/archive/changhong-ar-showcase.webp"
+                  src={withDeskAssetVersion("/archive/changhong-ar-showcase.webp")}
                   alt="Changhong AR Unity and ARCore markerless showcase"
-                  width={374}
-                  height={846}
+                  width={748}
+                  height={1692}
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -736,7 +763,10 @@ export function DeskMonitorScreenUi({
                   <span className="font-mono text-[9.5px] text-[#8ec18d]">03 · UNITY · ARCORE</span>
                   <button
                     type="button"
-                    onClick={() => onChangeTab("architecture")}
+                    onClick={() => {
+                      onSelectProjectId?.("changhong-ar");
+                      onChangeTab("architecture");
+                    }}
                     className="shrink-0 font-mono text-[9.5px] text-[#b4d6b3] hover:underline"
                   >
                     {copy.flowchartArrow}
@@ -768,7 +798,10 @@ export function DeskMonitorScreenUi({
                   <span className="font-mono text-[9.5px] text-[#a3bda2]">05 · JAVA · SPRING BOOT</span>
                   <button
                     type="button"
-                    onClick={() => onChangeTab("architecture")}
+                    onClick={() => {
+                      onSelectProjectId?.("springboot-api");
+                      onChangeTab("architecture");
+                    }}
                     className="font-mono text-[9.5px] text-[#b4d6b3] hover:underline"
                   >
                     {copy.flowchartArrow}
@@ -799,7 +832,12 @@ export function DeskMonitorScreenUi({
         {activeTab === "architecture" ? (
           <div className="space-y-2">
             <p className="font-mono text-[10px] text-[#9eb3a7]">{copy.flowHint}</p>
-            <ProjectFlowchartExplorer locale={locale} compact />
+            <ProjectFlowchartExplorer
+              locale={locale}
+              compact
+              initialProjectId={initialProjectId}
+              onSelectProjectId={onSelectProjectId}
+            />
           </div>
         ) : null}
 
@@ -830,12 +868,20 @@ export function DeskMonitorScreenUi({
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101b16] p-3">
                 <div className="flex items-center gap-1.5 font-mono text-[9.5px] text-[#8ec18d]">
-                  <GraduationCap className="h-3 w-3" aria-hidden="true" />
-                  <span>{copy.educationTag}</span>
+                  <Briefcase className="h-3 w-3" aria-hidden="true" />
+                  <span>{copy.earlierInternshipsTag}</span>
                 </div>
-                <div className="mt-1 text-xs font-semibold text-white">Universitas Darma Persada</div>
-                <div className="text-[11px] text-[#a5b9ad]">{copy.eduSubtitle}</div>
+                <div className="mt-1 text-xs font-semibold text-white">{copy.earlierInternshipsTitle}</div>
+                <div className="text-[11px] text-[#a5b9ad]">{copy.earlierInternshipsSub}</div>
               </div>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-[#101b16] p-3">
+              <div className="flex items-center gap-1.5 font-mono text-[9.5px] text-[#8ec18d]">
+                <GraduationCap className="h-3 w-3" aria-hidden="true" />
+                <span>{copy.educationTag}</span>
+              </div>
+              <div className="mt-1 text-xs font-semibold text-white">Universitas Darma Persada</div>
+              <div className="text-[11px] text-[#a5b9ad]">{copy.eduSubtitle}</div>
             </div>
           </div>
         ) : null}

@@ -3,7 +3,7 @@ import { OG_IMAGE_SIZE, renderPortfolioOgCard } from "@/lib/og-card";
 
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
-export const alt = "Abyan Nandana Zachary — Software Engineer Portfolio";
+export const alt = "Abyan Nandana Zachary — IT Student & Junior Developer Portfolio";
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -12,21 +12,21 @@ export function generateStaticParams() {
 const HOME_OG_COPY: Record<Locale, { badge: string; title: string; subtitle: string }> = {
   en: {
     badge: "EN · PORTFOLIO",
-    title: "Practical everyday apps & open-source MCP automation.",
+    title: "Practical everyday apps & open-source MCP tools.",
     subtitle:
-      "Software Engineer Intern at PT Softem Mitra Indonesia (Java 21 / Spring Boot) · 1st Place National PeDaS 2026 · CelenganKita & Arisu AI.",
+      "IT student & Java 21 / Spring Boot intern at PT Softem Mitra Indonesia · 1st Place National PeDaS 2026 · CelenganKita & Arisu AI.",
   },
   id: {
     badge: "ID · PORTOFOLIO",
     title: "Aplikasi harian & tools otomasi MCP open-source.",
     subtitle:
-      "Software Engineer Intern di PT Softem Mitra Indonesia (Java 21 / Spring Boot) · Juara 1 Nasional PeDaS 2026 · CelenganKita & Arisu AI.",
+      "Mahasiswa IT & magang Java 21 / Spring Boot di PT Softem Mitra Indonesia · Juara 1 Nasional PeDaS 2026 · CelenganKita & Arisu AI.",
   },
   ja: {
     badge: "JA · JAPANESE EDITION",
-    title: "Practical apps & open-source MCP tooling (JP Edition).",
+    title: "Practical apps & open-source MCP tools (JP Edition).",
     subtitle:
-      "PT Softem Mitra Indonesia (Java 21 / Spring Boot) · PeDaS 2026 #1 National · 6 Months Work Experience in Japan · JLPT N5.",
+      "IT student & Java 21 / Spring Boot intern at PT Softem Mitra Indonesia · PeDaS 2026 #1 National · JLPT N5.",
   },
 };
 
@@ -40,7 +40,7 @@ export default async function OpenGraphImage({
   const copy = HOME_OG_COPY[locale];
 
   return renderPortfolioOgCard({
-    kicker: "SOFTWARE ENGINEER · JAKARTA · INDONESIA–JAPAN",
+    kicker: "IT STUDENT & JUNIOR DEVELOPER · JAKARTA",
     title: copy.title,
     subtitle: copy.subtitle,
     localeBadge: copy.badge,

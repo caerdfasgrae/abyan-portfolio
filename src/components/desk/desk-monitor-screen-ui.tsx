@@ -77,8 +77,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "Click to Explore Full Portfolio",
     zoomOut: "Back to Desk",
-    role: "Software Engineer · Full-Stack & Agent Tooling",
-    bio: "Building full-stack web apps, Java Spring Boot systems, and MCP automation tools.",
+    role: "IT Student & Junior Developer · Web, Java & Python",
+    bio: "Learning by building everyday web apps, Java Spring Boot backends, and MCP automation tools.",
     caseStudy: "Case Study",
     flowHint: "Select a project, then click any step to inspect how data flows.",
     activeStep: "Selected Step",
@@ -87,21 +87,21 @@ const SCREEN_COPY: Record<
     inspectTrophy: "3D Trophy",
     openRepo: "GitHub",
     pedasSubtitle: "#1 National · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · JP System QA",
+    softemSubtitle: "Java Spring Boot · JP System QA · 6 mo Japan (Ninomiya)",
     eduSubtitle: "GPA 3.83 / 4.00 · Unsada",
-    changhongSub: "Unity + Vuforia AR app for retail appliance demos & staff training.",
+    changhongSub: "Unity + ARCore markerless AR app for 3D appliance promo & staff training.",
     watchSub: "Custom Amazfit Bip Max watchface & BLE Gemini TTS bridge (WIP).",
     driveSub: "Safety-first Windows tool to migrate OneDrive folders to Google Drive.",
     nationalBadge: "#1 National",
     gpaBadge: "GPA 3.83",
     celenganShortBio: "Shared household savings & receipt OCR tracker for couples.",
-    arisuShortBio: "Windows MCP control, Arisu Lens reader, and YAML DAG workflows.",
+    arisuShortBio: "Windows MCP control, Arisu Lens reader, and YAML workflows.",
     flowchartArrow: "Flowchart →",
     nationalHonorTag: "01 · National Honor",
     experienceTag: "02 · Experience",
     educationTag: "03 · Education",
     experienceTitle: "PT Softem Mitra Indonesia",
-    quickFlowTitle: "6 Project Flowcharts",
+    quickFlowTitle: "7 Project Flowcharts",
     quickFlowSub: "Interactive input → output diagrams",
     quickProjectsTitle: "Projects & Changhong AR",
     quickProjectsSub: "Screenshots, stacks & repos",
@@ -117,8 +117,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "Buka Portofolio Lengkap",
     zoomOut: "Kembali ke Meja",
-    role: "Software Engineer · Full-Stack & Agent Tooling",
-    bio: "Membangun web full-stack, sistem Java Spring Boot, dan tools otomasi MCP.",
+    role: "Mahasiswa IT & Junior Developer · Web, Java & Python",
+    bio: "Belajar sambil bikin aplikasi web harian, backend Java Spring Boot, dan tools otomasi MCP.",
     caseStudy: "Studi Kasus",
     flowHint: "Pilih proyek lalu klik tiap kotak untuk melihat alur kerjanya.",
     activeStep: "Langkah Dipilih",
@@ -127,9 +127,9 @@ const SCREEN_COPY: Record<
     inspectTrophy: "Plakat 3D",
     openRepo: "GitHub",
     pedasSubtitle: "Juara 1 Nasional · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · QA Sistem Jepang",
+    softemSubtitle: "Java Spring Boot · QA Sistem Jepang · 6 bln Jepang (Ninomiya)",
     eduSubtitle: "IPK 3,83 / 4,00 · Unsada",
-    changhongSub: "Aplikasi Unity + Vuforia AR untuk demo produk & pelatihan staf ritel.",
+    changhongSub: "Aplikasi AR markerless Unity + ARCore untuk promosi 3D & pelatihan staf ritel.",
     watchSub: "Watchface Amazfit Bip Max & eksperimen suara BLE Gemini TTS (WIP).",
     driveSub: "Skrip Windows untuk pindah dari OneDrive ke Google Drive dengan aman.",
     nationalBadge: "Juara 1 Nasional",
@@ -141,7 +141,7 @@ const SCREEN_COPY: Record<
     experienceTag: "02 · Pengalaman Kerja",
     educationTag: "03 · Pendidikan",
     experienceTitle: "PT Softem Mitra Indonesia",
-    quickFlowTitle: "6 Diagram Alur Proyek",
+    quickFlowTitle: "7 Diagram Alur Proyek",
     quickFlowSub: "Alur interaktif dari input ke output",
     quickProjectsTitle: "Proyek & Changhong AR",
     quickProjectsSub: "Tangkapan layar, stack & repo",
@@ -157,8 +157,8 @@ const SCREEN_COPY: Record<
     },
     exploreCta: "フルポートフォリオを開く",
     zoomOut: "デスクへ戻る",
-    role: "ソフトウェアエンジニア · フルスタック & MCP自動化",
-    bio: "フルスタックWeb・Java Spring Boot・MCP自動化ツールを開発しています。",
+    role: "IT学生・ジュニア開発者 · Web / Java / Python",
+    bio: "実際に動かしながらWebアプリ・Java Spring Boot・MCP自動化ツールを作っています。",
     caseStudy: "詳細",
     flowHint: "プロジェクトを選び、各ノードをクリックして処理の流れを確認できます。",
     activeStep: "選択中のステップ",
@@ -167,9 +167,9 @@ const SCREEN_COPY: Record<
     inspectTrophy: "3D盾",
     openRepo: "GitHub",
     pedasSubtitle: "全国1位 · APTIKOMFEST × PANDI",
-    softemSubtitle: "Java Spring Boot · 日本向けQA",
+    softemSubtitle: "Java Spring Boot · 日本向けQA · 日本現地6か月（二宮製作所）",
     eduSubtitle: "GPA 3.83 / 4.00 · Unsada",
-    changhongSub: "店舗スタッフ向けのUnity + Vuforia AR家電デモアプリ。",
+    changhongSub: "店舗スタッフ向けのUnity + ARCore マーカーレスAR家電デモアプリ。",
     watchSub: "Amazfit Bip Max文字盤＆BLE Gemini TTS音声連携試作（開発中）。",
     driveSub: "Office自動保存を守りながらOneDriveからGoogle Driveへ移行。",
     nationalBadge: "全国1位",
@@ -181,7 +181,7 @@ const SCREEN_COPY: Record<
     experienceTag: "02 · 実務経験",
     educationTag: "03 · 学歴",
     experienceTitle: "PT Softem Mitra Indonesia",
-    quickFlowTitle: "6つのシステム構成図",
+    quickFlowTitle: "7つのシステム構成図",
     quickFlowSub: "入力から出力までの流れを確認",
     quickProjectsTitle: "制作実績・Changhong AR",
     quickProjectsSub: "画面・技術スタック・リポジトリ",
@@ -557,7 +557,7 @@ export function DeskMonitorScreenUi({
             <span className="h-2.5 w-2.5 rounded-full bg-[#6dc294]" />
           </div>
           <span className="truncate font-mono text-[10px] font-semibold text-[#cfe2d6]">
-            abyan.studio · software engineer
+            abyan.studio · it student &amp; junior dev
           </span>
         </div>
 
@@ -725,7 +725,7 @@ export function DeskMonitorScreenUi({
               <div className="flex h-28 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#09120e]">
                 <Image
                   src="/archive/changhong-ar-showcase.webp"
-                  alt="Changhong AR Unity and Vuforia showcase"
+                  alt="Changhong AR Unity and ARCore markerless showcase"
                   width={374}
                   height={846}
                   className="h-full w-full object-contain"
@@ -733,7 +733,7 @@ export function DeskMonitorScreenUi({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-[9.5px] text-[#8ec18d]">03 · UNITY · VUFORIA</span>
+                  <span className="font-mono text-[9.5px] text-[#8ec18d]">03 · UNITY · ARCORE</span>
                   <button
                     type="button"
                     onClick={() => onChangeTab("architecture")}
@@ -765,7 +765,21 @@ export function DeskMonitorScreenUi({
 
               <div className="rounded-xl border border-white/10 bg-[#101b16] p-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9.5px] text-[#a3bda2]">05 · WINDOWS UTILITY</span>
+                  <span className="font-mono text-[9.5px] text-[#a3bda2]">05 · JAVA · SPRING BOOT</span>
+                  <button
+                    type="button"
+                    onClick={() => onChangeTab("architecture")}
+                    className="font-mono text-[9.5px] text-[#b4d6b3] hover:underline"
+                  >
+                    {copy.flowchartArrow}
+                  </button>
+                </div>
+                <h4 className="mt-0.5 text-xs font-semibold text-white">Spring Boot Student API</h4>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-[#a5b9ad]">JWT · RBAC · Soft Delete · 20+ Tests</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#101b16] p-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[9.5px] text-[#a3bda2]">06 · WINDOWS UTILITY</span>
                   <a
                     href="https://github.com/caerdfasgrae/gdrive-onedrive-switch"
                     target="_blank"

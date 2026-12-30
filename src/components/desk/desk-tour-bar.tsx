@@ -28,9 +28,9 @@ export const DESK_TOUR_STOPS: readonly DeskTourStop[] = [
     preset: "workspace",
     title: { en: "CelenganKita", id: "CelenganKita", ja: "CelenganKita" },
     caption: {
-      en: "Shared expense & savings tracker on Web PWA and Android, pairing strict-timeout Cloud Vision OCR with lazy on-device Tesseract fallback and Supabase RLS.",
-      id: "Aplikasi keuangan & tabungan berdua di Web PWA & Android dengan OCR Cloud Vision berbatas waktu, fallback Tesseract lokal, dan isolasi Supabase RLS.",
-      ja: "Web PWA・Android向けの共有家計・貯金アプリ。クラウドVisionと端末内Tesseractフォールバック、Supabase RLSで安全に運用しています。",
+      en: "Shared expense & savings tracker on Web PWA and Android, pairing strict-timeout Gemini Vision OCR with lazy on-device Tesseract fallback and Supabase RLS.",
+      id: "Aplikasi keuangan & tabungan berdua di Web PWA & Android dengan OCR Gemini Vision berbatas waktu, cadangan Tesseract di perangkat, dan isolasi Supabase RLS.",
+      ja: "Web PWA・Android向けの共有家計・貯金アプリ。Gemini Visionと端末内Tesseractフォールバック、Supabase RLSで安全に運用しています。",
     },
   },
   {
@@ -38,9 +38,9 @@ export const DESK_TOUR_STOPS: readonly DeskTourStop[] = [
     preset: "workspace",
     title: { en: "Portfolio Monitor & Arisu AI", id: "Monitor Portofolio & Arisu AI", ja: "ポートフォリオ画面とArisu AI" },
     caption: {
-      en: "Zoom into the monitor to inspect interactive architecture flowcharts and open-source automation tools (arisu-computer-use & arisu-flow).",
-      id: "Zoom ke monitor untuk memeriksa diagram arsitektur interaktif dan tools otomasi open-source (arisu-computer-use & arisu-flow).",
-      ja: "モニターにズームしてインタラクティブな構成図やOSS自動化ツール（arisu-computer-use・arisu-flow）を確認できます。",
+      en: "Zoom into the monitor to browse 7 interactive project flowcharts and open-source automation tools (arisu-computer-use & arisu-flow).",
+      id: "Zoom ke monitor untuk melihat 7 diagram alur proyek dan tools otomasi open-source (arisu-computer-use & arisu-flow).",
+      ja: "モニターにズームして7つのプロジェクト構成図やOSS自動化ツール（arisu-computer-use・arisu-flow）を確認できます。",
     },
   },
   {
@@ -48,9 +48,9 @@ export const DESK_TOUR_STOPS: readonly DeskTourStop[] = [
     preset: "workspace",
     title: { en: "PeDaS 2026 — 1st Place National", id: "PeDaS 2026 — Juara 1 Nasional", ja: "PeDaS 2026 — 全国第1位" },
     caption: {
-      en: "1st Place National & DKI Jakarta winner at APTIKOM Fest 2026 x PANDI, built with a leak-free cross-validation .id domain threat pipeline.",
-      id: "Juara 1 Nasional & DKI Jakarta di APTIKOM Fest 2026 x PANDI lewat pipeline deteksi ancaman domain .id bervalidasi silang bebas kebocoran data.",
-      ja: "APTIKOM Fest 2026 × PANDI全国第1位（ジャカルタ州第1位同時受賞）。データリークを防いだ.idドメイン脅威検知パイプラインを構築しました。",
+      en: "1st Place National & DKI Jakarta winner at APTIKOM Fest 2026 × PANDI for .id domain threat classification using Python, TF-IDF, LinearSVC & LightGBM.",
+      id: "Juara 1 Nasional & DKI Jakarta di APTIKOM Fest 2026 × PANDI lewat klasifikasi ancaman domain .id memakai Python, TF-IDF, LinearSVC & LightGBM.",
+      ja: "APTIKOM Fest 2026 × PANDI全国第1位（ジャカルタ州第1位同時受賞）。Python・TF-IDF・LinearSVC・LightGBMで.idドメイン脅威を判定しました。",
     },
   },
   {
@@ -58,9 +58,9 @@ export const DESK_TOUR_STOPS: readonly DeskTourStop[] = [
     preset: "overview",
     title: { en: "CV (A4) & Contact", id: "CV (A4) & Kontak", ja: "A4経歴書・連絡先" },
     caption: {
-      en: "Open the print-ready A4 resume or email me directly at abyannz2003@gmail.com for software engineering or Indonesia–Japan collaborations.",
-      id: "Buka CV A4 siap cetak atau hubungi langsung di abyannz2003@gmail.com untuk peran software engineering atau kolaborasi Indonesia–Jepang.",
-      ja: "印刷対応のA4経歴書を開くか、開発職・日尼連携のご相談は abyannz2003@gmail.com までご連絡ください。",
+      en: "Open the print-ready A4 resume or email me directly at abyannz2003@gmail.com for junior developer roles, internships, or collaborations.",
+      id: "Buka CV A4 siap cetak atau hubungi langsung di abyannz2003@gmail.com untuk peluang magang, junior developer, atau kolaborasi proyek.",
+      ja: "印刷対応のA4経歴書を開くか、ジュニア開発・インターン・共同制作のご相談は abyannz2003@gmail.com までご連絡ください。",
     },
   },
 ];
@@ -121,7 +121,7 @@ export function DeskTourBar(props: {
             aria-pressed={autoPlay}
             aria-label={autoPlay ? copy.pause : copy.play}
             title={autoPlay ? copy.pause : copy.play}
-            className={`inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:min-w-[44px] ${
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
               autoPlay
                 ? "border-[var(--desk-matcha)]/60 bg-[var(--desk-matcha)]/14 text-[var(--desk-matcha)]"
                 : "border-[var(--desk-border)] text-[var(--desk-ink)] hover:border-[var(--desk-matcha)]"
@@ -134,7 +134,7 @@ export function DeskTourBar(props: {
             <button
               type="button"
               onClick={onInspect}
-              className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:px-3.5"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--desk-matcha)]/50 px-3 font-mono text-[11px] text-[var(--desk-matcha)] transition-colors duration-150 hover:bg-[var(--desk-matcha)]/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:px-3.5"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{copy.inspect}</span>
@@ -144,7 +144,7 @@ export function DeskTourBar(props: {
             type="button"
             onClick={onPrev}
             aria-label={copy.prev}
-            className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:min-w-[44px]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -152,7 +152,7 @@ export function DeskTourBar(props: {
             type="button"
             onClick={onNext}
             aria-label={copy.next}
-            className="inline-flex min-h-[42px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:px-4"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-3.5 font-mono text-[11px] font-medium text-[var(--desk-on-matcha)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:px-4"
           >
             <span>{copy.next}</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function DeskTourBar(props: {
             type="button"
             onClick={onSkip}
             aria-label={copy.skip}
-            className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] sm:min-h-[44px] sm:min-w-[44px]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--desk-border)] text-[var(--desk-muted)] transition-colors duration-150 hover:text-[var(--desk-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

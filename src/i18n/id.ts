@@ -2,12 +2,12 @@ import type { Dictionary } from "./types";
 
 export const id: Dictionary = {
   meta: {
-    siteTitle: "Abyan Nandana Zachary | Software Engineer",
+    siteTitle: "Abyan Nandana Zachary | Mahasiswa IT & Junior Developer",
     siteDescription:
-      "Portofolio Abyan Nandana Zachary: Software Engineer di PT Softem Mitra Indonesia (Java 21 / Spring Boot), CelenganKita, Arisu AI (tools open-source MCP & otomasi YAML), dan Juara 1 Nasional PeDaS 2026.",
+      "Portofolio Abyan Nandana Zachary — mahasiswa IT & junior developer yang belajar sambil membangun aplikasi harian (CelenganKita), tools otomasi MCP open-source (Arisu AI), backend Java 21 / Spring Boot di PT Softem, dan Juara 1 Nasional PeDaS 2026.",
     resumeTitle: "CV A4 | Abyan Nandana Zachary",
     resumeDescription:
-      "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia (Java 21 / Spring Boot), Juara 1 Nasional PeDaS 2026, CelenganKita, dan Arisu AI.",
+      "Ringkasan CV cetak A4 mencakup PT Softem Mitra Indonesia (Java 21 / Spring Boot), Juara 1 Nasional PeDaS 2026, CelenganKita, Arisu AI, Changhong AR, dan UNSADA.",
   },
   nav: {
     skipToContent: "Lompat ke konten utama",
@@ -20,29 +20,29 @@ export const id: Dictionary = {
     switchThemeToLight: "Ganti ke mode terang",
     openMenu: "Buka menu",
     closeMenu: "Tutup menu",
-    railTagline: "Software Engineer · Full-Stack & MCP",
+    railTagline: "Mahasiswa IT & Junior Dev · Web, Java & Python",
   },
   hero: {
-    locationLine: "Jakarta, Indonesia · Software Engineer",
+    locationLine: "Jakarta, Indonesia · Mahasiswa IT & Junior Developer",
     headline:
-      "Membangun aplikasi harian yang simpel dan tools otomasi MCP open-source lintas perangkat.",
+      "Belajar dengan langsung bikin aplikasi harian dan tools kecil yang benar-benar dipakai.",
     subheadline:
-      "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada dan Software Engineer Intern di PT Softem Mitra Indonesia (Java 21 / Spring Boot). Juara 1 Nasional PeDaS 2026.",
-    primaryCta: "Lihat CelenganKita & Arisu AI",
-    secondaryCta: "Buka CV (A4)",
+      "Mahasiswa S1 Teknologi Informasi di Universitas Darma Persada (IPK 3,83) dan sedang magang Java 21 / Spring Boot di PT Softem Mitra Indonesia. Juara 1 Nasional PeDaS 2026.",
+    primaryCta: "Lihat Proyek",
+    secondaryCta: "CV (A4)",
     sceneCaption:
       "Ilustrasi bukit kebun teh pagi dengan cahaya matahari dan kabut tipis",
   },
   work: {
-    sectionTitle: "Proyek yang Dipakai Sehari-hari",
+    sectionTitle: "Proyek yang Dibangun & Dipakai",
     sectionSubtitle:
-      "Dua proyek yang aktif saya bangun, rawat, dan pakai sendiri sehari-hari.",
-    readStory: "Lihat detail & arsitektur",
+      "Dua aplikasi yang aktif saya rawat dan pakai sendiri, ditambah karya AR dan backend Java.",
+    readStory: "Lihat detail & alur",
     viewRepo: "Lihat GitHub",
     privateDemoCta: "Aplikasi privat · Minta demo",
-    archiveTitle: "Arsip Pilihan Sebelumnya",
+    archiveTitle: "Karya AR & Latihan Backend",
     archiveSubtitle:
-      "Rekam jejak pengembangan aplikasi AR pelatihan produk dan backend Java Spring Boot.",
+      "Proyek praktik langsung di pelatihan produk ritel (Unity + ARCore) dan backend Java Spring Boot.",
     archiveItems: [
       {
         id: "changhong-ar",
@@ -51,17 +51,17 @@ export const id: Dictionary = {
         category: "AR · Pelatihan Produk",
         title: "Changhong AR Virtual Showcase",
         summary:
-          "Aplikasi Augmented Reality mobile untuk pelatihan promotor ritel agar bisa menampilkan dan menginspeksi model 3D TV, AC, dan kulkas secara interaktif di permukaan nyata.",
-        stack: ["Unity", "AR Foundation", "Blender", "Vuforia"],
+          "Aplikasi Augmented Reality markerless di Android untuk demo produk dan pelatihan promotor ritel, menampilkan model 3D TV, AC, dan kulkas langsung di lantai, meja, atau dinding nyata.",
+        stack: ["Unity", "AR Foundation", "ARCore", "Blender"],
         badge: "Screenshot Asli",
-        pipelineLabel: "Alur AR",
+        pipelineLabel: "Cara kerja",
         architectureFlow: [
           "Unity · AR Foundation",
-          "Vuforia Plane Anchor · Kunci Skala",
-          "Katalog 3D Blender Ringan",
+          "ARCore Deteksi Bidang (Tanpa Marker)",
+          "Model 3D Blender · Aturan Posisi",
         ],
         architectureNote:
-          "Mesh Blender yang disederhanakan dan tekstur terkompresi menjaga model 3D TV, AC, dan kulkas tetap mulus di HP demo ritel kelas menengah tanpa cepat panas.",
+          "Tidak butuh marker cetak: ARCore mendeteksi permukaan nyata sehingga TV dan AC bisa diletakkan di meja atau dinding, sedangkan kulkas dikunci di bidang datar lengkap dengan putar, ubah ukuran, dan info produk.",
         actionHref: "#experience",
         actionLabel: "Lihat peran di Changhong",
         imageSrc: "/archive/changhong-ar-showcase.webp",
@@ -72,20 +72,20 @@ export const id: Dictionary = {
         id: "springboot-rbac",
         indexNumber: "04",
         year: "2026",
-        category: "Java · Arsitektur Backend",
+        category: "Java · Latihan Backend",
         title: "Spring Boot Student Management API",
         summary:
-          "Backend full-stack Java dengan Spring Security, RBAC, autentikasi JWT + Google OAuth2, JPA Auditing, soft delete, impor/ekspor CSV & Excel, serta 20+ unit & WebMvc test.",
+          "Proyek backend Java dengan login Spring Security (JWT + Google OAuth2), pemisahan hak akses Admin/Mahasiswa, soft delete agar data tetap aman tersimpan, impor/ekspor CSV & Excel, dan 20+ unit & WebMvc test.",
         stack: ["Java", "Spring Boot", "Spring Security", "JWT & OAuth2", "JPA / MySQL"],
-        badge: "Ringkasan Arsitektur",
+        badge: "Demo Interaktif",
         pipelineLabel: "Alur permintaan",
         architectureFlow: [
           "REST & MVC API",
-          "Spring Security · RBAC · JWT",
-          "JPA Auditing · Soft Delete · 20+ Tests",
+          "Spring Security · Cek Role · JWT",
+          "Soft Delete · Log Audit · 20+ Test",
         ],
         architectureNote:
-          "Rantai filter JWT stateless memisahkan hak akses admin dan mahasiswa dengan rapi, sementara soft delete dan audit timestamp JPA menjaga jejak data historis tetap aman.",
+          "Hak akses admin dan mahasiswa dipisahkan lewat role JWT, penghapusan data memakai soft delete supaya riwayat di MySQL tidak hilang permanen, dan waktu buat/ubah tercatat otomatis.",
         actionHref: "#experience",
         actionLabel: "Lihat pengalaman Java backend",
       },
@@ -94,48 +94,45 @@ export const id: Dictionary = {
   honors: {
     sectionTitle: "Prestasi, Open Source & Stack",
     pedasHeadline: "Juara 1 Nasional, Pesta Data Nasional (PeDaS) 2026",
-    pedasSubtitle: "Sekaligus Juara 1 DKI Jakarta · APTIKOM Fest 2026 x PANDI",
+    pedasSubtitle: "Sekaligus Juara 1 DKI Jakarta · APTIKOM Fest 2026 × PANDI",
     pedasDetail:
-      "Menang peringkat pertama nasional di lomba data science bersama pengelola domain .id (PANDI), merancang pipeline deteksi ancaman domain dengan validasi silang tanpa kebocoran data serta alasan prediksi fitur yang mudah dibaca.",
+      "Meraih juara 1 nasional di lomba data science bersama pengelola domain .id (PANDI). Tim kami membuat model klasifikasi ancaman domain pakai Python, TF-IDF, LinearSVC, dan LightGBM dengan validasi terpisah per fold supaya data latih tidak bocor ke skor uji.",
     pedasRepoLabel: "Lihat kode PEDAS-2026 di GitHub",
     openSourceTitle: "Proyek Open-Source Publik",
     openSourceItems: [
       {
         name: "arisu-computer-use",
         url: "https://github.com/caerdfasgrae/arisu-computer-use",
-        summary: "Plugin MCP kontrol desktop Windows dengan UIA, Chrome CDP lokal, dan Arisu Lens v3 tanpa kredit API.",
+        summary: "Plugin MCP Windows yang membaca UI tree, mengontrol Chrome lewat CDP, dan merangkum web/YouTube secara lokal tanpa kredit API.",
         tag: "Python · MCP",
-        quickStartCmd: "uv sync && uv run arisu-cua-init",
       },
       {
         name: "arisu-flow",
         url: "https://github.com/caerdfasgrae/arisu-flow",
-        summary: "Workflow runner YAML + MCP tanpa biaya cloud dengan mcp.call universal dan tampilan Web Studio.",
+        summary: "Workflow runner YAML lokal untuk merangkai tools MCP, kirim notifikasi Telegram/email, lengkap dengan Web Studio di browser.",
         tag: "Python · YAML",
-        quickStartCmd: "uv sync --all-packages && uv run --package arisu-flow arisu-flow ui",
       },
       {
         name: "gdrive-onedrive-switch",
         url: "https://github.com/caerdfasgrae/gdrive-onedrive-switch",
-        summary: "Tool migrasi Windows OneDrive ke Google Drive Mirror tanpa dependensi tambahan + pengaman AutoSave Office.",
-        tag: "PowerShell · Win32",
-        quickStartCmd: "powershell -File .\\src\\Invoke-DriveSwitch.ps1 -Action Preflight -Json",
+        summary: "Skrip PowerShell Windows untuk pindah folder dari OneDrive ke Google Drive dengan aman sambil menjaga file AutoSave Office.",
+        tag: "PowerShell · Windows",
       },
     ],
     certificationsTitle: "Sertifikasi & Bahasa",
-    skillsTitle: "Teknologi & Tools",
+    skillsTitle: "Tools yang Dipakai & Dipelajari",
     items: [
       {
         id: "pedas-nat",
         title: "Juara 1 Nasional, Pesta Data Nasional (PeDaS) 2026",
-        issuer: "APTIKOM Fest 2026 x PANDI",
+        issuer: "APTIKOM Fest 2026 × PANDI",
         year: "2026",
         kind: "award",
       },
       {
         id: "pedas-dki",
         title: "Juara 1 DKI Jakarta, Pesta Data Nasional (PeDaS) 2026",
-        issuer: "APTIKOM Fest 2026 x PANDI",
+        issuer: "APTIKOM Fest 2026 × PANDI",
         year: "2026",
         kind: "award",
       },
@@ -162,7 +159,7 @@ export const id: Dictionary = {
       },
       {
         id: "jlpt",
-        title: "JLPT N5 (sedang belajar menuju N4 / N3 · 6 bulan di Jepang)",
+        title: "JLPT N5 (sedang belajar menuju N4 · magang 6 bulan di Jepang)",
         issuer: "The Japan Foundation",
         year: "2024",
         kind: "certification",
@@ -170,16 +167,20 @@ export const id: Dictionary = {
     ],
     skillGroups: [
       {
-        category: "Backend & Enterprise",
+        category: "Backend & Java (Harian)",
         items: ["Java 21", "Spring Boot", "Apache POI", "PostgreSQL / Supabase", "MySQL", "Apache SVN"],
       },
       {
-        category: "Web, Mobile & 3D",
-        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Three.js / WebGL / GSAP", "Zepp OS"],
+        category: "Web & Mobile (Harian)",
+        items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Capacitor Android", "Figma"],
       },
       {
-        category: "Data & Otomasi AI",
-        items: ["Python", "LightGBM & CatBoost", "Scikit-Learn", "OCR Multimodal", "FastMCP & CDP", "Figma"],
+        category: "Data & Otomasi",
+        items: ["Python", "LightGBM & LinearSVC", "Scikit-Learn", "FastMCP & CDP", "OCR (Gemini + Tesseract)"],
+      },
+      {
+        category: "Eksplorasi & WIP",
+        items: ["Zepp OS (Amazfit WIP)", "Three.js / WebGL", "Unity + ARCore", "Blender 3D", "JLPT N5 → N4"],
       },
     ],
   },
@@ -187,10 +188,10 @@ export const id: Dictionary = {
     backToWork: "Kembali ke beranda",
     storyHeading: "Kenapa Ini Dibuat",
     capabilitiesHeading: "Yang Sudah Berjalan",
-    architectureHeading: "Alur & Arsitektur",
+    architectureHeading: "Alur & Cara Kerja",
     activeNodeLabel: "Bagian Terpilih",
     mechanismLabel: "Cara Kerja",
-    tradeoffLabel: "Catatan Teknis",
+    tradeoffLabel: "Yang Dipelajari",
     selectNodeHint: "Klik salah satu komponen untuk melihat perannya",
     sourceCodeLabel: "Buka di GitHub",
     wipCalloutTitle: "Status Saat Ini (Versi Smartwatch)",
@@ -210,14 +211,14 @@ export const id: Dictionary = {
         period: "Agu 2026 – Sekarang",
         role: "Software Engineer Intern",
         organization: "PT Softem Mitra Indonesia",
-        location: "Jakarta, Indonesia (Standar Kerja Jepang)",
+        location: "Jakarta, Indonesia (Proyek Tim Jepang)",
         highlights: [
-          "Mengerjakan layanan backend dan modul ekspor laporan Excel dinamis (Chohyou) dengan Java 21, Spring Boot, dan Apache POI untuk sistem pemerintahan daerah di Jepang.",
-          "Menjalankan unit testing serta pengecekan spesifikasi tata letak laporan sesuai daftar periksa kualitas perusahaan Jepang.",
-          "Mengurus sinkronisasi kode lintas tim lewat Apache Subversion (SVN) dan menulis laporan verifikasi sebelum commit mengikuti kebiasaan Hou-Ren-So.",
-          "Membuat skrip bantu internal untuk mempercepat pengecekan aturan kode saat review QA.",
+          "Membantu pengembangan backend dan fitur ekspor laporan Excel dinamis (Chohyou) dengan Java 21, Spring Boot, dan Apache POI.",
+          "Menjalankan unit testing dan mengecek tata letak laporan sesuai daftar periksa QA tim sebelum mengirim perubahan.",
+          "Terbiasa memakai Apache Subversion (SVN) untuk sinkronisasi kode, membereskan konflik merge, dan menulis catatan singkat sebelum commit (Hou-Ren-So).",
+          "Membuat skrip bantu kecil untuk mempercepat pengecekan aturan kode rutin saat review.",
         ],
-        tags: ["Java 21", "Spring Boot", "Apache POI", "SVN", "Hou-Ren-So"],
+        tags: ["Java 21", "Spring Boot", "Apache POI", "SVN", "QA"],
       },
       {
         id: "changhong",
@@ -226,10 +227,10 @@ export const id: Dictionary = {
         organization: "PT Changhong Meiling Electric Indonesia",
         location: "Jakarta, Indonesia",
         highlights: [
-          "Membangun prototipe Augmented Reality (AR) Virtual Showcase dengan Unity, AR Foundation, Blender, dan Vuforia untuk pelatihan visualisasi produk 3D interaktif.",
-          "Menerjemahkan spesifikasi teknis dan perbandingan produk kompetitor menjadi materi pelatihan praktis bagi tim pemasaran dan promotor ritel.",
+          "Membangun prototipe Augmented Reality (AR) Virtual Showcase tanpa marker memakai Unity, AR Foundation, ARCore, dan Blender untuk demo produk 3D dan pelatihan promotor ritel.",
+          "Mengubah spesifikasi teknis dan perbandingan kompetitor menjadi materi pelatihan yang mudah dipahami tim marketing dan promotor toko.",
         ],
-        tags: ["Unity", "AR Foundation", "Blender", "Vuforia", "Riset Produk"],
+        tags: ["Unity", "AR Foundation", "ARCore", "Blender", "Riset Produk"],
       },
       {
         id: "ninomiya",
@@ -238,11 +239,11 @@ export const id: Dictionary = {
         organization: "Ninomiya Manufacturing Co., Ltd.",
         location: "Chichibu, Saitama, Jepang",
         highlights: [
-          "Menjalani magang lapangan selama 6 bulan di Jepang dengan komunikasi kerja harian berbahasa Jepang.",
-          "Menganalisis catatan log operasional iPad pabrik untuk memetakan bottleneck produksi sekaligus ikut mengembangkan internal workflow tool termasuk sistem pemesanan Obentou.",
-          "Merapikan dokumen instruksi kerja (SOP) dan panduan visual untuk divisi picking.",
+          "Menjalani magang lapangan 6 bulan di Jepang untuk belajar disiplin kerja tim, ketepatan waktu, dan pelaporan harian (pengalaman tambahan yang berharga sambil terus belajar bahasa Jepang dari level N5).",
+          "Mengecek catatan log operasional iPad pabrik untuk melihat hambatan yang sering muncul, sekaligus membantu membuat tools internal sederhana termasuk sistem pesan Obentou.",
+          "Merapikan dokumen instruksi kerja (SOP) dan panduan visual supaya tim picking lebih mudah mengikuti langkah kerja.",
         ],
-        tags: ["Magang Jepang", "Analisis Log", "Internal Tools", "SOP", "Bahasa Jepang"],
+        tags: ["6 bln di Jepang", "Analisis Log", "Internal Tools", "SOP"],
       },
       {
         id: "shollu",
@@ -251,17 +252,17 @@ export const id: Dictionary = {
         organization: "Shollu Phillein Technology",
         location: "Indonesia",
         highlights: [
-          "Mendesain antarmuka aplikasi web dan kumpulan komponen Figma supaya tampilan antar halaman lebih rapi dan konsisten.",
+          "Mendesain tampilan aplikasi web dan kumpulan komponen Figma supaya halaman terlihat konsisten.",
           "Bekerja bareng tim developer saat serah terima desain, sekaligus ikut mencoba prototipe VR memakai Unity dan Oculus Quest 2.",
         ],
-        tags: ["Figma", "Design System", "UI/UX", "Unity VR"],
+        tags: ["Figma", "Komponen UI", "UI/UX", "Unity VR"],
       },
     ],
   },
   footer: {
     headline: "Mau ngobrol atau kolaborasi?",
     subtext:
-      "Terbuka untuk kesempatan kerja Software Engineering, posisi yang membutuhkan jembatan Indonesia dan Jepang, atau diskusi proyek teknis.",
+      "Terbuka untuk kesempatan magang, peran junior developer, kolaborasi proyek, atau sekadar diskusi soal teknologi.",
     emailCta: "abyannz2003@gmail.com",
     resumeCta: "Buka CV (A4)",
     privacyNote: "Nomor HP pribadi dan detail klien NDA sengaja tidak dicantumkan di situs publik ini.",
@@ -274,7 +275,7 @@ export const id: Dictionary = {
     photoAlt: "Foto profil Abyan Nandana Zachary",
     summaryHeading: "Ringkasan Profil",
     summaryBody:
-      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini berfokus sebagai Software Engineer Intern (Java 21 / Spring Boot) di PT Softem Mitra Indonesia, sambil mengembangkan CelenganKita (Next.js / Supabase / Android) dan tools otomasi MCP open-source (arisu-computer-use & arisu-flow), dengan bekal pengalaman kerja lintas budaya di Jepang.",
+      "Mahasiswa S1 Teknologi Informasi Universitas Darma Persada (IPK 3,83/4,00) dan Juara 1 Nasional Pesta Data Nasional (PeDaS) 2026. Saat ini magang Java 21 / Spring Boot di PT Softem Mitra Indonesia sambil mengembangkan CelenganKita (Next.js / Supabase / Android) dan tools otomasi MCP open-source (arisu-computer-use & arisu-flow), dilengkapi pengalaman magang lapangan 6 bulan di Jepang (JLPT N5).",
     experienceHeading: "Pengalaman Kerja & Magang",
     projectsHeading: "Proyek Pilihan",
     educationHeading: "Pendidikan",

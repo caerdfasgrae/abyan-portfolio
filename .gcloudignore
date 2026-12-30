@@ -7,6 +7,14 @@ __pycache__/
 *.pyc
 .next/cache/
 node_modules/.cache/
+node_modules/@next/swc-win32-*/
+node_modules/lightningcss-win32-*/
+node_modules/playwright*/
+node_modules/@gltf-transform/
+node_modules/typescript/
+node_modules/eslint*/
+node_modules/@img/
+node_modules/@dimforge/
 .cache/
 tests/
 *.log

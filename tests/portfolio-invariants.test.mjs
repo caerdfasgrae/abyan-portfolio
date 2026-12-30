@@ -576,14 +576,21 @@ test("Lite Mode Full Craft: unified 01–04 kickers, zero arisu-local, trophy li
   }
 });
 
-test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, ADRs, focus trap, OG routes & clean docs", () => {
+test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, focus trap, OG routes & clean docs", () => {
   const invite = fs.readFileSync(
     path.join(ROOT, "src", "components", "home", "studio-desk-invitation.tsx"),
     "utf8",
   );
   assert.ok(invite.includes("06 / INTERACTIVE 3D STUDIO"), "3D Desk invitation kicker must align with sidebar 06");
-  assert.ok(invite.includes("abyan-wall-portrait.webp"), "Shibuya portrait must remain preserved in studio-desk-invitation.tsx");
+  assert.ok(invite.includes("desk-studio-preview.webp"), "3D Desk invitation must showcase real 3D studio preview");
+  assert.ok(invite.includes("?focus="), "3D Desk invitation must offer direct ?focus= deep links");
   assert.ok(invite.includes("8 Exhibits · 5 Controls"), "3D Desk tag must state 8 Exhibits · 5 Controls");
+
+  const experienceTimeline = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "experience-timeline.tsx"),
+    "utf8",
+  );
+  assert.ok(experienceTimeline.includes("abyan-wall-portrait.webp"), "Shibuya portrait must live naturally inside Ninomiya Japan internship card");
 
   assert.ok(
     fs.existsSync(path.join(ROOT, "public", "scenes", "desk-studio-preview.webp")),
@@ -608,11 +615,6 @@ test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, A
   const tourBar = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-tour-bar.tsx"), "utf8");
   assert.ok(tourBar.includes("DESK_PLAQUE_PEDAS"), "Guided tour must highlight PeDaS 2026 #1 plaque");
   assert.ok(tourBar.includes("onToggleAutoPlay"), "Guided tour must support Auto-Play / Pause toggle");
-
-  const adrData = fs.readFileSync(path.join(ROOT, "src", "data", "engineering-notes.ts"), "utf8");
-  for (const code of ["ADR-01", "ADR-02", "ADR-03"]) {
-    assert.ok(adrData.includes(code), `engineering-notes.ts must define ${code}`);
-  }
 
   const focusTrapPath = path.join(ROOT, "src", "hooks", "use-dialog-focus-trap.ts");
   assert.ok(fs.existsSync(focusTrapPath), "useDialogFocusTrap hook must exist");
@@ -643,4 +645,93 @@ test("Portfolio v7.3 Top-1% Craft: 06 kicker, 8/6 desk counts, fallback shift, A
   assert.equal(/[A-Za-z]:\\Users\\/.test(readme), false, "README.md must not leak local Windows paths");
   assert.equal(/SMI-CPU\d+/i.test(readme), false, "README.md must not leak workstation hostnames");
 });
+
+test("Factual accuracy & Bahasa Abyan guardrails: ARCore (no Vuforia), Gemini Vision (no Cloud Vision), PeDaS LinearSVC+LightGBM, and 44px mobile touch targets", () => {
+  const publicFiles = [
+    ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx"]),
+    path.join(ROOT, "public", "llms.txt"),
+  ];
+  for (const file of publicFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    assert.equal(
+      /\bvuforia\b/i.test(content),
+      false,
+      `Inaccurate 'Vuforia' reference found in ${path.relative(ROOT, file)} (Changhong AR uses ARCore + AR Foundation)`,
+    );
+    assert.equal(
+      /cloud\s+vision|クラウドVision/i.test(content),
+      false,
+      `Ambiguous 'Cloud Vision' phrasing found in ${path.relative(ROOT, file)} (CelenganKita uses Gemini Vision)`,
+    );
+  }
+
+  const enDict = fs.readFileSync(path.join(ROOT, "src", "i18n", "en.ts"), "utf8");
+  const projectsData = fs.readFileSync(path.join(ROOT, "src", "data", "projects.ts"), "utf8");
+  assert.ok(enDict.includes("ARCore"), "Changhong AR must cite ARCore markerless plane detection");
+  assert.ok(enDict.includes("LinearSVC") && enDict.includes("LightGBM"), "PeDaS must cite LinearSVC + LightGBM");
+  assert.ok(projectsData.includes("Gemini Vision"), "CelenganKita must cite Gemini Vision");
+
+  const tourBar = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-tour-bar.tsx"), "utf8");
+  assert.equal(tourBar.includes("min-h-[42px]"), false, "desk-tour-bar.tsx must keep >=44px mobile touch targets");
+});
+
+test("v8.0 Practice-First junior dev voice, zero Japan-bridge claims, dual PeDaS photos, interactive proofs, and clean 3D Desk dock", () => {
+  const forbiddenVoice = [
+    /Indonesia[\s–-]Japan\s+bridge/i,
+    /jembatan\s+Indonesia\s+dan\s+Jepang/i,
+    /クロスボーダー/,
+    /日本とインドネシアを繋ぐ/,
+    /日尼連携/,
+    /Platt[\s-]/i,
+    /Bayes\s+threshold/i,
+    /Evidence\s+Guard/i,
+    /MaxAbsScaler/,
+    /soft-delete\s+predicates/i,
+    /Subsurface-lit/i,
+    /ROI\s+delta\s+fallback/i,
+    /YAML\s+DAG/i,
+    /stateless\s+JWT\s+filter/i,
+  ];
+  const publicFiles = [
+    ...collectFiles(path.join(ROOT, "src"), [".ts", ".tsx"]),
+    path.join(ROOT, "public", "llms.txt"),
+  ];
+  for (const file of publicFiles) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const re of forbiddenVoice) {
+      assert.equal(re.test(content), false, `Forbidden phrase ${re} found in ${path.relative(ROOT, file)}`);
+    }
+  }
+
+  const stagePhoto = path.join(ROOT, "public", "archive", "pedas-2026-stage.webp");
+  assert.ok(fs.existsSync(stagePhoto), "public/archive/pedas-2026-stage.webp must exist");
+  assert.ok(fs.statSync(stagePhoto).size < 120 * 1024, "pedas-2026-stage.webp must stay under 120 KB");
+
+  for (const rel of [
+    "src/components/home/hero-craft-deck.tsx",
+    "src/components/home/pedas-interactive-demo.tsx",
+    "src/components/home/springboot-api-preview.tsx",
+    "src/components/home/changhong-ar-showcase.tsx",
+  ]) {
+    const full = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(full), `missing v8.0 interactive component: ${rel}`);
+    const content = fs.readFileSync(full, "utf8");
+    assert.equal(content.includes("transition-all"), false, `${rel} must not use transition-all`);
+    assert.equal(/\bh-screen\b/.test(content), false, `${rel} must use dvh instead of h-screen`);
+    assert.equal(content.includes("animate-pulse"), false, `${rel} must not use animate-pulse`);
+    assert.equal(content.includes("<Sparkles"), false, `${rel} must not render <Sparkles>`);
+  }
+
+  const propsFile = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-props.ts"), "utf8");
+  const figurineBlock = propsFile.slice(propsFile.indexOf("DESK_FIGURINE_ARISU:"), propsFile.indexOf("DESK_PLAQUE_PEDAS:"));
+  assert.equal(figurineBlock.includes("/llms.txt"), false, "DESK_FIGURINE_ARISU must not expose /llms.txt in human contact links");
+
+  const hudFile = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "desk-hud-bars.tsx"), "utf8");
+  const featuredLine = hudFile.match(/FEATURED_IDS[^;]+;/)?.[0] ?? "";
+  assert.ok(featuredLine.includes("DESK_PLAQUE_PEDAS"), "3D Desk FEATURED_IDS must promote DESK_PLAQUE_PEDAS");
+
+  const flowcharts = fs.readFileSync(path.join(ROOT, "src", "components", "desk", "project-flowcharts.ts"), "utf8");
+  assert.ok(flowcharts.includes('id: "springboot-api"'), "project-flowcharts.ts must include springboot-api");
+});
+
 

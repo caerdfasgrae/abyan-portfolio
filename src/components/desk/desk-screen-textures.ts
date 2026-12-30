@@ -78,28 +78,28 @@ const MONITOR_COPY: Record<
 > = {
   en: {
     tabs: ["Overview", "Projects", "Flowcharts", "Career"],
-    role: "00 / SOFTWARE ENGINEER",
-    line1: "Full-stack web apps, Java Spring Boot,",
+    role: "00 / IT STUDENT & JUNIOR DEV",
+    line1: "Practical web apps, Java Spring Boot,",
     line2: "and open-source MCP automation tools.",
-    featured: "01 / FEATURED SYSTEMS",
+    featured: "01 / FEATURED PROJECTS",
     celenganSub1: "Shared household savings & receipt OCR tracker",
     celenganSub2: "with real-time sync for couples & families.",
     arisuSub1: "Desktop automation MCP server, Arisu Lens",
-    arisuSub2: "zero-credit reader, YAML flows & Zepp OS R&D.",
-    flowTitle: "SYSTEM FLOWCHARTS",
-    flowHint: "Click monitor to browse all 6 project diagrams",
+    arisuSub2: "local web reader, YAML flows & Zepp OS R&D.",
+    flowTitle: "PROJECT FLOWCHARTS",
+    flowHint: "Click monitor to browse all 7 project diagrams",
     ctaTitle: "CLICK MONITOR TO EXPLORE",
-    ctaSub: "Browse tabs right here · Expand full portfolio ↗",
+    ctaSub: "Browse tabs right here · Expand full view ↗",
     projectsHeading: "01 / SELECTED PROJECTS",
     careerHeading: "02 / HONORS & EXPERIENCE",
     careerLine1: "PeDaS 2026 — #1 National (APTIKOMFEST × PANDI)",
-    careerLine2: "PT Softem — Java Spring Boot & JP System QA",
+    careerLine2: "PT Softem — Java Spring Boot & QA Intern",
     careerLine3: "Unsada — GPA 3.83 · B.Sc. Information Tech",
   },
   id: {
     tabs: ["Ringkasan", "Proyek", "Diagram", "Karier"],
-    role: "00 / SOFTWARE ENGINEER",
-    line1: "Web full-stack, Java Spring Boot,",
+    role: "00 / MAHASISWA IT & JUNIOR DEV",
+    line1: "Aplikasi web harian, Java Spring Boot,",
     line2: "dan tools otomasi MCP open-source.",
     featured: "01 / PROYEK UTAMA",
     celenganSub1: "Aplikasi catat pengeluaran & celengan berdua",
@@ -107,33 +107,33 @@ const MONITOR_COPY: Record<
     arisuSub1: "Server MCP kontrol Windows, Arisu Lens",
     arisuSub2: "baca web gratis, alur YAML & riset Zepp OS.",
     flowTitle: "DIAGRAM ALUR PROYEK",
-    flowHint: "Klik monitor untuk lihat 6 alur arsitektur",
+    flowHint: "Klik monitor untuk lihat 7 alur proyek",
     ctaTitle: "KLIK MONITOR UNTUK JELAJAH",
-    ctaSub: "Buka tab di layar · Perbesar portofolio ↗",
+    ctaSub: "Buka tab di layar · Perbesar tampilan ↗",
     projectsHeading: "01 / PROYEK PILIHAN",
     careerHeading: "02 / PRESTASI & PENGALAMAN",
     careerLine1: "PeDaS 2026 — Juara 1 Nasional (APTIKOMFEST × PANDI)",
-    careerLine2: "PT Softem — Java Spring Boot & QA Sistem Jepang",
+    careerLine2: "PT Softem — Magang Java Spring Boot & QA",
     careerLine3: "Unsada — IPK 3,83 · S1 Teknologi Informasi",
   },
   ja: {
     tabs: ["概要", "作品", "構成図", "経歴"],
-    role: "00 / ソフトウェアエンジニア",
-    line1: "フルスタックWeb・Java Spring Boot・",
-    line2: "OSSのMCP自動化ツールを開発しています。",
+    role: "00 / IT学生・ジュニア開発者",
+    line1: "日常で使うWebアプリ・Java Spring Boot・",
+    line2: "OSSのMCP自動化ツールを作っています。",
     featured: "01 / 主なプロジェクト",
     celenganSub1: "レシートOCRと共同貯金に対応した",
     celenganSub2: "ふたり向けの家計管理PWA / Androidアプリ。",
     arisuSub1: "Windows MCP制御、Arisu Lens抽出、",
     arisuSub2: "YAML自動化とZepp OS試作ツール群。",
     flowTitle: "システム構成図",
-    flowHint: "クリックして6つのプロジェクト構成を確認",
+    flowHint: "クリックして7つのプロジェクト構成を確認",
     ctaTitle: "クリックして画面を操作",
     ctaSub: "モニター内で切替 · フル画面表示も可 ↗",
     projectsHeading: "01 / 制作実績",
-    careerHeading: "02 / 受賞・職務経歴",
+    careerHeading: "02 / 受賞・経験",
     careerLine1: "PeDaS 2026 — 全国1位 (APTIKOMFEST × PANDI)",
-    careerLine2: "PT Softem — Java Spring Boot / 日本向けQA",
+    careerLine2: "PT Softem — Java Spring Boot / QAインターン",
     careerLine3: "Unsada — GPA 3.83 · 情報工学学士課程",
   },
 };
@@ -228,7 +228,7 @@ function drawArisuScreen(
   ctx.fillStyle = "rgba(130,212,168,0.16)";
   ctx.fillRect(0, 49, w, 1.5);
   ["#e56b6f", "#f2b866", "#6dc294"].forEach((c, i) => dot(ctx, 28 + i * 22, 25, 6.5, c));
-  txt(ctx, "abyan.studio  ·  SOFTWARE ENGINEER", 104, 30, "#d8eae0", `600 14.5px ${MONO}`);
+  txt(ctx, "abyan.studio  ·  IT STUDENT & JUNIOR DEV", 104, 30, "#d8eae0", `600 14px ${MONO}`);
 
   copy.tabs.forEach((label, i) => {
     const tx = 444 + i * 104;
@@ -270,7 +270,7 @@ function drawArisuScreen(
       txt(ctx, title, x + 20, y + 64, "#edf6f1", `700 18px ${SANS}`);
     });
     fillRRect(ctx, 48, 390, w - 96, 92, 14, "#101c18", "rgba(127,166,126,0.22)");
-    txt(ctx, "CelenganKita · Arisu AI · Arisu Watch · PeDaS 2026 · Changhong AR · Drive Switch", w / 2, 443, "#c4d8cc", `600 16px ${MONO}`, "center");
+    txt(ctx, "CelenganKita · Arisu AI · Watch · PeDaS 2026 · Changhong AR · Spring Boot · Drive Switch", w / 2, 443, "#c4d8cc", `600 14.5px ${MONO}`, "center");
     ctx.textAlign = "left";
   } else if (monitorTab === "projects") {
     txt(ctx, copy.projectsHeading, 36, 90, "#8ec18d", `700 13px ${MONO}`);
@@ -278,7 +278,7 @@ function drawArisuScreen(
       ["CelenganKita", "PWA · OCR · Supabase", "#7fa67e", 36, 110],
       ["Arisu AI", "MCP · CDP · YAML Flows", "#ffb86b", 522, 110],
       ["PeDaS 2026", "#1 National · Data", "#e8b468", 36, 294],
-      ["Changhong AR", "Unity · Vuforia AR", "#8ec18d", 522, 294],
+      ["Changhong AR", "Unity · ARCore AR", "#8ec18d", 522, 294],
     ] as const;
     cards.forEach(([name, sub, col, cx, cy]) => {
       fillRRect(ctx, cx, cy, 466, 166, 16, "#111e19", "rgba(127,166,126,0.25)", 1.2);

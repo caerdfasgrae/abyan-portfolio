@@ -51,9 +51,9 @@ function DeskPosterBackdrop() {
         width={1280}
         height={800}
         decoding="async"
-        className="h-full w-full scale-105 object-cover object-center opacity-35 blur-md"
+        className="h-full w-full scale-105 object-cover object-center opacity-55 blur-[4px]"
       />
-      <div className="absolute inset-0 bg-[var(--desk-bg)]/80 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-[var(--desk-bg)]/58 backdrop-blur-[2px]" />
     </div>
   );
 }
@@ -71,7 +71,7 @@ function StudioFallbackPanel({
 }) {
   const copy = LOADER_COPY[locale];
   const linkCls =
-    "inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]";
+    "inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-panel)] px-3.5 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]";
   return (
     <div
       className={`relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--desk-bg)] px-6 text-center transition-[padding] duration-300 ${
@@ -125,7 +125,7 @@ function PreloaderView({ locale, progress }: { locale: Locale; progress: number 
         <p className="mt-3 font-mono text-[11px] text-[var(--desk-muted)]">{copy.sub}</p>
         <Link
           href={`/${locale}`}
-          className="mt-6 inline-flex min-h-[40px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-bg)]/60 px-4 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
+          className="mt-6 inline-flex min-h-[44px] items-center rounded-full border border-[var(--desk-border)] bg-[var(--desk-bg)]/60 px-4 font-mono text-[11px] text-[var(--desk-ink)] transition-colors duration-150 hover:border-[var(--desk-matcha)] hover:text-[var(--desk-matcha)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)]"
         >
           {copy.lite}
         </Link>

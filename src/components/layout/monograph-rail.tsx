@@ -23,7 +23,7 @@ const RAIL_META: Record<Locale, {
   en: {
     indexLabel: "Navigation",
     deskLabel: "3D Desk",
-    availability: "Open to engineering roles",
+    availability: "Open to junior dev & internships",
     coordinates: "Jakarta, Indonesia (UTC+7)",
     searchLabel: "Search & Commands",
     searchAria: "Open quick command palette (Ctrl+K)",
@@ -33,7 +33,7 @@ const RAIL_META: Record<Locale, {
   ja: {
     indexLabel: "目次",
     deskLabel: "3Dデスク",
-    availability: "エンジニア職の相談歓迎",
+    availability: "ジュニア開発・インターン相談歓迎",
     coordinates: "ジャカルタ拠点 (UTC+7)",
     searchLabel: "検索・コマンド",
     searchAria: "コマンドパレットを開く (Ctrl+K)",
@@ -43,7 +43,7 @@ const RAIL_META: Record<Locale, {
   id: {
     indexLabel: "Menu",
     deskLabel: "Meja 3D",
-    availability: "Terbuka untuk peluang kerja",
+    availability: "Terbuka untuk magang & junior dev",
     coordinates: "Jakarta, Indonesia (WIB)",
     searchLabel: "Cari & Pintasan",
     searchAria: "Buka menu perintah cepat (Ctrl+K)",

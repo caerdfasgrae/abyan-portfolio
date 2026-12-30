@@ -26,7 +26,7 @@ const DESK_OG_COPY: Record<Locale, { badge: string; title: string; subtitle: str
     badge: "JA · 3D STUDIO DESK",
     title: "Interactive 3D Developer Studio Desk (JP Edition).",
     subtitle:
-      "WebGL2 3D desk with Blender Cycles AO/GI lightmaps, 8 interactive exhibits, 5 ambience controls, WIB/JST dual clock, and guided tour.",
+      "WebGL2 3D desk with Blender Cycles AO/GI lightmaps, 8 interactive exhibits, 5 ambience controls, local clock, and guided tour.",
   },
 };
 
@@ -44,7 +44,7 @@ export default async function OpenGraphImage({
     title: copy.title,
     subtitle: copy.subtitle,
     localeBadge: copy.badge,
-    tags: ["8 Interactive Exhibits", "5 Ambience Controls", "30s Guided Tour", "WIB · JST Clock"],
+    tags: ["8 Interactive Exhibits", "5 Ambience Controls", "30s Guided Tour", "7 Project Flowcharts"],
     routePath: `/${locale}/desk`,
   });
 }

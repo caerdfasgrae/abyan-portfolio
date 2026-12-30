@@ -7,7 +7,7 @@ const DESK_META: Record<Locale, { title: string; description: string; noscriptTi
   en: {
     title: "3D Interactive Desk — Abyan Nandana Zachary",
     description:
-      "Explore Abyan Nandana Zachary's Matcha & Rain 3D software engineering studio desk. Inspect Arisu AI, CelenganKita, Amazfit Bip Max (WIP), PeDaS #1, Shibuya portrait, and ambient rain audio.",
+      "Explore Abyan Nandana Zachary's Matcha & Rain 3D developer studio desk. Inspect Arisu AI, CelenganKita, PeDaS #1 trophy, Amazfit Bip Max (WIP), Shibuya portrait, and ambient rain audio.",
     noscriptTitle: "Abyan Nandana Zachary — Interactive 3D Desk (JavaScript disabled)",
     lite: "Open Lite Mode Portfolio",
     resume: "Open Printable A4 Resume",
@@ -34,7 +34,7 @@ const DESK_PERSON_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Abyan Nandana Zachary",
-  jobTitle: "Software Engineer",
+  jobTitle: "IT Student & Junior Developer",
   url: "https://abyan-portofolio.cloud.run",
   email: "mailto:abyannz2003@gmail.com",
   sameAs: [

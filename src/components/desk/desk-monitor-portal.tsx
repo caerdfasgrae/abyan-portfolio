@@ -76,7 +76,7 @@ const PORTAL_COPY: Record<
     tabProjects: "Projects",
     tabFlowcharts: "Flowcharts",
     tabCareer: "Honors & Career",
-    roleTag: "Software Engineer · Full-Stack & Agent Tooling",
+    roleTag: "IT Student & Junior Developer · Web, Java & Python",
     copyEmail: "Copy Email",
     copied: "Copied",
     copyToast: "abyannz2003@gmail.com copied",
@@ -87,9 +87,9 @@ const PORTAL_COPY: Record<
     flowHint: "Pick any project below to explore its step-by-step architecture diagram.",
     escHint: "Press Esc to return to zoomed 3D monitor",
     celenganCardDesc: "Shared household finance planner with collaborative savings goals, receipt OCR scanning, and real-time sync.",
-    arisuCardDesc: "Open-source MCP desktop automation (arisu-computer-use), zero-credit web reader (Arisu Lens), YAML DAG flows (arisu-flow), and Zepp OS companion.",
-    changhongBadge: "03 · Unity · Vuforia AR",
-    changhongDesc: "Interactive AR showcase for Changhong TV and AC inspection, helping retail teams demo product specs in 3D.",
+    arisuCardDesc: "Open-source MCP desktop automation (arisu-computer-use), local web reader (Arisu Lens), YAML workflows (arisu-flow), and Zepp OS prototype.",
+    changhongBadge: "03 · Unity · ARCore Markerless",
+    changhongDesc: "Markerless AR showcase for Changhong TV, AC, and fridge units, helping promoters and customers inspect 3D specs on real surfaces.",
     viewFlowchart: "View Flowchart",
     nationalHonorLabel: "01 · National Honor",
     enterpriseLabel: "02 · Experience",
@@ -104,7 +104,7 @@ const PORTAL_COPY: Record<
     tabProjects: "Proyek",
     tabFlowcharts: "Diagram Alur",
     tabCareer: "Prestasi & Karier",
-    roleTag: "Software Engineer · Full-Stack & Agent Tooling",
+    roleTag: "Mahasiswa IT & Junior Developer · Web, Java & Python",
     copyEmail: "Salin Email",
     copied: "Tersalin",
     copyToast: "abyannz2003@gmail.com disalin",
@@ -116,8 +116,8 @@ const PORTAL_COPY: Record<
     escHint: "Tekan Esc untuk kembali ke layar monitor 3D",
     celenganCardDesc: "Aplikasi keuangan berdua untuk catat pengeluaran harian, foto struk OCR, dan pantau target tabungan bersama.",
     arisuCardDesc: "Suite otomasi desktop MCP open-source (arisu-computer-use), pembaca web gratis (Arisu Lens), alur YAML (arisu-flow), dan riset Zepp OS.",
-    changhongBadge: "03 · Unity · Vuforia AR",
-    changhongDesc: "Aplikasi AR interaktif untuk melihat produk TV dan AC Changhong secara 3D dan memudahkan demo staf ritel.",
+    changhongBadge: "03 · Unity · ARCore Markerless",
+    changhongDesc: "Aplikasi AR markerless untuk menampilkan model 3D TV, AC, dan kulkas Changhong langsung di ruang nyata untuk promosi dan pelatihan.",
     viewFlowchart: "Lihat Diagram",
     nationalHonorLabel: "01 · Prestasi Nasional",
     enterpriseLabel: "02 · Pengalaman",
@@ -132,7 +132,7 @@ const PORTAL_COPY: Record<
     tabProjects: "プロジェクト",
     tabFlowcharts: "構成図",
     tabCareer: "受賞・経歴",
-    roleTag: "ソフトウェアエンジニア · フルスタック & MCP自動化",
+    roleTag: "IT学生・ジュニア開発者 · Web / Java / Python",
     copyEmail: "メールをコピー",
     copied: "コピー済",
     copyToast: "abyannz2003@gmail.com をコピーしました",
@@ -144,8 +144,8 @@ const PORTAL_COPY: Record<
     escHint: "Escキーで3Dモニター表示へ戻ります",
     celenganCardDesc: "共同貯金目標・レシートOCR・リアルタイム同期に対応したふたり向けの家計管理PWA / Androidアプリ。",
     arisuCardDesc: "OSSのMCPデスクトップ操作 (arisu-computer-use)、課金ゼロ抽出 (Arisu Lens)、YAML自動化 (arisu-flow)、Zepp OS試作ツール群。",
-    changhongBadge: "03 · Unity · Vuforia AR",
-    changhongDesc: "店舗スタッフ向けにChanghong製テレビ・エアコンを3Dで説明するインタラクティブARアプリ。",
+    changhongBadge: "03 · Unity · ARCore マーカーレス",
+    changhongDesc: "実空間にChanghong製テレビ・エアコン・冷蔵庫を3D表示し、販促や店頭研修に活用できるマーカーレスARアプリ。",
     viewFlowchart: "構成図を見る",
     nationalHonorLabel: "01 · 全国受賞",
     enterpriseLabel: "02 · 職務経歴",
@@ -225,7 +225,7 @@ export function DeskMonitorPortal({
               <span className="h-3 w-3 rounded-full bg-[#6dc294]" />
             </div>
             <span className="truncate font-mono text-xs font-semibold tracking-wide text-[#cfe2d6]">
-              abyan.studio · software engineer
+              abyan.studio · it student &amp; junior dev
             </span>
           </div>
 
@@ -524,7 +524,7 @@ export function DeskMonitorPortal({
                     <div className="flex h-36 w-full items-center justify-center bg-[#09120e] py-2">
                       <Image
                         src="/archive/changhong-ar-showcase.webp"
-                        alt="Changhong AR Unity and Vuforia product showcase"
+                        alt="Changhong AR Unity and ARCore markerless product showcase"
                         width={374}
                         height={846}
                         className="h-full w-auto object-contain"

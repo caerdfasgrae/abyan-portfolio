@@ -9,7 +9,7 @@ import { DeskMonitorPortal } from "@/components/desk/desk-monitor-portal";
 import { DeskMonitorScreenUi, type MonitorScreenBounds } from "@/components/desk/desk-monitor-screen-ui";
 import { DeskPortraitLightbox } from "@/components/desk/desk-portrait-lightbox";
 import { DeskPropDrawer } from "@/components/desk/desk-prop-drawer";
-import { DESK_PROP_LIST, DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
+import { DESK_PROP_IDS, DESK_PROP_LIST, DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import { type DeskCameraPreset, DeskSceneLoader } from "@/components/desk/desk-scene-loader";
 import {
   CELENGAN_SCREEN_TABS,
@@ -65,7 +65,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tDark: "Midnight Lo-Fi active", tLight: "Morning Mist active", tReset: "Camera reset to overview",
     tHotspotsOn: "Hotspot pins visible", tHotspotsOff: "Hotspot pins hidden",
     tSayHi: "Hi, I'm Arisu — welcome to Abyan's portfolio desk.",
-    tCelenganAdded: "Simulated +Rp 50rb updated on 3D phone",
+    tCelenganAdded: "Shared savings demo +Rp 50k updated on 3D phone",
     tWatchModePrefix: "Bip Max",
     tAllDiscovered: "All 8 studio exhibits discovered — thanks for exploring!",
   },
@@ -96,7 +96,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tDark: "Mode Gelap aktif", tLight: "Mode Terang aktif", tReset: "Kamera kembali ke awal",
     tHotspotsOn: "Pin objek ditampilkan", tHotspotsOff: "Pin objek disembunyikan",
     tSayHi: "Halo, aku Arisu! Selamat datang di meja portofolio Abyan.",
-    tCelenganAdded: "Simulasi +Rp 50rb tampil di layar HP 3D",
+    tCelenganAdded: "Simulasi tabungan +Rp 50rb tampil di layar HP 3D",
     tWatchModePrefix: "Bip Max",
     tAllDiscovered: "Semua 8 objek meja sudah ditemukan — terima kasih!",
   },
@@ -127,7 +127,7 @@ const COPY: Record<Locale, DeskHudCopy & {
     tDark: "ダークモード", tLight: "ライトモード", tReset: "カメラを全体視点に戻しました",
     tHotspotsOn: "ピンを表示しました", tHotspotsOff: "ピンを非表示にしました",
     tSayHi: "こんにちは、Arisuです。Abyanのポートフォリオデスクへようこそ。",
-    tCelenganAdded: "+Rp 50rb のシミュレーションを3D画面へ反映しました",
+    tCelenganAdded: "共同貯金デモ +Rp 50k を3D画面へ反映しました",
     tWatchModePrefix: "Bip Max",
     tAllDiscovered: "全8個の展示オブジェクトを発見しました！",
   },
@@ -652,6 +652,22 @@ export function DeskExperience({ locale }: { locale: Locale }) {
   const tourPosition = drawerIdx >= 0 ? `${String(drawerIdx + 1).padStart(2, "0")} / ${String(DRAWER_PROPS.length).padStart(2, "0")}` : undefined;
   const overlayOpen = portraitOpen || audioMixerOpen || (isMonitorFocused && monitorPortalOpen);
 
+  useEffect(() => {
+    const validTabs: readonly MonitorTabId[] = ["overview", "projects", "architecture", "career"];
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get("tab") as MonitorTabId | null;
+    if (tabParam && validTabs.includes(tabParam)) {
+      setMonitorTab(tabParam);
+    }
+    const focusParam = params.get("focus") as DeskPropId | null;
+    if (!focusParam || !DESK_PROP_IDS.includes(focusParam)) return;
+    const timer = window.setTimeout(() => {
+      handleSelectProp(focusParam);
+    }, 280);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Shift global SpatialToastViewport left when right-side prop drawer is open so toast never overlaps drawer text
   useEffect(() => {
     document.documentElement.style.setProperty("--desk-toast-shift", drawerProp !== null ? "-210px" : "0px");
@@ -731,6 +747,7 @@ export function DeskExperience({ locale }: { locale: Locale }) {
             locale={locale} copy={copy} selectedPropId={selectedPropId}
             hoveredLabel={null} showHint={showHint || showLegend}
             onSelectProp={handleSelectProp} onToggleLegend={() => setShowLegend((v) => !v)}
+            onStartTour={handleStartTour}
           />
         </>
       ) : tourStep !== null ? (

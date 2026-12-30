@@ -44,7 +44,7 @@ export function PrintableResume({
               Abyan Nandana Zachary
             </h1>
             <p className="mt-1 font-mono text-xs font-medium text-matcha">
-              Software Engineer · Full-Stack, Java Backend &amp; MCP Automation
+              IT Student &amp; Junior Developer · Web, Java Backend &amp; Python Automation
             </p>
             <p className="mt-1.5 break-words font-mono text-xs text-muted">
               Jakarta, Indonesia · abyannz2003@gmail.com · github.com/caerdfasgrae ·

@@ -9,11 +9,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://abyan-portofolio.c
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Abyan Nandana Zachary — Software Engineer",
+    default: "Abyan Nandana Zachary — IT Student & Junior Developer",
     template: "%s | Abyan Nandana Zachary",
   },
   description:
-    "Personal engineering portfolio of Abyan Nandana Zachary — CelenganKita, Arisu AI, 1st Place National PeDaS 2026, and cross-cultural engineering experience across Indonesia and Japan.",
+    "Portfolio of Abyan Nandana Zachary — IT student and junior developer building practical apps (CelenganKita), open-source MCP tools (Arisu AI), Java 21 / Spring Boot systems at PT Softem, and 1st Place National PeDaS 2026.",
   openGraph: {
     type: "website",
     siteName: "Abyan Nandana Zachary",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: "/brand/og-cover.png",
         width: 1200,
         height: 630,
-        alt: "Abyan Nandana Zachary — Software Engineer",
+        alt: "Abyan Nandana Zachary — IT Student & Junior Developer",
       },
     ],
   },

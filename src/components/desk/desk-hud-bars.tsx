@@ -7,8 +7,8 @@ import type { DeskCameraPreset } from "@/components/desk/desk-scene-canvas";
 import { DESK_PROPS, type DeskPropId } from "@/components/desk/desk-props";
 import type { Locale } from "@/i18n";
 
-const FEATURED_IDS: readonly DeskPropId[] = ["DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_WATCH_AMAZFIT"];
-const PROFILE_IDS: readonly DeskPropId[] = ["DESK_WALL_PORTRAIT", "DESK_MATCHA_CHAWAN", "DESK_PLAQUE_PEDAS", "DESK_NOTEBOOK_CV", "DESK_FIGURINE_ARISU"];
+const FEATURED_IDS: readonly DeskPropId[] = ["DESK_MONITOR_ARISU", "DESK_PHONE_CELENGAN", "DESK_PLAQUE_PEDAS"];
+const PROFILE_IDS: readonly DeskPropId[] = ["DESK_WATCH_AMAZFIT", "DESK_MATCHA_CHAWAN", "DESK_NOTEBOOK_CV", "DESK_WALL_PORTRAIT", "DESK_FIGURINE_ARISU"];
 const CAMERA_PRESETS: readonly DeskCameraPreset[] = ["overview", "workspace", "lofi", "window"];
 const PRESET_KEYS: Record<DeskCameraPreset, string> = { overview: "1", workspace: "2", lofi: "3", window: "4" };
 const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
@@ -34,17 +34,17 @@ export interface DeskHudCopy {
   skAudio: string; skHotspots: string; skStep: string; skEsc: string; skReset: string;
 }
 
-function useDualClock() {
-  const [times, setTimes] = useState<{ wib: string; jst: string } | null>(null);
+function useLocalClock() {
+  const [time, setTime] = useState<string | null>(null);
   useEffect(() => {
-    const fmt = (tz: string) =>
-      new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(new Date());
-    const tick = () => setTimes({ wib: fmt("Asia/Jakarta"), jst: fmt("Asia/Tokyo") });
+    const fmt = () =>
+      new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).format(new Date());
+    const tick = () => setTime(fmt());
     tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
-  return times;
+  return time;
 }
 
 export function DeskTopBar(props: {
@@ -58,7 +58,7 @@ export function DeskTopBar(props: {
     locale, copy, cameraPreset, selectedPropId, tourActive,
     discoveredCount, discoverableTotal, onSelectPreset, onStartTour, onZoomIn, onZoomOut,
   } = props;
-  const clock = useDualClock();
+  const clock = useLocalClock();
   const presetLabels: Record<DeskCameraPreset, string> = {
     overview: copy.pOverview, workspace: copy.pWorkspace, lofi: copy.pLofi, window: copy.pWindow,
   };
@@ -89,16 +89,9 @@ export function DeskTopBar(props: {
             <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
           </Link>
 
-          <div className={`hidden min-h-[44px] min-w-[208px] items-center justify-center gap-2 rounded-full px-3.5 font-mono text-[11px] tabular-nums font-tabular text-[var(--desk-muted)] xl:inline-flex ${pill}`}>
-            <span className="inline-flex items-center gap-1">
-              <span>WIB</span>
-              <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.wib ?? "--:--"}</span>
-            </span>
-            <span aria-hidden="true" className="opacity-40">·</span>
-            <span className="inline-flex items-center gap-1">
-              <span>JST</span>
-              <span className="inline-block min-w-[5ch] text-center tabular-nums">{clock?.jst ?? "--:--"}</span>
-            </span>
+          <div className={`hidden min-h-[44px] min-w-[144px] items-center justify-center gap-2 rounded-full px-3.5 font-mono text-[11px] tabular-nums font-tabular text-[var(--desk-muted)] xl:inline-flex ${pill}`}>
+            <span>Jakarta · WIB</span>
+            <span className="inline-block min-w-[5ch] text-center text-[var(--desk-ink)] tabular-nums">{clock ?? "--:--"}</span>
           </div>
         </div>
 
@@ -127,7 +120,7 @@ export function DeskTopBar(props: {
           <span
             aria-label={`${copy.discoveredAria} (${discoveredCount}/${discoverableTotal})`}
             title={`${copy.discoveredAria} (${discoveredCount}/${discoverableTotal})`}
-            className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-tabular text-[var(--desk-muted)] lg:inline-flex ${pill}`}
+            className={`hidden min-h-[44px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-tabular text-[var(--desk-muted)] md:inline-flex ${pill}`}
           >
             <MapPin className="h-3.5 w-3.5 text-[var(--desk-matcha)]" aria-hidden="true" />
             <span className="text-[var(--desk-ink)]">{discoveredCount}</span>
@@ -156,7 +149,7 @@ export function DeskTopBar(props: {
               return (
                 <Link
                   key={loc.id} href={`/${loc.id}/desk`} aria-current={active ? "page" : undefined}
-                  className={`inline-flex min-h-[40px] min-w-[34px] items-center justify-center rounded-full px-2 font-mono text-[11px] transition-colors duration-150 sm:min-h-[44px] sm:min-w-[38px] sm:px-2.5 ${FOCUS_RING} ${
+                  className={`inline-flex min-h-[44px] min-w-[38px] items-center justify-center rounded-full px-2 font-mono text-[11px] transition-colors duration-150 sm:px-2.5 ${FOCUS_RING} ${
                     active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
                   }`}
                 >
@@ -177,7 +170,7 @@ export function DeskTopBar(props: {
               return (
                 <button
                   key={preset} type="button" onClick={() => onSelectPreset(preset)} aria-pressed={active}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center rounded-full px-2.5 font-mono text-[10.5px] transition-colors duration-150 ${FOCUS_RING} ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center rounded-full px-2.5 font-mono text-[10.5px] transition-colors duration-150 ${FOCUS_RING} ${
                     active ? "bg-[var(--desk-matcha)] font-medium text-[var(--desk-on-matcha)]" : "text-[var(--desk-muted)]"
                   }`}
                 >
@@ -192,7 +185,7 @@ export function DeskTopBar(props: {
               type="button"
               onClick={onZoomOut}
               aria-label={copy.zoomOut}
-              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
             >
               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -200,7 +193,7 @@ export function DeskTopBar(props: {
               type="button"
               onClick={onZoomIn}
               aria-label={copy.zoomIn}
-              className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--desk-ink)] ${FOCUS_RING}`}
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -224,7 +217,7 @@ function UtilityIconButton(props: {
       aria-label={shortcut ? `${label} (${shortcut})` : label}
       {...(dataAudioToggle ? { "data-audio-toggle": "true" } : {})}
       {...(typeof pressed === "boolean" ? { "aria-pressed": pressed } : {})}
-      className={`group relative ${displayCls} min-h-[38px] min-w-[38px] items-center justify-center rounded-full transition-colors duration-150 sm:min-h-[44px] sm:min-w-[44px] ${FOCUS_RING} ${
+      className={`group relative ${displayCls} min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-colors duration-150 ${FOCUS_RING} ${
         active
           ? "bg-[var(--desk-matcha)]/18 text-[var(--desk-matcha)]"
           : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
@@ -316,8 +309,9 @@ export function DeskPropDock(props: {
   hoveredLabel: string | null; showHint: boolean;
   onSelectProp: (id: DeskPropId) => void;
   onToggleLegend: () => void;
+  onStartTour?: () => void;
 }) {
-  const { locale, copy, selectedPropId, hoveredLabel, showHint, onSelectProp, onToggleLegend } = props;
+  const { locale, copy, selectedPropId, hoveredLabel, showHint, onSelectProp, onToggleLegend, onStartTour } = props;
   const navRef = useRef<HTMLElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -369,6 +363,16 @@ export function DeskPropDock(props: {
             <>
               <span className="whitespace-nowrap sm:hidden">{copy.hintShort}</span>
               <span className="hidden whitespace-nowrap sm:inline">{copy.hint}</span>
+              {onStartTour ? (
+                <button
+                  type="button"
+                  onClick={onStartTour}
+                  className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full bg-[var(--desk-matcha)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--desk-on-matcha)] transition-opacity duration-150 hover:opacity-90 ${FOCUS_RING}`}
+                >
+                  <Compass className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{copy.tour}</span>
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={onToggleLegend}

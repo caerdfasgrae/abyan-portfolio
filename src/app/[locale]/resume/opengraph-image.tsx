@@ -19,9 +19,9 @@ export default async function OpenGraphImage({
 
   return renderPortfolioOgCard({
     kicker: "PRINTABLE A4 RESUME · CURRICULUM VITAE",
-    title: "Abyan Nandana Zachary — Software Engineer",
+    title: "Abyan Nandana Zachary — IT Student & Junior Developer",
     subtitle:
-      "PT Softem Mitra Indonesia (Java 21 / Spring Boot) · Ninomiya Manufacturing Japan · PeDaS 2026 National #1 · GPA 3.83 / 4.00.",
+      "PT Softem Mitra Indonesia (Java 21 / Spring Boot) · PeDaS 2026 National #1 · CelenganKita · Arisu AI · GPA 3.83 / 4.00.",
     localeBadge: `${locale.toUpperCase()} · A4 RESUME`,
     tags: ["Java 21 / Spring Boot", "Next.js · TypeScript", "Python · FastMCP", "JLPT N5 · EN/ID/JA"],
     routePath: `/${locale}/resume`,

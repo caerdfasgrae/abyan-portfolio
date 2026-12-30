@@ -1,9 +1,9 @@
-import { ArrowUpRight, Terminal } from "lucide-react";
+import { ArrowUpRight, Box } from "lucide-react";
+import Link from "next/link";
 import { CopyInlineButton } from "@/components/ui/copy-inline-button";
 import type { Dictionary, Locale } from "@/i18n";
 import { HonorTrophyCard } from "./honor-trophy-card";
-
-const PEDAS_QUICKSTART_CMD = "python run_pedas_pipeline.py --train official/training.csv --predict official/predict.csv";
+import { PedasInteractiveDemo } from "./pedas-interactive-demo";
 
 const HONORS_META: Record<
   Locale,
@@ -14,8 +14,7 @@ const HONORS_META: Record<
     publicLabel: string;
     copiedSuffix: string;
     copyPrefix: string;
-    cmdCopied: string;
-    copyCmdPrefix: string;
+    inspect3dLabel: string;
   }
 > = {
   en: {
@@ -25,8 +24,7 @@ const HONORS_META: Record<
     publicLabel: "PUBLIC",
     copiedSuffix: "URL copied",
     copyPrefix: "Copy GitHub URL for",
-    cmdCopied: "command copied",
-    copyCmdPrefix: "Copy quick-start command for",
+    inspect3dLabel: "Inspect Plaque in 3D",
   },
   id: {
     kicker: "03 / PRESTASI & OPEN SOURCE",
@@ -35,8 +33,7 @@ const HONORS_META: Record<
     publicLabel: "PUBLIK",
     copiedSuffix: "link disalin",
     copyPrefix: "Salin link GitHub",
-    cmdCopied: "perintah disalin",
-    copyCmdPrefix: "Salin perintah quick-start",
+    inspect3dLabel: "Lihat Plakat di Meja 3D",
   },
   ja: {
     kicker: "03 / 受賞・OSS",
@@ -45,8 +42,7 @@ const HONORS_META: Record<
     publicLabel: "公開",
     copiedSuffix: "URLをコピーしました",
     copyPrefix: "GitHub URLをコピー:",
-    cmdCopied: "コマンドをコピーしました",
-    copyCmdPrefix: "起動コマンドをコピー:",
+    inspect3dLabel: "3Dで記念盾を見る",
   },
 };
 
@@ -70,7 +66,7 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
           </h2>
         </div>
 
-        {/* Featured National Honor — Museum-Plaque Editorial Centerpiece */}
+        {/* Featured National Honor — Dual-Photo Proof + Interactive Domain Classifier Demo */}
         <article
           data-scroll-reveal
           className="relative mt-10 overflow-hidden rounded-2xl border border-hairline bg-surface/65 p-6 pl-7 sm:p-9 sm:pl-10"
@@ -81,8 +77,8 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
             className="absolute top-0 bottom-0 left-0 w-[3px] origin-top bg-camellia"
           />
 
-          <div className="grid gap-6 sm:grid-cols-12 sm:items-center sm:gap-8">
-            <div className="min-w-0 sm:col-span-8">
+          <div className="grid gap-6 md:grid-cols-12 md:items-start md:gap-8">
+            <div className="min-w-0 md:col-span-8">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="inline-flex items-center rounded-full border border-camellia/35 bg-camellia/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.06em] uppercase text-camellia">
                   {meta.nationalBadge}
@@ -113,40 +109,37 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                     aria-hidden="true"
                   />
                 </a>
-              </div>
 
-              <div className="mt-3 flex max-w-full items-center gap-2 rounded-xl border border-hairline/90 bg-canvas/80 px-3 py-1.5">
-                <Terminal className="h-3.5 w-3.5 shrink-0 text-matcha" aria-hidden="true" />
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink/90 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {PEDAS_QUICKSTART_CMD}
-                </code>
-                <CopyInlineButton
-                  value={PEDAS_QUICKSTART_CMD}
-                  toastText={`PEDAS-2026 ${meta.cmdCopied}`}
-                  ariaLabel={`${meta.copyCmdPrefix} PEDAS-2026`}
-                  className="shrink-0"
-                />
+                <Link
+                  href={`/${locale}/desk?focus=DESK_PLAQUE_PEDAS`}
+                  className="craft-interactive inline-flex min-h-[44px] items-center gap-2 rounded-full border border-matcha/45 bg-matcha/10 px-4 py-2 font-mono text-xs font-semibold text-ink hover:bg-matcha/20"
+                >
+                  <Box className="h-3.5 w-3.5 text-matcha" aria-hidden="true" />
+                  <span>{meta.inspect3dLabel}</span>
+                </Link>
               </div>
             </div>
 
             <div
               data-honor-rank
-              className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline/80 pt-4 sm:col-span-4 sm:flex-nowrap sm:justify-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
+              className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline/80 pt-4 md:col-span-4 md:flex-col md:items-end md:justify-start md:border-t-0 md:border-l md:pt-0 md:pl-6"
             >
-              <div className="flex flex-col sm:items-end">
-                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted sm:mb-1">
+              <div className="flex items-baseline gap-3 md:flex-col md:items-end md:gap-0">
+                <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted">
                   {meta.rankLabel}
                 </span>
-                <span className="honor-rank-sheen inline-block font-display text-6xl leading-none font-tabular sm:text-7xl">
+                <span className="honor-rank-sheen inline-block font-display text-5xl leading-none font-tabular sm:text-6xl">
                   #1
                 </span>
               </div>
               <HonorTrophyCard locale={locale} />
             </div>
           </div>
+
+          <PedasInteractiveDemo locale={locale} />
         </article>
 
-        {/* Public Open-Source Tools Strip */}
+        {/* Public Open-Source Tools Strip — Clean & Human-Friendly (No CLI Walls) */}
         <div
           data-stagger-group
           className="mt-14 border-t border-hairline pt-10"
@@ -167,73 +160,56 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
                 <li
                   key={repo.name}
                   data-stagger-item
-                  className="group/row flex flex-col gap-3 py-4 transition-colors duration-150 hover:bg-rail/30 sm:px-2"
+                  className="group/row flex items-center justify-between gap-3 py-4 transition-colors duration-150 hover:bg-rail/30 sm:px-2"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <a
-                      href={repo.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
-                    >
-                      <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">
-                        {indexLabel}
-                      </span>
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="editorial-row-link group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-5"
+                  >
+                    <span className="mt-0.5 shrink-0 font-mono text-xs text-muted/80 font-tabular sm:mt-0">
+                      {indexLabel}
+                    </span>
 
-                      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                        <div className="min-w-0">
-                          <p className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-matcha">
-                            <span className="font-normal text-muted/75">
-                              caerdfasgrae/
-                            </span>
-                            <span className="break-all sm:break-normal">
-                              {repo.name}
-                            </span>
-                            <ArrowUpRight
-                              className="editorial-row-arrow h-3.5 w-3.5 shrink-0 text-muted group-hover:text-matcha"
-                              aria-hidden="true"
-                            />
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
-                            {repo.summary}
-                          </p>
-                        </div>
-
-                        <span className="w-fit shrink-0 rounded-full border border-hairline bg-rail/60 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/40 group-hover:text-ink">
-                          {repo.tag}
-                        </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                      <div className="min-w-0">
+                        <p className="inline-flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-sm font-semibold text-ink transition-colors duration-150 group-hover:text-matcha">
+                          <span className="font-normal text-muted/75">
+                            caerdfasgrae/
+                          </span>
+                          <span className="break-all sm:break-normal">
+                            {repo.name}
+                          </span>
+                          <ArrowUpRight
+                            className="editorial-row-arrow h-3.5 w-3.5 shrink-0 text-muted group-hover:text-matcha"
+                            aria-hidden="true"
+                          />
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                          {repo.summary}
+                        </p>
                       </div>
-                    </a>
 
-                    <CopyInlineButton
-                      value={repo.url}
-                      toastText={`${repo.name} ${meta.copiedSuffix}`}
-                      ariaLabel={`${meta.copyPrefix} ${repo.name}`}
-                      className="shrink-0"
-                    />
-                  </div>
-
-                  {repo.quickStartCmd ? (
-                    <div className="flex items-center gap-2 rounded-xl border border-hairline/80 bg-rail/45 px-3 py-1 sm:ml-8">
-                      <Terminal className="h-3.5 w-3.5 shrink-0 text-matcha" aria-hidden="true" />
-                      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[11px] text-ink/90 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                        {repo.quickStartCmd}
-                      </code>
-                      <CopyInlineButton
-                        value={repo.quickStartCmd}
-                        toastText={`${repo.name} ${meta.cmdCopied}`}
-                        ariaLabel={`${meta.copyCmdPrefix} ${repo.name}`}
-                        className="shrink-0"
-                      />
+                      <span className="w-fit shrink-0 rounded-full border border-hairline bg-rail/60 px-2.5 py-0.5 font-mono text-[11px] text-muted transition-colors duration-150 group-hover:border-matcha/40 group-hover:text-ink">
+                        {repo.tag}
+                      </span>
                     </div>
-                  ) : null}
+                  </a>
+
+                  <CopyInlineButton
+                    value={repo.url}
+                    toastText={`${repo.name} ${meta.copiedSuffix}`}
+                    ariaLabel={`${meta.copyPrefix} ${repo.name}`}
+                    className="shrink-0"
+                  />
                 </li>
               );
             })}
           </ul>
         </div>
 
-        {/* Certifications & Monochromatic Hairline Skill Matrix */}
+        {/* Certifications & Honest Daily-vs-Exploring Skill Matrix */}
         <div
           data-scroll-reveal
           className="mt-14 grid gap-12 border-t border-hairline pt-10 lg:grid-cols-12"
@@ -266,7 +242,7 @@ export function HonorsSection({ locale, dict }: { locale: Locale; dict: Dictiona
             <h3 className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-matcha">
               {dict.honors.skillsTitle}
             </h3>
-            <div className="mt-5 space-y-6">
+            <div className="mt-5 space-y-5">
               {dict.honors.skillGroups.map((group) => (
                 <div key={group.category}>
                   <div className="flex items-baseline justify-between gap-2">

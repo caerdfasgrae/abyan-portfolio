@@ -63,6 +63,8 @@ const DRAWER_COPY: Record<
     celenganScreenHeading: string; celenganAddLabel: string; celenganSimulated: string;
     sayHiBtn: string;
     pedasPhotoTitle: string; pedasPhotoAlt: string; pedasPhotoCaption: string;
+    pedasStageTitle: string; pedasStageAlt: string; pedasStageCaption: string;
+    pedasTrophyTab: string; pedasStageTab: string;
   }
 > = {
   en: {
@@ -77,12 +79,17 @@ const DRAWER_COPY: Record<
     watchPhotoAlt: "Amazfit Bip Max running custom Arisu watchface on Abyan's wrist",
     watchPhotoCaption: "Actual Amazfit Bip Max wrist build running the live Arisu watchface.",
     celenganScreenHeading: "3D Phone Preview",
-    celenganAddLabel: "+Rp 50rb",
-    celenganSimulated: "Simulated balance",
+    celenganAddLabel: "+Rp 50k",
+    celenganSimulated: "Shared savings demo",
     sayHiBtn: "Say Hi to Arisu",
     pedasPhotoTitle: "Actual Trophy Photo",
     pedasPhotoAlt: "Marble stone plaque trophy for 1st Place National PeDaS 2026 APTIKOMFEST x PANDI",
     pedasPhotoCaption: "Actual marble/ceramic stone plaque, 1st Place National PeDaS 2026 (APTIKOMFEST × PANDI).",
+    pedasStageTitle: "National Stage Moment",
+    pedasStageAlt: "Universitas Darma Persada team on stage receiving 1st Place National at PeDaS 2026",
+    pedasStageCaption: "Receiving 1st Place National on stage at Pesta Data Nasional (PeDaS) 2026.",
+    pedasTrophyTab: "Marble Plaque",
+    pedasStageTab: "Stage Photo",
   },
   id: {
     closeLabel: "Tutup panel", detailsHeading: "Catatan Utama", linksHeading: "Tautan Publik",
@@ -97,11 +104,16 @@ const DRAWER_COPY: Record<
     watchPhotoCaption: "Foto asli Amazfit Bip Max yang menjalankan watchface Arisu.",
     celenganScreenHeading: "Pratinjau Layar HP 3D",
     celenganAddLabel: "+Rp 50rb",
-    celenganSimulated: "Saldo simulasi",
+    celenganSimulated: "Simulasi tabungan",
     sayHiBtn: "Sapa Arisu",
     pedasPhotoTitle: "Foto Plakat Asli",
     pedasPhotoAlt: "Plakat batu marmer/keramik Juara 1 Nasional PeDaS 2026 APTIKOMFEST x PANDI",
     pedasPhotoCaption: "Plakat batu marmer/keramik asli Juara 1 Nasional PeDaS 2026 (APTIKOMFEST × PANDI).",
+    pedasStageTitle: "Momen Panggung Nasional",
+    pedasStageAlt: "Tim Universitas Darma Persada di panggung penerimaan Juara 1 Nasional PeDaS 2026",
+    pedasStageCaption: "Momen menerima Juara 1 Nasional di panggung Pesta Data Nasional (PeDaS) 2026.",
+    pedasTrophyTab: "Plakat Asli",
+    pedasStageTab: "Foto Panggung",
   },
   ja: {
     closeLabel: "パネルを閉じる", detailsHeading: "主なポイント", linksHeading: "公開リンク",
@@ -115,12 +127,17 @@ const DRAWER_COPY: Record<
     watchPhotoAlt: "手首でカスタムArisuウォッチフェイスを表示しているAmazfit Bip Maxの実機写真",
     watchPhotoCaption: "実際に手首で動作するAmazfit Bip Maxのカスタム文字盤ビルド。",
     celenganScreenHeading: "3Dスマホ画面プレビュー",
-    celenganAddLabel: "+Rp 50rb",
-    celenganSimulated: "シミュレーション残高",
+    celenganAddLabel: "+Rp 50k",
+    celenganSimulated: "共同貯金デモ",
     sayHiBtn: "Arisuに挨拶する",
     pedasPhotoTitle: "実物トロフィー写真",
     pedasPhotoAlt: "PeDaS 2026 全国大会1位 APTIKOMFEST x PANDI の大理石・セラミック製記念盾",
     pedasPhotoCaption: "実物の大理石・セラミック製記念盾 — PeDaS 2026 全国1位（APTIKOMFEST × PANDI）。",
+    pedasStageTitle: "全国表彰ステージ",
+    pedasStageAlt: "PeDaS 2026 全国第1位表彰式のステージ写真",
+    pedasStageCaption: "Pesta Data Nasional（PeDaS）2026 全国第1位表彰式の写真。",
+    pedasTrophyTab: "記念盾",
+    pedasStageTab: "表彰式写真",
   },
 };
 
@@ -133,6 +150,7 @@ export function DeskPropDrawer({
   const drawerRef = useRef<HTMLElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pedasPhoto, setPedasPhoto] = useState<"stage" | "trophy">("stage");
   const isOpen = prop !== null;
   const copy = DRAWER_COPY[locale];
 
@@ -328,23 +346,47 @@ export function DeskPropDrawer({
                 </section>
               ) : null}
 
-              {/* PEDAS 2026 MARBLE TROPHY: Real Photo Proof */}
+              {/* PEDAS 2026: Stage Photo & Marble Trophy Toggle */}
               {prop.id === "DESK_PLAQUE_PEDAS" ? (
-                <figure className="mt-4 overflow-hidden rounded-xl border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
-                  <Image
-                    src="/textures/desk/pedas-trophy-actual.webp"
-                    alt={copy.pedasPhotoAlt}
-                    width={520}
-                    height={620}
-                    loading="eager"
-                    decoding="sync"
-                    className="h-56 w-full object-contain"
-                  />
-                  <figcaption className="border-t border-[var(--desk-border)] px-3.5 py-2.5 text-xs leading-snug text-[var(--desk-muted)]">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-matcha)]">{copy.pedasPhotoTitle} · </span>
-                    {copy.pedasPhotoCaption}
-                  </figcaption>
-                </figure>
+                <section className="mt-4 space-y-2.5">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-full border border-[var(--desk-border)] bg-[var(--desk-surface)]/45 p-1">
+                    {(["stage", "trophy"] as const).map((key) => {
+                      const active = pedasPhoto === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setPedasPhoto(key)}
+                          className={`inline-flex min-h-[44px] items-center justify-center rounded-full font-mono text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--desk-matcha)] ${
+                            active
+                              ? "bg-[var(--desk-matcha)] text-[var(--desk-on-matcha)]"
+                              : "text-[var(--desk-muted)] hover:text-[var(--desk-ink)]"
+                          }`}
+                        >
+                          {key === "stage" ? copy.pedasStageTab : copy.pedasTrophyTab}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <figure className="overflow-hidden rounded-xl border border-[var(--desk-border)] bg-[var(--desk-bg)]/75">
+                    <Image
+                      src={pedasPhoto === "stage" ? "/archive/pedas-2026-stage.webp" : "/textures/desk/pedas-trophy-actual.webp"}
+                      alt={pedasPhoto === "stage" ? copy.pedasStageAlt : copy.pedasPhotoAlt}
+                      width={520}
+                      height={620}
+                      loading="eager"
+                      decoding="sync"
+                      className="h-56 w-full object-contain"
+                    />
+                    <figcaption className="border-t border-[var(--desk-border)] px-3.5 py-2.5 text-xs leading-snug text-[var(--desk-muted)]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--desk-matcha)]">
+                        {pedasPhoto === "stage" ? copy.pedasStageTitle : copy.pedasPhotoTitle} ·{" "}
+                      </span>
+                      {pedasPhoto === "stage" ? copy.pedasStageCaption : copy.pedasPhotoCaption}
+                    </figcaption>
+                  </figure>
+                </section>
               ) : null}
 
               {wipNotice ? (

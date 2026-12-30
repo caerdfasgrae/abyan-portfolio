@@ -7,14 +7,15 @@ import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
 type ArisuMode = "lens" | "flow" | "watch";
-type WatchFaceKey = "awake" | "sleepy" | "app" | "mic";
+type WatchFaceKey = "awake" | "sleepy" | "app" | "mic" | "wrist";
 
-const WATCH_FACES: readonly WatchFaceKey[] = ["awake", "sleepy", "app", "mic"];
+const WATCH_FACES: readonly WatchFaceKey[] = ["awake", "sleepy", "app", "mic", "wrist"];
 const WATCH_URLS: Record<WatchFaceKey, string> = {
   awake: "/textures/desk/watch-awake.webp",
   sleepy: "/textures/desk/watch-sleepy.webp",
   app: "/textures/desk/watch-app.webp",
   mic: "/textures/desk/watch-mic-wip.webp",
+  wrist: "/textures/desk/watch-actual-wrist.webp",
 };
 
 const WATCH_LABELS: Record<WatchFaceKey, Record<Locale, string>> = {
@@ -22,6 +23,7 @@ const WATCH_LABELS: Record<WatchFaceKey, Record<Locale, string>> = {
   sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
   app: { en: "Zepp App", id: "App Zepp", ja: "Zeppアプリ" },
   mic: { en: "Mic WIP", id: "Mic WIP", ja: "マイク検証" },
+  wrist: { en: "Real Photo", id: "Foto Asli", ja: "実機写真" },
 };
 
 const MODE_WATCH_MAP: Record<ArisuMode, WatchFaceKey> = {
@@ -44,18 +46,18 @@ const MODE_DETAILS: Record<
   lens: {
     tab: "Lens v3",
     repo: "arisu-computer-use",
-    status: { en: "0 credits · 4ms", id: "0 kredit · 4ms", ja: "課金ゼロ · 4ms" },
+    status: { en: "0 credits · local", id: "0 kredit · lokal", ja: "課金ゼロ · ローカル" },
     cmd: "arisu_lens.scrape(url)",
     result: { en: "Win32 UIA · CDP · YT/Docs", id: "Win32 UIA · CDP · Web/YT", ja: "Win32 UIA · CDP · Web/YT" },
-    trace: { en: "ok · 4ms · 12 nodes extracted", id: "ok · 4ms · 12 node terbaca", ja: "ok · 4ms · 12ノード取得" },
+    trace: { en: "demo · clean text read locally (0 credits)", id: "demo · teks lokal terbaca (0 kredit)", ja: "デモ · ローカル抽出完了 (課金ゼロ)" },
   },
   flow: {
     tab: "Flow v0.2",
     repo: "arisu-flow",
-    status: { en: "stdio MCP · OK", id: "stdio MCP · OK", ja: "stdio MCP · OK" },
+    status: { en: "stdio MCP · local", id: "stdio MCP · lokal", ja: "stdio MCP · ローカル" },
     cmd: "arisu-flow run radar.yaml",
     result: { en: "mcp.call -> Telegram ✓", id: "mcp.call -> Telegram ✓", ja: "mcp.call -> Telegram ✓" },
-    trace: { en: "ok · 240ms · digest queued", id: "ok · 240ms · ringkasan terkirim", ja: "ok · 240ms · 通知を送信" },
+    trace: { en: "demo · YAML steps ran -> Telegram", id: "demo · alur YAML jalan -> Telegram", ja: "デモ · YAML実行 -> Telegram" },
   },
   watch: {
     tab: "Watch WIP",
@@ -76,31 +78,35 @@ const PREVIEW_COPY: Record<
     running: string;
     runBtn: string;
     tapCycle: string;
+    realPhotoBtn: string;
   }
 > = {
   en: {
-    watchAria: "Cycle real Amazfit Bip Max watchface screens",
+    watchAria: "Cycle real Amazfit Bip Max watchface screens and wrist photo",
     tablistAria: "Arisu AI modules",
     readyPrompt: "Ready · press Run",
     running: "Running...",
     runBtn: "Run",
-    tapCycle: "Tap watch to cycle",
+    tapCycle: "Tap watch",
+    realPhotoBtn: "Wrist Photo",
   },
   id: {
-    watchAria: "Ganti tampilan asli smartwatch Amazfit Bip Max",
+    watchAria: "Ganti tampilan asli smartwatch Amazfit Bip Max dan foto di tangan",
     tablistAria: "Modul Arisu AI",
     readyPrompt: "Siap · tekan Jalankan",
     running: "Menjalankan...",
     runBtn: "Jalankan",
-    tapCycle: "Ketuk jam untuk ganti layar",
+    tapCycle: "Ketuk jam",
+    realPhotoBtn: "Foto Asli",
   },
   ja: {
-    watchAria: "Amazfit Bip Max 実機画面を切り替え",
+    watchAria: "Amazfit Bip Max 実機画面と手首写真を切り替え",
     tablistAria: "Arisu AI モジュール",
     readyPrompt: "待機中 · 実行を押す",
     running: "実行中...",
     runBtn: "実行",
-    tapCycle: "タップで実機画面を切替",
+    tapCycle: "タップで切替",
+    realPhotoBtn: "実機写真",
   },
 };
 
@@ -163,7 +169,7 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
   return (
     <DewGlassStage>
       <div className="flex flex-wrap items-center justify-center gap-5">
-        {/* Real Amazfit Bip Max Smartwatch Preview */}
+        {/* Real Amazfit Bip Max Smartwatch Preview + Real Wrist Photo */}
         <div className="flex flex-col items-center">
           <div className="h-3.5 w-14 rounded-t-md bg-[#0a1413] ring-1 ring-white/5" aria-hidden="true" />
           <div className="relative flex items-center">
@@ -201,7 +207,13 @@ export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Local
             <span className={`rounded-full border px-2 py-0.5 text-[8.5px] font-semibold ${watchFocused ? "border-stage-camellia/50 text-stage-camellia" : "border-stage-hairline text-stage-matcha"}`}>
               {WATCH_LABELS[watchFace][locale]}
             </span>
-            <span>{copy.tapCycle}</span>
+            <button
+              type="button"
+              onClick={() => setWatchFace((cur) => (cur === "wrist" ? "awake" : "wrist"))}
+              className="craft-interactive cursor-pointer rounded-full border border-stage-hairline bg-stage/70 px-2 py-0.5 text-[8.5px] text-stage-ink hover:border-stage-matcha"
+            >
+              {watchFace === "wrist" ? copy.tapCycle : copy.realPhotoBtn}
+            </button>
           </div>
         </div>
 

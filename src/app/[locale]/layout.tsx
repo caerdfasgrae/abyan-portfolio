@@ -51,7 +51,7 @@ const PERSON_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Abyan Nandana Zachary",
-  jobTitle: "Software Engineer",
+  jobTitle: "IT Student & Junior Developer",
   email: "mailto:abyannz2003@gmail.com",
   address: {
     "@type": "PostalAddress",

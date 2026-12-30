@@ -1,40 +1,41 @@
-# Abyan Nandana Zachary — Software Engineer
+# Abyan Nandana Zachary — IT Student & Junior Developer
 
-> Trilingual (EN / 日本語 / ID) personal software engineering portfolio hosted at https://abyan-portofolio.cloud.run
+> Trilingual (EN / 日本語 / ID) personal portfolio hosted at https://abyan-portofolio.cloud.run
 
 ## Profile
 - Name: Abyan Nandana Zachary
+- Role: IT Student & Junior Developer (Practice / Implement First)
 - Location: Jakarta, Indonesia
 - Education: B.Sc. Information Technology, Universitas Darma Persada (UNSADA), GPA 3.83 / 4.00
-- Languages: Indonesian (Native), English (Professional Working), Japanese (Business Hou-Ren-So / JLPT N5 pursuing N4/N3)
+- Languages: Indonesian (Native), English (Working), Japanese (JLPT N5, currently studying toward N4)
 - Contact: abyannz2003@gmail.com | https://github.com/caerdfasgrae | https://linkedin.com/in/abyannandanaz
 
 ## Featured Projects
-- CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, receipt OCR with on-device Tesseract fallback, monthly budgets, shared savings goals, Supabase RLS). Private repository.
-- Arisu AI (/en/work/arisu-ai): Personal AI agent & automation tools with two public open-source releases: arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Native Chrome CDP, zero-credit Arisu Lens v3) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: zero-credit YAML+MCP workflow runner & Web Studio UI), plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in active development.
+- CelenganKita (/en/work/celengankita): Dual-platform shared finance Web PWA & Android Capacitor APK built for couples (daily logging, Gemini Vision receipt OCR with on-device Tesseract.js backup, monthly budgets, shared savings goals, Supabase RLS). Private repository.
+- Arisu AI (/en/work/arisu-ai): Personal automation tools with two public open-source releases: arisu-computer-use (https://github.com/caerdfasgrae/arisu-computer-use: Windows UIA MCP, Chrome CDP, local Arisu Lens v3 reader) and arisu-flow (https://github.com/caerdfasgrae/arisu-flow: local YAML+MCP workflow runner & Web Studio UI), plus a 3D VRM 1.0 viewer and an Amazfit smartwatch prototype (Zepp OS) currently in development.
 
-## Selected Earlier Builds
-- Changhong AR Virtual Showcase: Mobile Augmented Reality product showcase (Unity, AR Foundation, Blender, Vuforia) built for retail promoter 3D product training.
-- Spring Boot Student Management API: Java Spring Boot full-stack backend featuring Spring Security, RBAC, JWT & Google OAuth2 authentication, JPA Auditing, soft delete, CSV/Excel import-export, and 20+ unit & WebMvc tests.
+## Earlier AR & Backend Builds
+- Changhong AR Virtual Showcase: Markerless Android Augmented Reality product showcase (Unity, AR Foundation, ARCore, Blender) built for product demos and retail promoter 3D training.
+- Spring Boot Student Management API: Java Spring Boot backend project featuring Spring Security, Admin/Student role checks, JWT & Google OAuth2 login, soft delete, CSV/Excel import-export, and 20+ unit & WebMvc tests.
 
-## Public Open-Source & Research Repositories
+## Public Open-Source & Competition Repositories
 - https://github.com/caerdfasgrae/arisu-computer-use (Windows Computer Use MCP & Arisu Lens v3)
-- https://github.com/caerdfasgrae/arisu-flow (Zero-credit YAML+MCP Workflow Engine & Web Studio)
-- https://github.com/caerdfasgrae/PEDAS-2026 (1st Place National domain-threat ML pipeline)
-- https://github.com/caerdfasgrae/gdrive-onedrive-switch (Windows OneDrive to Google Drive Mirror switcher)
+- https://github.com/caerdfasgrae/arisu-flow (Local YAML+MCP Workflow Engine & Web Studio)
+- https://github.com/caerdfasgrae/PEDAS-2026 (1st Place National .id domain threat classification pipeline)
+- https://github.com/caerdfasgrae/gdrive-onedrive-switch (Windows OneDrive to Google Drive switcher with Office AutoSave guard)
 
 ## National Honor
 - 1st Place National & 1st Place DKI Jakarta — Pesta Data Nasional (PeDaS) 2026 (APTIKOM Fest 2026 x PANDI).
 
 ## Experience
-- Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 – Present): Java 21, Spring Boot, Apache POI enterprise reporting (Chohyou), SVN, Hou-Ren-So.
-- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Built an Augmented Reality (AR) Virtual Showcase prototype with Unity, AR Foundation, Blender, and Vuforia, and translated technical specs into retail training materials.
-- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month Japanese-speaking workplace operations, iPad bottleneck log analysis, internal workflow tools (including an internal Obentou ordering system), and picking division SOP standardization.
-- UI/UX Design Intern — Shollu Phillein Technology (May 2022 – Mar 2023): Figma design systems, Unity VR prototyping.
+- Software Engineer Intern — PT Softem Mitra Indonesia (Aug 2026 – Present): Java 21, Spring Boot, Apache POI Excel reports (Chohyou), SVN, QA checklists, Hou-Ren-So team habits.
+- Assistant Training Supervisor — PT Changhong Meiling Electric Indonesia (May 2026 – Jul 2026): Built a markerless AR Virtual Showcase prototype with Unity, AR Foundation, ARCore, and Blender, and prepared retail product training guides.
+- Manufacturing & Operations Intern — Ninomiya Manufacturing Co., Ltd., Chichibu, Saitama, Japan (Sep 2025 – Mar 2026): 6-month hands-on internship in Japan — iPad operational log review, internal workflow tools (including an Obentou ordering system), and picking division SOP guides.
+- UI/UX Design Intern — Shollu Phillein Technology (May 2022 – Mar 2023): Figma UI components and Unity VR prototyping.
 
 ## Design Intent & Conscious Constraints
-- Dual-Mode Architecture: Lite Mode (`/[locale]`) is the intentional default entry so recruiters and hiring managers read projects, ADRs, honors, and resume immediately without WebGL wait times; the 3D Interactive Desk (`/[locale]/desk`) is an opt-in creative showcase.
-- Cozy Aesthetic Direction: The 3D studio deliberately preserves tactile, cozy personal elements (warm tungsten desk lamp, glowing washi lantern, matcha chawan, bamboo rain window, Lo-Fi turntable & audio mixer, and the framed Shibuya evening-walk portrait) rather than stripping down to a sterile white box. The Shibuya portrait is intentionally retained in both the Lite Mode studio invitation card and the 3D desk wall lightbox.
-- Zero-Fabrication & Honesty Policy: This site never invents synthetic metrics, fake OCR latency figures, or unverified percentage claims. CelenganKita is honestly marked as a Private Repository with an interactive UI preview and architecture diagram, and Amazfit Bip Max (Zepp OS) is explicitly marked Work in Progress.
-- Infrastructure Constraint (Zero-Billing Sandbox): Hosted intentionally on Google Cloud Run Starter Tier (`https://abyan-portofolio.cloud.run`, `--no-build --run-upload`, `--max=1`), prioritizing free zero-billing availability, lightweight Meshopt/WebP assets, and strict Three.js code-splitting over third-party custom domains or paid CDN tiers.
-
+- Dual-Mode Architecture: Lite Mode (`/[locale]`) is the intentional default entry so every visitor can explore projects, interactive demos, honors, and resume immediately without WebGL wait times; the 3D Interactive Desk (`/[locale]/desk`) is an opt-in creative showcase connected via `?focus=` deep links.
+- Authentic Student/Junior Voice: All copy is written in grounded, practice-first language avoiding inflated senior claims or jargon, and positions Japan internship experience honestly as supporting experience rather than a bridge/interpreter claim.
+- Visual Proof & Cozy Studio: The Lite Mode 3D invitation showcases the actual 3D studio preview (`desk-studio-preview.webp`), the Shibuya snapshot sits naturally beside the Ninomiya Japan internship and on the 3D desk wall lightbox, and PeDaS 2026 showcases both the real marble trophy photo and the national stage winning photo.
+- Zero-Fabrication & Honesty Policy: This site never invents fake metrics, fake latency numbers, or unverified percentages. CelenganKita is honestly marked as a Private Repository with real screenshots and an interactive demo, and Amazfit Bip Max (Zepp OS) is explicitly marked Work in Progress.
+- Infrastructure Constraint (Zero-Billing Sandbox): Hosted on Google Cloud Run Starter Tier (`https://abyan-portofolio.cloud.run`, `--no-build --run-upload`, `--max=1`), keeping lightweight WebP/Meshopt assets and strict Three.js code-splitting.

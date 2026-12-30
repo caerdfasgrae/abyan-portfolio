@@ -48,9 +48,9 @@ export const DESK_PROP_PROOF: Record<string, DeskPropProof> = {
       ja: "Amazfit Zepp OSの容量・BLE転送制約の中で、カスタムArisu文字盤と音声応答を安定動作させる。",
     },
     architecture: {
-      en: "Zepp OS API 4 · BLE Side Service · Local bridge · Gemini TTS (Achernar) · Raw Opus mic test",
-      id: "Zepp OS API 4 · BLE Side Service · Bridge lokal · Gemini TTS (Achernar) · Uji mic raw Opus",
-      ja: "Zepp OS API 4 · BLE Side Service · ローカルブリッジ · Gemini TTS (Achernar) · raw Opusマイク検証",
+      en: "Zepp OS API 4 · BLE Side Service · Local bridge · Gemini TTS (Achernar) · Concept Voice & Alerts UI",
+      id: "Zepp OS API 4 · BLE Side Service · Bridge lokal · Gemini TTS (Achernar) · Konsep UI Suara & Notifikasi",
+      ja: "Zepp OS API 4 · BLE Side Service · ローカルブリッジ · Gemini TTS (Achernar) · 音声・通知UIコンセプト",
     },
     outcome: {
       en: "Active prototype running on my Amazfit Bip Max; BLE audio stability and watch UI are still being refined.",

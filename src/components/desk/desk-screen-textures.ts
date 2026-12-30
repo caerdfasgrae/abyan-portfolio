@@ -86,7 +86,7 @@ const MONITOR_COPY: Record<
     celenganSub1: "Shared household savings & receipt OCR tracker",
     celenganSub2: "with real-time sync for couples & families.",
     arisuSub1: "Desktop automation MCP server, Arisu Lens",
-    arisuSub2: "local web reader, YAML flows & Zepp OS R&D.",
+    arisuSub2: "zero-credit web reader & YAML workflows.",
     flowTitle: "PROJECT FLOWCHARTS",
     flowHint: "Click monitor to browse all 7 project diagrams",
     ctaTitle: "CLICK MONITOR TO EXPLORE",
@@ -106,7 +106,7 @@ const MONITOR_COPY: Record<
     celenganSub1: "Aplikasi catat pengeluaran & celengan berdua",
     celenganSub2: "lengkap dengan OCR struk dan sinkronisasi live.",
     arisuSub1: "Server MCP kontrol Windows, Arisu Lens",
-    arisuSub2: "baca web gratis, alur YAML & riset Zepp OS.",
+    arisuSub2: "baca web gratis & runner workflow YAML.",
     flowTitle: "DIAGRAM ALUR PROYEK",
     flowHint: "Klik monitor untuk lihat 7 alur proyek",
     ctaTitle: "KLIK MONITOR UNTUK JELAJAH",
@@ -126,7 +126,7 @@ const MONITOR_COPY: Record<
     celenganSub1: "レシートOCRと共同貯金に対応した",
     celenganSub2: "ふたり向けの家計管理PWA / Androidアプリ。",
     arisuSub1: "Windows MCP制御、Arisu Lens抽出、",
-    arisuSub2: "YAML自動化とZepp OS試作ツール群。",
+    arisuSub2: "YAMLワークフロー自動化ツール。",
     flowTitle: "システム構成図",
     flowHint: "クリックして7つのプロジェクト構成を確認",
     ctaTitle: "クリックして画面を操作",
@@ -271,13 +271,13 @@ function drawArisuScreen(
       txt(ctx, title, x + 20, y + 64, "#edf6f1", `700 18px ${SANS}`);
     });
     fillRRect(ctx, 48, 390, w - 96, 92, 14, "#101c18", "rgba(127,166,126,0.22)");
-    txt(ctx, "CelenganKita · Arisu AI · Watch · PeDaS 2026 · Changhong AR · Spring Boot · Drive Switch", w / 2, 443, "#c4d8cc", `600 14.5px ${MONO}`, "center");
+    txt(ctx, "CelenganKita · Arisu Automation · Watch · PeDaS 2026 · Changhong AR · Spring Boot · Drive Switch", w / 2, 443, "#c4d8cc", `600 14.5px ${MONO}`, "center");
     ctx.textAlign = "left";
   } else if (monitorTab === "projects") {
     txt(ctx, copy.projectsHeading, 36, 90, "#8ec18d", `700 13px ${MONO}`);
     const cards = [
       ["CelenganKita", "PWA · OCR · Supabase", "#7fa67e", 36, 110],
-      ["Arisu AI", "MCP · CDP · YAML Flows", "#ffb86b", 522, 110],
+      ["Arisu Automation", "MCP · CDP · YAML Flows", "#ffb86b", 522, 110],
       ["PeDaS 2026", "#1 National · Data", "#e8b468", 36, 294],
       ["Changhong AR", "Unity · ARCore AR", "#8ec18d", 522, 294],
     ] as const;
@@ -363,10 +363,10 @@ function drawArisuScreen(
     fillRRect(ctx, 456, 300, w - 480, 178, 16, "#111e19", "rgba(255,184,107,0.24)", 1.2);
     fillRRect(ctx, 476, 320, 152, 24, 12, "rgba(255,184,107,0.16)");
     txt(ctx, "MCP · AGENT TOOLING", 488, 336, "#ffb86b", `700 10.5px ${MONO}`);
-    txt(ctx, "Arisu AI", 476, 374, "#ffffff", `700 26px ${SANS}`);
+    txt(ctx, "Arisu Automation", 476, 374, "#ffffff", `700 26px ${SANS}`);
     txt(ctx, copy.arisuSub1, 476, 402, "#aec4b8", `500 14.5px ${SANS}`);
     txt(ctx, copy.arisuSub2, 476, 424, "#9ab2a5", `500 13.5px ${SANS}`);
-    ["Python", "MCP", "CDP", "Zepp OS"].forEach((tag, i) => {
+    ["Python", "MCP", "CDP", "YAML"].forEach((tag, i) => {
       const tx = 476 + i * 96;
       fillRRect(ctx, tx, 440, 86, 24, 7, "rgba(255,255,255,0.06)");
       txt(ctx, tag, tx + 43, 456, "#cde0d5", `600 11.5px ${MONO}`, "center");

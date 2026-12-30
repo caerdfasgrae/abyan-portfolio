@@ -38,7 +38,7 @@ export interface SkillGroup {
 }
 
 export interface ArchiveItem {
-  id: "changhong-ar" | "springboot-rbac";
+  id: "changhong-ar" | "springboot-rbac" | "arisu-watch";
   indexNumber: string;
   year: string;
   category: string;

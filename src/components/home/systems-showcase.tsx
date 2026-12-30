@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Box, ChevronDown, GitBranch, 
 import Link from "next/link";
 import { CASE_STUDIES } from "@/data/projects";
 import type { Dictionary, Locale } from "@/i18n";
+import { ArisuWatchShowcase } from "./arisu-watch-showcase";
 import { ChanghongArShowcase } from "./changhong-ar-showcase";
 import { ArisuDevicePreview, CelenganDevicePreview } from "./device-art";
 import { GallerySpotlightBand } from "./gallery-spotlight-band";
@@ -213,11 +214,21 @@ export function SystemsShowcase({
           </div>
 
           <div data-stagger-group className="mt-8 grid gap-6 md:grid-cols-2">
-            {dict.work.archiveItems.map((item) => (
+            {dict.work.archiveItems.map((item) => {
+              const flowchartId =
+                item.id === "changhong-ar"
+                  ? "changhong-ar"
+                  : item.id === "arisu-watch"
+                    ? "arisu-watch"
+                    : "springboot-api";
+              const isDeskLink = item.actionHref?.startsWith("/desk") ?? false;
+              return (
               <article
                 key={item.id}
                 data-stagger-item
-                className="flex flex-col justify-between gap-5 rounded-2xl border border-stage-hairline/70 bg-stage-subtle/60 p-5 sm:p-6"
+                className={`flex flex-col justify-between gap-5 rounded-2xl border border-stage-hairline/70 bg-stage-subtle/60 p-5 sm:p-6 ${
+                  item.id === "arisu-watch" ? "md:col-span-2" : ""
+                }`}
               >
                 <div className="space-y-4">
                   <div className="space-y-2.5">
@@ -239,6 +250,8 @@ export function SystemsShowcase({
                       imageSrc={item.imageSrc}
                       imageAlt={item.imageAlt ?? item.title}
                     />
+                  ) : item.id === "arisu-watch" ? (
+                    <ArisuWatchShowcase locale={locale} />
                   ) : (
                     <SpringBootApiPreview locale={locale} />
                   )}
@@ -267,7 +280,7 @@ export function SystemsShowcase({
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
-                      href={`/${locale}/desk?focus=DESK_MONITOR_ARISU&tab=architecture&project=${item.id === "changhong-ar" ? "changhong-ar" : "springboot-api"}`}
+                      href={`/${locale}/desk?focus=DESK_MONITOR_ARISU&tab=architecture&project=${flowchartId}`}
                       className="craft-interactive inline-flex min-h-[44px] items-center gap-1.5 font-mono text-[11px] text-stage-muted hover:text-stage-matcha"
                     >
                       <Box className="h-3.5 w-3.5 shrink-0 text-stage-matcha" aria-hidden="true" />
@@ -275,18 +288,29 @@ export function SystemsShowcase({
                     </Link>
 
                     {item.actionHref && item.actionLabel ? (
-                      <a
-                        href={item.actionHref}
-                        className="craft-interactive group inline-flex min-h-[44px] shrink-0 items-center gap-1 font-mono text-[11px] font-medium text-stage-matcha hover:text-stage-ink"
-                      >
-                        <span>{item.actionLabel}</span>
-                        <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
-                      </a>
+                      isDeskLink ? (
+                        <Link
+                          href={`/${locale}${item.actionHref}`}
+                          className="craft-interactive group inline-flex min-h-[44px] shrink-0 items-center gap-1 font-mono text-[11px] font-medium text-stage-matcha hover:text-stage-ink"
+                        >
+                          <span>{item.actionLabel}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                        </Link>
+                      ) : (
+                        <a
+                          href={item.actionHref}
+                          className="craft-interactive group inline-flex min-h-[44px] shrink-0 items-center gap-1 font-mono text-[11px] font-medium text-stage-matcha hover:text-stage-ink"
+                        >
+                          <span>{item.actionLabel}</span>
+                          <ArrowDownRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
+                        </a>
+                      )
                     ) : null}
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

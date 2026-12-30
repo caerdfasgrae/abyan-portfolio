@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Award, Box, Smartphone, Watch } from "lucide-react";
+import { ArrowRight, Award, Box, Smartphone, Terminal } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
@@ -88,18 +88,18 @@ const SLIDES: readonly DeckSlide[] = [
     aspect: "landscape",
     href: () => "#project-arisu-ai",
     tabLabel: { en: "Arisu", id: "Arisu", ja: "Arisu" },
-    badge: { en: "OSS MCP & Watch WIP", id: "OSS MCP & Jam WIP", ja: "OSS MCP・時計WIP" },
-    title: { en: "Arisu AI Toolkit", id: "Arisu AI Toolkit", ja: "Arisu AI ツール群" },
+    badge: { en: "Open Source · MCP & YAML", id: "Open Source · MCP & YAML", ja: "OSS · MCP & YAML" },
+    title: { en: "Arisu Automation", id: "Arisu Automation", ja: "Arisu Automation" },
     caption: {
-      en: "Local Windows MCP automation, YAML workflows, plus an Amazfit watchface prototype.",
-      id: "Otomasi MCP Windows lokal, alur YAML, dan eksperimen watchface Amazfit.",
-      ja: "Windows MCP自動化、YAMLワークフロー、Amazfit文字盤の試作。",
+      en: "Two standalone open-source tools: arisu-computer-use (MCP) and arisu-flow (YAML).",
+      id: "Dua tools open-source terpisah: arisu-computer-use (MCP) dan arisu-flow (YAML).",
+      ja: "独立した2つのOSSツール：arisu-computer-use（MCP）とarisu-flow（YAML）。",
     },
-    cta: { en: "Explore Arisu AI", id: "Lihat Arisu AI", ja: "Arisu AIを見る" },
+    cta: { en: "Explore Tools", id: "Lihat Tools", ja: "ツールを見る" },
     alt: {
-      en: "Arisu AI desktop automation toolkit and companion avatar preview",
-      id: "Pratinjau avatar dan perangkat otomasi Arisu AI Toolkit",
-      ja: "Arisu AIツールキットのアバタープレビュー",
+      en: "Arisu Automation open-source desktop MCP and YAML tools preview",
+      id: "Pratinjau tools otomasi desktop open-source Arisu Automation",
+      ja: "Arisu Automation OSSデスクトップ自動化ツールのプレビュー",
     },
   },
 ];
@@ -108,7 +108,7 @@ const DECK_ICON: Record<DeckKey, typeof Box> = {
   desk: Box,
   pedas: Award,
   celengan: Smartphone,
-  arisu: Watch,
+  arisu: Terminal,
 };
 
 const GROUP_ARIA: Record<Locale, string> = {

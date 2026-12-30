@@ -1,408 +1,482 @@
 "use client";
 
-import { Play, X, ZoomIn } from "lucide-react";
+import {
+  CheckCircle2,
+  Globe,
+  MousePointerClick,
+  Play,
+  Send,
+  ShieldCheck,
+  Terminal,
+  Workflow,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { withDeskAssetVersion } from "@/components/desk/desk-asset-version";
-import { useDialogFocusTrap } from "@/hooks/use-dialog-focus-trap";
 import type { Locale } from "@/i18n";
 import { DewGlassStage } from "./dew-glass-stage";
 
-type ArisuMode = "lens" | "flow" | "watch";
-type WatchFaceKey = "awake" | "sleepy" | "app" | "mic" | "wrist";
+type ToolTab = "cua" | "flow";
+type CuaPreset = "reader" | "uia";
 
-const WATCH_FACES: readonly WatchFaceKey[] = ["awake", "sleepy", "app", "mic", "wrist"];
-const WATCH_URLS: Record<WatchFaceKey, string> = {
-  awake: withDeskAssetVersion("/textures/desk/watch-awake.webp"),
-  sleepy: withDeskAssetVersion("/textures/desk/watch-sleepy.webp"),
-  app: withDeskAssetVersion("/textures/desk/watch-app.webp"),
-  mic: withDeskAssetVersion("/textures/desk/watch-mic-wip.webp"),
-  wrist: withDeskAssetVersion("/textures/desk/watch-actual-wrist.webp"),
-};
+const FLOW_STEPS_COUNT = 3;
 
-const WATCH_LABELS: Record<WatchFaceKey, Record<Locale, string>> = {
-  awake: { en: "Awake", id: "Aktif", ja: "起動中" },
-  sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
-  app: { en: "Zepp App", id: "App Zepp", ja: "Zeppアプリ" },
-  mic: { en: "Mic WIP", id: "Mic WIP", ja: "マイク検証" },
-  wrist: { en: "Real Photo", id: "Foto Asli", ja: "実機写真" },
-};
-
-const MODE_WATCH_MAP: Record<ArisuMode, WatchFaceKey> = {
-  lens: "awake",
-  flow: "app",
-  watch: "mic",
-};
-
-const MODE_DETAILS: Record<
-  ArisuMode,
-  {
-    tab: string;
-    repo: string;
-    status: Record<Locale, string>;
-    cmd: string;
-    result: Record<Locale, string>;
-    trace: Record<Locale, string>;
-  }
-> = {
-  lens: {
-    tab: "Lens v3",
-    repo: "arisu-computer-use",
-    status: { en: "0 credits · local", id: "0 kredit · lokal", ja: "課金ゼロ · ローカル" },
-    cmd: "arisu_lens.scrape(url)",
-    result: { en: "Win32 UIA · CDP · YT/Docs", id: "Win32 UIA · CDP · Web/YT", ja: "Win32 UIA · CDP · Web/YT" },
-    trace: { en: "demo · clean text read locally (0 credits)", id: "demo · teks lokal terbaca (0 kredit)", ja: "デモ · ローカル抽出完了 (課金ゼロ)" },
-  },
-  flow: {
-    tab: "Flow v0.2",
-    repo: "arisu-flow",
-    status: { en: "stdio MCP · local", id: "stdio MCP · lokal", ja: "stdio MCP · ローカル" },
-    cmd: "arisu-flow run radar.yaml",
-    result: { en: "mcp.call -> Telegram ✓", id: "mcp.call -> Telegram ✓", ja: "mcp.call -> Telegram ✓" },
-    trace: { en: "demo · YAML steps ran -> Telegram", id: "demo · alur YAML jalan -> Telegram", ja: "デモ · YAML実行 -> Telegram" },
-  },
-  watch: {
-    tab: "Watch WIP",
-    repo: "Zepp OS R&D",
-    status: { en: "BLE Queue · WIP", id: "Antrean BLE · WIP", ja: "BLE転送 · 開発中" },
-    cmd: "ble.transferFile(tts.mp3)",
-    result: { en: "BLE audio & small-screen UI WIP", id: "Audio BLE & UI layar kecil WIP", ja: "BLE音声・小画面UI 改修中" },
-    trace: { en: "wip · chunk 1/4 buffered (BLE)", id: "wip · paket 1/4 masuk buffer BLE", ja: "wip · チャンク 1/4 転送中 (BLE)" },
-  },
-};
-
-const PREVIEW_COPY: Record<
+const COPY: Record<
   Locale,
   {
-    watchAria: string;
     tablistAria: string;
-    readyPrompt: string;
-    running: string;
-    runBtn: string;
-    tapCycle: string;
-    realPhotoBtn: string;
-    zoomAria: string;
-    closeAria: string;
-    modalHint: string;
+    cuaTab: string;
+    cuaSub: string;
+    flowTab: string;
+    flowSub: string;
+    cuaDesc: string;
+    flowDesc: string;
+    presetReader: string;
+    presetUia: string;
+    inputLabel: string;
+    engineLabel: string;
+    outputLabel: string;
+    safetyPill: string;
+    engineReader: string;
+    engineUia: string;
+    inputReader: string;
+    inputUia: string;
+    readyReader: string;
+    readyUia: string;
+    runningCua: string;
+    doneReader: string;
+    doneUia: string;
+    runCuaBtn: string;
+    yamlLabel: string;
+    flowSteps: readonly [
+      { title: string; sub: string },
+      { title: string; sub: string },
+      { title: string; sub: string },
+    ];
+    flowReady: string;
+    flowRunning: string;
+    flowDone: string;
+    runFlowBtn: string;
   }
 > = {
   en: {
-    watchAria: "Cycle real Amazfit Bip Max watchface screens and wrist photo",
-    tablistAria: "Arisu AI modules",
-    readyPrompt: "Ready · press Run",
-    running: "Running...",
-    runBtn: "Run",
-    tapCycle: "Tap watch",
-    realPhotoBtn: "Wrist Photo",
-    zoomAria: "Open HD smartwatch screen preview",
-    closeAria: "Close smartwatch preview",
-    modalHint: "Switch screens above · Esc to close",
+    tablistAria: "Arisu Automation tools",
+    cuaTab: "arisu-computer-use",
+    cuaSub: "Win32 · Reader",
+    flowTab: "arisu-flow",
+    flowSub: "YAML · Studio",
+    cuaDesc: "Connects MCP agents to Windows UI controls, Chrome CDP, and a zero-credit web/YouTube reader.",
+    flowDesc: "Chains repeatable .flow.yaml steps across stdio MCP servers and sends Telegram or email summaries.",
+    presetReader: "Read Web / YouTube",
+    presetUia: "Click Windows UI",
+    inputLabel: "01 INPUT",
+    engineLabel: "02 ENGINE",
+    outputLabel: "03 OUTPUT",
+    safetyPill: "Auto-pause on mouse move · Esc×2 <150ms",
+    engineReader: "FastMCP · Arisu Lens v3 · 0 API credits",
+    engineUia: "FastMCP · Win32 UIA / Chrome CDP · 0 API credits",
+    inputReader: "https://docs.python.org/3/tutorial/",
+    inputUia: 'Window: ReportApp -> Button "Export Excel"',
+    readyReader: "Ready · click Run Preview to test the flow.",
+    readyUia: "Ready · click Run Preview to inspect UIA action.",
+    runningCua: "Running locally with safety guard armed...",
+    doneReader: "✓ Clean Markdown extracted locally (1,420 words · 0 credits)",
+    doneUia: "✓ Control focused & clicked via UIA · safety guard armed",
+    runCuaBtn: "Run Preview",
+    yamlLabel: "daily-radar.flow.yaml",
+    flowSteps: [
+      { title: "01 Trigger", sub: "Cron / CLI" },
+      { title: "02 mcp.call", sub: "lens.scrape" },
+      { title: "03 Notify", sub: "Telegram" },
+    ],
+    flowReady: "Ready · run to step through all 3 YAML stages.",
+    flowRunning: "Executing workflow steps sequentially...",
+    flowDone: "✓ Pipeline completed · Digest sent to Telegram",
+    runFlowBtn: "Run Flow Demo",
   },
   id: {
-    watchAria: "Ganti tampilan asli smartwatch Amazfit Bip Max dan foto di tangan",
-    tablistAria: "Modul Arisu AI",
-    readyPrompt: "Siap · tekan Jalankan",
-    running: "Menjalankan...",
-    runBtn: "Jalankan",
-    tapCycle: "Ketuk jam",
-    realPhotoBtn: "Foto Asli",
-    zoomAria: "Perbesar layar smartwatch HD",
-    closeAria: "Tutup pratinjau smartwatch",
-    modalHint: "Ganti layar di atas · Esc untuk tutup",
+    tablistAria: "Tools Arisu Automation",
+    cuaTab: "arisu-computer-use",
+    cuaSub: "Win32 · Pembaca",
+    flowTab: "arisu-flow",
+    flowSub: "YAML · Studio",
+    cuaDesc: "Menghubungkan agen MCP ke kontrol tombol Windows, Chrome CDP, dan pembaca web/YouTube gratis.",
+    flowDesc: "Merangkai langkah .flow.yaml lintas server MCP stdio lalu mengirim ringkasan ke Telegram atau email.",
+    presetReader: "Baca Web / YouTube",
+    presetUia: "Klik UI Windows",
+    inputLabel: "01 INPUT",
+    engineLabel: "02 PROSES",
+    outputLabel: "03 OUTPUT",
+    safetyPill: "Jeda otomatis saat mouse gerak · Esc×2 <150ms",
+    engineReader: "FastMCP · Arisu Lens v3 · 0 kredit API",
+    engineUia: "FastMCP · Win32 UIA / Chrome CDP · 0 kredit API",
+    inputReader: "https://docs.python.org/3/tutorial/",
+    inputUia: 'Window: ReportApp -> Button "Export Excel"',
+    readyReader: "Siap · tekan Jalankan Preview untuk melihat alurnya.",
+    readyUia: "Siap · tekan Jalankan Preview untuk simulasi klik UIA.",
+    runningCua: "Berjalan lokal dengan pengaman aktif...",
+    doneReader: "✓ Markdown bersih terekstrak lokal (1.420 kata · 0 kredit)",
+    doneUia: "✓ Tombol difokuskan & diklik via UIA · pengaman siap",
+    runCuaBtn: "Jalankan Preview",
+    yamlLabel: "daily-radar.flow.yaml",
+    flowSteps: [
+      { title: "01 Pemicu", sub: "Cron / CLI" },
+      { title: "02 mcp.call", sub: "lens.scrape" },
+      { title: "03 Kirim", sub: "Telegram" },
+    ],
+    flowReady: "Siap · jalankan untuk melihat 3 tahap YAML menyala berurutan.",
+    flowRunning: "Menjalankan langkah workflow satu per satu...",
+    flowDone: "✓ Pipeline selesai · Ringkasan terkirim ke Telegram",
+    runFlowBtn: "Jalankan Demo Flow",
   },
   ja: {
-    watchAria: "Amazfit Bip Max 実機画面と手首写真を切り替え",
-    tablistAria: "Arisu AI モジュール",
-    readyPrompt: "待機中 · 実行を押す",
-    running: "実行中...",
-    runBtn: "実行",
-    tapCycle: "タップで切替",
-    realPhotoBtn: "実機写真",
-    zoomAria: "スマートウォッチ画面を拡大表示",
-    closeAria: "プレビューを閉じる",
-    modalHint: "上のボタンで画面切替 · Escで閉じる",
+    tablistAria: "Arisu Automation ツール",
+    cuaTab: "arisu-computer-use",
+    cuaSub: "Win32 · 抽出",
+    flowTab: "arisu-flow",
+    flowSub: "YAML · Studio",
+    cuaDesc: "MCPクライアントからWindows UI操作・Chrome CDP・課金ゼロのWeb/YouTube抽出を呼び出せます。",
+    flowDesc: ".flow.yamlでstdio MCPツールを連結し、TelegramやHTMLメールへ結果を配信できます。",
+    presetReader: "Web / YouTube 抽出",
+    presetUia: "Windows UI 操作",
+    inputLabel: "01 入力",
+    engineLabel: "02 処理",
+    outputLabel: "03 出力",
+    safetyPill: "マウス操作で自動停止 · Esc×2 <150ms",
+    engineReader: "FastMCP · Arisu Lens v3 · API課金ゼロ",
+    engineUia: "FastMCP · Win32 UIA / Chrome CDP · API課金ゼロ",
+    inputReader: "https://docs.python.org/3/tutorial/",
+    inputUia: 'Window: ReportApp -> Button "Export Excel"',
+    readyReader: "待機中 · プレビュー実行で抽出の流れを確認できます。",
+    readyUia: "待機中 · プレビュー実行でUIA操作の流れを確認できます。",
+    runningCua: "安全ガード有効でローカル実行中...",
+    doneReader: "✓ ローカルでMarkdown抽出完了（1,420語 · 課金ゼロ）",
+    doneUia: "✓ UIAで対象ボタンを操作完了 · 安全ガード待機中",
+    runCuaBtn: "プレビュー実行",
+    yamlLabel: "daily-radar.flow.yaml",
+    flowSteps: [
+      { title: "01 起動", sub: "定期 / CLI" },
+      { title: "02 mcp.call", sub: "lens.scrape" },
+      { title: "03 通知", sub: "Telegram" },
+    ],
+    flowReady: "待機中 · 実行すると3段階のYAML処理が順に光ります。",
+    flowRunning: "ワークフローを順番に実行中...",
+    flowDone: "✓ パイプライン完了 · Telegramへサマリー送信済み",
+    runFlowBtn: "フローデモ実行",
   },
 };
-
-function formatLocalClock(date: Date): string {
-  const hh = String(date.getHours()).padStart(2, "0");
-  const mm = String(date.getMinutes()).padStart(2, "0");
-  return `${hh}:${mm}`;
-}
 
 export function ArisuInteractivePreview({ locale: propLocale }: { locale?: Locale } = {}) {
   const pathname = usePathname() || "/en";
   const locale: Locale =
     propLocale ?? (pathname.startsWith("/id") ? "id" : pathname.startsWith("/ja") ? "ja" : "en");
-  const copy = PREVIEW_COPY[locale];
+  const copy = COPY[locale];
 
-  const [mode, setMode] = useState<ArisuMode>("lens");
-  const [watchFace, setWatchFace] = useState<WatchFaceKey>("awake");
-  const [clock, setClock] = useState("14:32");
-  const [running, setRunning] = useState(false);
-  const [lastTrace, setLastTrace] = useState<string | null>(null);
-  const [zoomOpen, setZoomOpen] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const [tab, setTab] = useState<ToolTab>("cua");
+  const [preset, setPreset] = useState<CuaPreset>("reader");
+  const [cuaRunning, setCuaRunning] = useState(false);
+  const [cuaDone, setCuaDone] = useState(false);
+  const [flowStep, setFlowStep] = useState<number>(-1);
+  const [flowDone, setFlowDone] = useState(false);
 
-  useDialogFocusTrap(dialogRef, zoomOpen, { initialFocusRef: closeRef });
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
-  useEffect(() => {
-    if (!zoomOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setZoomOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [zoomOpen]);
-
-  const active = MODE_DETAILS[mode];
-  const watchFocused = mode === "watch" || watchFace === "mic";
-  const showClockOverlay = watchFace === "awake" || watchFace === "sleepy";
-
-  useEffect(() => {
-    setClock(formatLocalClock(new Date()));
-    const interval = setInterval(() => setClock(formatLocalClock(new Date())), 30_000);
-    return () => {
-      clearInterval(interval);
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleSelectMode = (next: ArisuMode) => {
-    setMode(next);
-    setWatchFace(MODE_WATCH_MAP[next]);
-    setRunning(false);
-    setLastTrace(null);
-    if (timerRef.current) clearTimeout(timerRef.current);
+  const clearTimers = () => {
+    for (const t of timersRef.current) clearTimeout(t);
+    timersRef.current = [];
   };
 
-  const handleCycleWatch = () => {
-    const idx = WATCH_FACES.indexOf(watchFace);
-    const next = WATCH_FACES[(idx + 1) % WATCH_FACES.length]!;
-    setWatchFace(next);
+  useEffect(() => clearTimers, []);
+
+  const handleTabChange = (next: ToolTab) => {
+    clearTimers();
+    setTab(next);
+    setCuaRunning(false);
+    setCuaDone(false);
+    setFlowStep(-1);
+    setFlowDone(false);
   };
 
-  const handleRun = () => {
-    if (running) return;
-    setRunning(true);
-    setLastTrace(null);
-    timerRef.current = setTimeout(() => {
-      setRunning(false);
-      setLastTrace(MODE_DETAILS[mode].trace[locale]);
-    }, 240);
+  const handlePresetChange = (next: CuaPreset) => {
+    clearTimers();
+    setPreset(next);
+    setCuaRunning(false);
+    setCuaDone(false);
   };
+
+  const handleRunCua = () => {
+    if (cuaRunning) return;
+    clearTimers();
+    setCuaRunning(true);
+    setCuaDone(false);
+    const id = setTimeout(() => {
+      setCuaRunning(false);
+      setCuaDone(true);
+    }, 280);
+    timersRef.current.push(id);
+  };
+
+  const handleRunFlow = () => {
+    if (flowStep >= 0 && !flowDone) return;
+    clearTimers();
+    setFlowDone(false);
+    setFlowStep(0);
+    const t1 = setTimeout(() => setFlowStep(1), 220);
+    const t2 = setTimeout(() => setFlowStep(2), 440);
+    const t3 = setTimeout(() => {
+      setFlowStep(FLOW_STEPS_COUNT - 1);
+      setFlowDone(true);
+    }, 660);
+    timersRef.current.push(t1, t2, t3);
+  };
+
+  const isFlowRunning = flowStep >= 0 && !flowDone;
 
   return (
     <DewGlassStage>
-      <div className="flex flex-wrap items-center justify-center gap-5">
-        {/* Real Amazfit Bip Max Smartwatch Preview + Real Wrist Photo */}
-        <div className="flex flex-col items-center">
-          <div className="h-3.5 w-14 rounded-t-md bg-[#0a1413] ring-1 ring-white/5" aria-hidden="true" />
-          <div className="relative flex items-center">
-            <button
-              type="button"
-              onClick={handleCycleWatch}
-              aria-label={copy.watchAria}
-              className={`craft-interactive relative h-[212px] w-[178px] cursor-pointer overflow-hidden rounded-[34px] border-[5px] bg-[#0B1215] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.65)] ${
-                watchFocused ? "border-[#F2A3B3]/75" : "border-[#263f3d] hover:border-stage-matcha/70"
-              }`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={WATCH_URLS[watchFace]}
-                alt={`Amazfit Bip Max — ${WATCH_LABELS[watchFace][locale]}`}
-                width={1024}
-                height={1200}
-                className="h-full w-full object-cover"
-              />
-              {showClockOverlay ? (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b121e]/95 via-[#0b121e]/70 to-transparent px-2 pt-4 pb-2 text-center">
-                  <span className="font-mono text-lg font-bold tracking-wider text-[#f4f2f8] font-tabular">
-                    {clock}
-                  </span>
-                </div>
-              ) : null}
-            </button>
-            <div
-              aria-hidden="true"
-              className="absolute -right-[7px] top-[64px] h-7 w-[6px] rounded-r-sm border border-l-0 border-white/15 bg-[#314a47] shadow-sm"
-            />
-          </div>
-          <div className="h-3.5 w-14 rounded-b-md bg-[#0a1413] ring-1 ring-white/5" aria-hidden="true" />
-          <div className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] text-stage-muted">
-            <span className={`rounded-full border px-2 py-0.5 text-[8.5px] font-semibold ${watchFocused ? "border-stage-camellia/50 text-stage-camellia" : "border-stage-hairline text-stage-matcha"}`}>
-              {WATCH_LABELS[watchFace][locale]}
-            </span>
-            <button
-              type="button"
-              onClick={() => setWatchFace((cur) => (cur === "wrist" ? "awake" : "wrist"))}
-              className="craft-interactive cursor-pointer rounded-full border border-stage-hairline bg-stage/70 px-2 py-0.5 text-[8.5px] text-stage-ink hover:border-stage-matcha"
-            >
-              {watchFace === "wrist" ? copy.tapCycle : copy.realPhotoBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoomOpen(true)}
-              aria-label={copy.zoomAria}
-              className="craft-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-stage-hairline bg-stage/70 text-stage-matcha hover:border-stage-matcha"
-            >
-              <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* Interactive Open-Source Desktop MCP & Flow Frame */}
-        <div className="w-full max-w-[244px] rounded-2xl border border-stage-hairline bg-stage-subtle p-3.5 text-stage-ink shadow-xl">
-          <div className="mb-2.5 flex items-center justify-between">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-stage-hairline" />
-              <span className="h-2 w-2 rounded-full bg-stage-hairline" />
-              <span className="h-2 w-2 rounded-full bg-stage-matcha/50" />
-            </div>
-            <span className="font-mono text-[9.5px] text-stage-muted">arisu-mcp</span>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label={copy.tablistAria}
-            className="grid grid-cols-3 gap-1 rounded-lg bg-stage/80 p-1"
+      <div className="w-full space-y-4">
+        {/* Clean 2-tool desktop switcher */}
+        <div
+          role="tablist"
+          aria-label={copy.tablistAria}
+          className="grid grid-cols-1 gap-2 rounded-2xl border border-stage-hairline bg-stage/75 p-1.5 sm:grid-cols-2"
+        >
+          <button
+            id="arisu-tool-tab-cua"
+            type="button"
+            role="tab"
+            aria-selected={tab === "cua"}
+            aria-controls="arisu-tool-panel-cua"
+            onClick={() => handleTabChange("cua")}
+            className={`craft-interactive flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2 text-left ${
+              tab === "cua"
+                ? "bg-stage-matcha text-[#132322] shadow-xs"
+                : "text-stage-ink hover:bg-stage-subtle/80"
+            }`}
           >
-            {(["lens", "flow", "watch"] as const).map((key) => {
-              const selected = mode === key;
-              return (
-                <button
-                  key={key}
-                  id={`arisu-tab-${key}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls={`arisu-panel-${key}`}
-                  onClick={() => handleSelectMode(key)}
-                  className={`craft-interactive min-h-[32px] cursor-pointer rounded-md px-1 py-1 font-mono text-[9.5px] font-semibold ${
-                    selected ? "bg-stage-matcha text-[#132322]" : "text-stage-muted hover:text-stage-ink"
-                  }`}
-                >
-                  {MODE_DETAILS[key].tab}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            id={`arisu-panel-${mode}`}
-            role="tabpanel"
-            aria-labelledby={`arisu-tab-${mode}`}
-            className="mt-3 space-y-2 text-xs"
-          >
-            <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-              <span className="truncate text-stage-matcha">{active.repo}</span>
-              <span className={`shrink-0 ${watchFocused ? "text-stage-camellia" : "text-stage-muted"}`}>
-                {active.status[locale]}
-              </span>
-            </div>
-
-            <div className="rounded-lg border border-stage-hairline/70 bg-stage/80 px-3 py-2 font-mono text-[10px] text-stage-ink">
-              <p className="truncate text-stage-matcha">$ {active.cmd}</p>
-              <p className="mt-1 text-stage-muted">{active.result[locale]}</p>
+            <Terminal className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[10px] font-bold leading-tight sm:text-[10.5px]">{copy.cuaTab}</p>
               <p
-                aria-live="polite"
-                className={`mt-1.5 border-t border-stage-hairline/60 pt-1.5 transition-opacity duration-200 ${
-                  running
-                    ? "text-stage-muted opacity-100"
-                    : lastTrace
-                      ? watchFocused
-                        ? "text-stage-camellia opacity-100"
-                        : "text-stage-matcha opacity-100"
-                      : "opacity-60 text-stage-muted"
+                className={`truncate font-mono text-[9.5px] leading-tight ${
+                  tab === "cua" ? "text-[#132322]/80" : "text-stage-muted"
                 }`}
               >
-                {running ? copy.running : (lastTrace ?? copy.readyPrompt)}
+                {copy.cuaSub}
               </p>
+            </div>
+          </button>
+
+          <button
+            id="arisu-tool-tab-flow"
+            type="button"
+            role="tab"
+            aria-selected={tab === "flow"}
+            aria-controls="arisu-tool-panel-flow"
+            onClick={() => handleTabChange("flow")}
+            className={`craft-interactive flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2 text-left ${
+              tab === "flow"
+                ? "bg-stage-matcha text-[#132322] shadow-xs"
+                : "text-stage-ink hover:bg-stage-subtle/80"
+            }`}
+          >
+            <Workflow className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[10px] font-bold leading-tight sm:text-[10.5px]">{copy.flowTab}</p>
+              <p
+                className={`truncate font-mono text-[9.5px] leading-tight ${
+                  tab === "flow" ? "text-[#132322]/80" : "text-stage-muted"
+                }`}
+              >
+                {copy.flowSub}
+              </p>
+            </div>
+          </button>
+        </div>
+
+        {/* Tab 1: arisu-computer-use */}
+        {tab === "cua" ? (
+          <div
+            id="arisu-tool-panel-cua"
+            role="tabpanel"
+            aria-labelledby="arisu-tool-tab-cua"
+            className="space-y-3 rounded-2xl border border-stage-hairline bg-stage-subtle p-4 text-stage-ink shadow-xl sm:p-5"
+          >
+            <p className="text-xs leading-relaxed text-stage-muted">{copy.cuaDesc}</p>
+
+            {/* Task Preset Toggle */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-pressed={preset === "reader"}
+                onClick={() => handlePresetChange("reader")}
+                className={`craft-interactive inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 font-mono text-[10.5px] font-semibold ${
+                  preset === "reader"
+                    ? "border-stage-matcha bg-stage-matcha/15 text-stage-matcha"
+                    : "border-stage-hairline bg-stage/70 text-stage-muted hover:text-stage-ink"
+                }`}
+              >
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{copy.presetReader}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={preset === "uia"}
+                onClick={() => handlePresetChange("uia")}
+                className={`craft-interactive inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 font-mono text-[10.5px] font-semibold ${
+                  preset === "uia"
+                    ? "border-stage-matcha bg-stage-matcha/15 text-stage-matcha"
+                    : "border-stage-hairline bg-stage/70 text-stage-muted hover:text-stage-ink"
+                }`}
+              >
+                <MousePointerClick className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{copy.presetUia}</span>
+              </button>
+            </div>
+
+            {/* Structured 3-Row Input -> Engine -> Output Panel */}
+            <div className="divide-y divide-stage-hairline/75 overflow-hidden rounded-xl border border-stage-hairline/80 bg-stage/85">
+              <div className="space-y-1 px-3.5 py-2.5">
+                <p className="font-mono text-[9.5px] font-semibold tracking-[0.1em] text-stage-muted">
+                  {copy.inputLabel}
+                </p>
+                <p className="break-words font-mono text-[10.5px] text-stage-ink">
+                  {preset === "reader" ? copy.inputReader : copy.inputUia}
+                </p>
+              </div>
+
+              <div className="space-y-1.5 px-3.5 py-2.5">
+                <p className="font-mono text-[9.5px] font-semibold tracking-[0.1em] text-stage-muted">
+                  {copy.engineLabel}
+                </p>
+                <p className="font-mono text-[11px] font-medium text-stage-matcha">
+                  {preset === "reader" ? copy.engineReader : copy.engineUia}
+                </p>
+                <p className="inline-flex items-center gap-1.5 rounded-full border border-stage-matcha/30 bg-stage-matcha/10 px-2.5 py-0.5 font-mono text-[9.5px] text-stage-ink/90">
+                  <ShieldCheck className="h-3 w-3 shrink-0 text-stage-matcha" aria-hidden="true" />
+                  <span>{copy.safetyPill}</span>
+                </p>
+              </div>
+
+              <div className="space-y-1 px-3.5 py-2.5">
+                <p className="font-mono text-[9.5px] font-semibold tracking-[0.1em] text-stage-muted">
+                  {copy.outputLabel}
+                </p>
+                <p
+                  aria-live="polite"
+                  className={`font-mono text-[11px] leading-snug ${
+                    cuaDone ? "font-semibold text-stage-matcha" : "text-stage-muted"
+                  }`}
+                >
+                  {cuaRunning
+                    ? copy.runningCua
+                    : cuaDone
+                      ? preset === "reader"
+                        ? copy.doneReader
+                        : copy.doneUia
+                      : preset === "reader"
+                        ? copy.readyReader
+                        : copy.readyUia}
+                </p>
+              </div>
             </div>
 
             <button
               type="button"
-              onClick={handleRun}
-              disabled={running}
-              className="craft-interactive inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stage-hairline bg-stage/90 px-3 py-1 font-mono text-[10.5px] font-semibold text-stage-ink hover:border-stage-matcha/60 hover:text-stage-matcha disabled:opacity-70"
+              onClick={handleRunCua}
+              disabled={cuaRunning}
+              className="craft-interactive inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-stage-matcha px-4 font-mono text-xs font-semibold text-[#132322] hover:opacity-90 disabled:opacity-75"
             >
-              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-              <span>{running ? copy.running : copy.runBtn}</span>
+              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              <span>{cuaRunning ? copy.runningCua : copy.runCuaBtn}</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      {zoomOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="arisu-watch-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-        >
+        ) : (
+          /* Tab 2: arisu-flow */
           <div
-            aria-hidden="true"
-            onClick={() => setZoomOpen(false)}
-            className="absolute inset-0 bg-[#070d0c]/88 backdrop-blur-md"
-          />
-          <div
-            ref={dialogRef}
-            tabIndex={-1}
-            className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-stage-hairline bg-[#0e1918] p-4 text-stage-ink shadow-2xl sm:p-5"
+            id="arisu-tool-panel-flow"
+            role="tabpanel"
+            aria-labelledby="arisu-tool-tab-flow"
+            className="space-y-3 rounded-2xl border border-stage-hairline bg-stage-subtle p-4 text-stage-ink shadow-xl sm:p-5"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 id="arisu-watch-modal-title" className="font-display text-xl font-medium leading-tight">
-                  Amazfit Bip Max
-                </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-stage-matcha">
-                  {WATCH_LABELS[watchFace][locale]}
-                </p>
-              </div>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={() => setZoomOpen(false)}
-                aria-label={copy.closeAria}
-                className="craft-interactive inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-stage-hairline bg-stage text-stage-ink hover:border-stage-matcha"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+            <p className="text-xs leading-relaxed text-stage-muted">{copy.flowDesc}</p>
+
+            {/* Compact 3-line readable YAML */}
+            <div className="rounded-xl border border-stage-hairline/80 bg-[#081110] px-3.5 py-2.5">
+              <p className="mb-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-stage-muted">
+                {copy.yamlLabel}
+              </p>
+              <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[#d9ebe0]">
+                <code>
+                  <span className="text-stage-matcha">name:</span> daily-radar{"\n"}
+                  <span className="text-stage-matcha">uses:</span> arisu_lens.scrape{"\n"}
+                  <span className="text-stage-matcha">notify:</span> telegram
+                </code>
+              </pre>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {WATCH_FACES.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={watchFace === key}
-                  onClick={() => setWatchFace(key)}
-                  className={`craft-interactive min-h-[38px] cursor-pointer rounded-full border px-3 font-mono text-[10.5px] font-semibold ${
-                    watchFace === key
-                      ? "border-stage-matcha bg-stage-matcha text-[#132322]"
-                      : "border-stage-hairline bg-stage text-stage-muted hover:text-stage-ink"
-                  }`}
-                >
-                  {WATCH_LABELS[key][locale]}
-                </button>
-              ))}
+
+            {/* Interactive 3-step pipeline cards */}
+            <div className="grid grid-cols-3 gap-2">
+              {copy.flowSteps.map((step, idx) => {
+                const active = flowStep === idx && !flowDone;
+                const completed = flowDone || (flowStep > idx && flowStep >= 0);
+                return (
+                  <div
+                    key={step.title}
+                    className={`rounded-xl border px-2.5 py-2.5 transition-colors duration-200 ${
+                      completed
+                        ? "border-stage-matcha/70 bg-stage-matcha/15"
+                        : active
+                          ? "border-stage-camellia/75 bg-stage-camellia/15"
+                          : "border-stage-hairline/75 bg-stage/75"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`font-mono text-[9.5px] font-bold leading-tight ${
+                          completed
+                            ? "text-stage-matcha"
+                            : active
+                              ? "text-stage-camellia"
+                              : "text-stage-ink"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                      {completed ? (
+                        <CheckCircle2 className="h-3 w-3 shrink-0 text-stage-matcha" aria-hidden="true" />
+                      ) : idx === 2 ? (
+                        <Send className="h-3 w-3 shrink-0 text-stage-muted" aria-hidden="true" />
+                      ) : null}
+                    </div>
+                    <p className="mt-1 truncate font-mono text-[9px] text-stage-muted">
+                      {step.sub}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
-            <div className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl border border-stage-hairline bg-[#070e0d] p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={WATCH_URLS[watchFace]}
-                alt={`Amazfit Bip Max — ${WATCH_LABELS[watchFace][locale]}`}
-                className="mx-auto max-h-[60dvh] w-auto rounded-lg object-contain"
-              />
-            </div>
-            <p className="mt-2.5 text-center font-mono text-[10px] text-stage-muted">{copy.modalHint}</p>
+
+            <p
+              aria-live="polite"
+              className={`rounded-xl border border-stage-hairline/70 bg-stage/80 px-3.5 py-2 font-mono text-[11px] ${
+                flowDone ? "font-semibold text-stage-matcha" : "text-stage-muted"
+              }`}
+            >
+              {flowDone ? copy.flowDone : isFlowRunning ? copy.flowRunning : copy.flowReady}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleRunFlow}
+              disabled={isFlowRunning}
+              className="craft-interactive inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-stage-matcha px-4 font-mono text-xs font-semibold text-[#132322] hover:opacity-90 disabled:opacity-75"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              <span>{isFlowRunning ? copy.flowRunning : copy.runFlowBtn}</span>
+            </button>
           </div>
-        </div>
-      ) : null}
+        )}
+      </div>
     </DewGlassStage>
   );
 }

@@ -4,10 +4,10 @@ export const en: Dictionary = {
   meta: {
     siteTitle: "Abyan Nandana Zachary | IT Student & Junior Developer",
     siteDescription:
-      "Portfolio of Abyan Nandana Zachary — IT student and junior developer building practical web/mobile apps (CelenganKita), open-source MCP automation tools (Arisu AI), Java 21 / Spring Boot systems at PT Softem, and 1st Place National PeDaS 2026.",
+      "Portfolio of Abyan Nandana Zachary — IT student and junior developer building practical web/mobile apps (CelenganKita), open-source MCP automation tools (Arisu Automation), Java 21 / Spring Boot systems at PT Softem, and 1st Place National PeDaS 2026.",
     resumeTitle: "Resume (A4) | Abyan Nandana Zachary",
     resumeDescription:
-      "Printable A4 resume covering PT Softem Mitra Indonesia (Java 21 / Spring Boot), PeDaS 2026 National 1st Place, CelenganKita, Arisu AI, Changhong AR, and UNSADA.",
+      "Printable A4 resume covering PT Softem Mitra Indonesia (Java 21 / Spring Boot), PeDaS 2026 National 1st Place, CelenganKita, Arisu Automation, Changhong AR, and UNSADA.",
   },
   nav: {
     skipToContent: "Skip to main content",
@@ -36,13 +36,13 @@ export const en: Dictionary = {
   work: {
     sectionTitle: "Projects I Build & Use",
     sectionSubtitle:
-      "Two apps I actively maintain and use myself, plus earlier AR and Java backend builds.",
+      "Two apps I actively maintain and use myself, plus AR, Java backend, and wearable R&D builds.",
     readStory: "Read details & flow",
     viewRepo: "View on GitHub",
     privateDemoCta: "Private app · Request demo",
-    archiveTitle: "Earlier AR & Backend Builds",
+    archiveTitle: "AR, Backend & Wearable Builds",
     archiveSubtitle:
-      "Hands-on work from retail product training (Unity + ARCore) and a Spring Boot backend project.",
+      "Hands-on work from retail product training (Unity + ARCore), a Spring Boot backend project, and a separate smartwatch companion prototype.",
     archiveItems: [
       {
         id: "changhong-ar",
@@ -88,6 +88,27 @@ export const en: Dictionary = {
           "Separates what admins and students can access using JWT roles, marks deleted students inactive instead of erasing rows from MySQL, and automatically records created/updated times.",
         actionHref: "#exp-softem",
         actionLabel: "See Java backend experience",
+      },
+      {
+        id: "arisu-watch",
+        indexNumber: "05",
+        year: "2026",
+        category: "Wearable · Companion R&D",
+        title: "Arisu Watch (Amazfit Bip Max)",
+        summary:
+          "A separate wearable experiment from the Arisu family, independent from the desktop automation repos above. Runs a custom Arisu watchface on physical Amazfit Bip Max hardware alongside concept UI screens for BLE voice replies and quick alerts.",
+        stack: ["Zepp OS", "Amazfit Bip Max", "BLE Side Service", "Gemini TTS (WIP)"],
+        badge: "Prototype UI · WIP",
+        pipelineLabel: "How it connects",
+        architectureFlow: [
+          "Amazfit Bip Max Watchface",
+          "BLE Side Service (Phone Bridge)",
+          "Gemini TTS · Concept Voice UI (WIP)",
+        ],
+        architectureNote:
+          "The watchface runs on real Amazfit Bip Max hardware (see Real Photo). The Voice UI and Alerts UI shown here are clean concept mockups illustrating the target companion flow while BLE audio transfer stability is still being debugged.",
+        actionHref: "/desk?focus=DESK_WATCH_AMAZFIT",
+        actionLabel: "Inspect 3D Watch",
       },
     ],
   },
@@ -275,7 +296,7 @@ export const en: Dictionary = {
     photoAlt: "Portrait photo of Abyan Nandana Zachary",
     summaryHeading: "Profile",
     summaryBody:
-      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently interning with Java 21 / Spring Boot at PT Softem Mitra Indonesia while building CelenganKita (Next.js / Supabase / Android) and open-source MCP & YAML automation tools (arisu-computer-use & arisu-flow), supported by hands-on internship experience in Japan (JLPT N5).",
+      "IT undergraduate at Universitas Darma Persada (GPA 3.83/4.00) and 1st Place National Winner at Pesta Data Nasional (PeDaS) 2026. Currently interning with Java 21 / Spring Boot at PT Softem Mitra Indonesia while building CelenganKita (Next.js / Supabase / Android) and Arisu Automation (open-source MCP & YAML tools: arisu-computer-use & arisu-flow), supported by hands-on internship experience in Japan (JLPT N5).",
     experienceHeading: "Experience",
     projectsHeading: "Selected Projects",
     educationHeading: "Education",

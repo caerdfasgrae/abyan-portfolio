@@ -39,14 +39,20 @@ function collectFiles(dir, exts) {
   return out;
 }
 
-test("curated systems list contains strictly CelenganKita and Arisu AI (with honest Smartwatch WIP notice)", () => {
+test("curated systems list contains CelenganKita and Arisu Automation while Arisu Watch lives in archiveItems with WIP disclosure", () => {
   const projectsText = fs.readFileSync(path.join(ROOT, "src", "data", "projects.ts"), "utf8");
   const slugs = Array.from(projectsText.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)).map((m) => m[1]);
   assert.deepEqual(slugs, ["celengankita", "arisu-ai"]);
-  assert.ok(projectsText.includes("hasWipNotice: true"), "Arisu AI must carry honest smartwatch WIP notice");
-  assert.ok(projectsText.includes("Amazfit"), "Arisu AI must mention smartwatch Amazfit");
-  assert.ok(projectsText.includes("arisu-computer-use"), "Arisu AI must link public arisu-computer-use repo");
-  assert.ok(projectsText.includes("arisu-flow"), "Arisu AI must link public arisu-flow repo");
+  assert.ok(projectsText.includes("Arisu Automation"), "Project 02 must be framed as Arisu Automation");
+  assert.ok(projectsText.includes("arisu-computer-use"), "Arisu Automation must link public arisu-computer-use repo");
+  assert.ok(projectsText.includes("arisu-flow"), "Arisu Automation must link public arisu-flow repo");
+
+  for (const code of ["en", "id", "ja"]) {
+    const dictText = fs.readFileSync(path.join(ROOT, "src", "i18n", `${code}.ts`), "utf8");
+    assert.ok(dictText.includes('id: "arisu-watch"'), `${code}.ts must list arisu-watch under archiveItems`);
+    assert.ok(dictText.includes("Amazfit"), `${code}.ts arisu-watch must mention Amazfit`);
+    assert.ok(/WIP|試作/.test(dictText), `${code}.ts arisu-watch must keep honest WIP/prototype disclosure`);
+  }
 
   const nodeIds = new Set(
     Array.from(projectsText.matchAll(/\bid:\s*"([a-z0-9-]+)"/g)).map((m) => m[1]),
@@ -793,6 +799,35 @@ test("v8.1 HD media, subtle atmosphere copy, LinkedIn alignment, Softem/Ninomiya
   assert.equal(/\bh-screen\b/.test(gallery), false, "japan-internship-gallery.tsx must use dvh instead of h-screen");
   assert.equal(gallery.includes("animate-pulse"), false, "japan-internship-gallery.tsx must not use animate-pulse");
   assert.equal(gallery.includes("<Sparkles"), false, "japan-internship-gallery.tsx must not render <Sparkles>");
+});
+
+test("v8.2 decoupled Arisu Automation desktop preview, Arisu Watch showcase & promo HD watch textures", () => {
+  const watchShowcasePath = path.join(ROOT, "src", "components", "home", "arisu-watch-showcase.tsx");
+  assert.ok(fs.existsSync(watchShowcasePath), "arisu-watch-showcase.tsx must exist");
+  const watchShowcase = fs.readFileSync(watchShowcasePath, "utf8");
+  assert.equal(watchShowcase.includes("transition-all"), false, "arisu-watch-showcase.tsx must not use transition-all");
+  assert.equal(/\bh-screen\b/.test(watchShowcase), false, "arisu-watch-showcase.tsx must use dvh instead of h-screen");
+  assert.equal(watchShowcase.includes("animate-pulse"), false, "arisu-watch-showcase.tsx must not use animate-pulse");
+  assert.equal(watchShowcase.includes("<Sparkles"), false, "arisu-watch-showcase.tsx must not render <Sparkles>");
+
+  const arisuPreview = fs.readFileSync(
+    path.join(ROOT, "src", "components", "home", "arisu-interactive-preview.tsx"),
+    "utf8",
+  );
+  assert.equal(arisuPreview.includes("watch-mic-wip"), false, "arisu-interactive-preview.tsx must not include watch-mic-wip");
+  assert.equal(arisuPreview.includes("Amazfit"), false, "arisu-interactive-preview.tsx must stay decoupled from Amazfit watch");
+  assert.equal(arisuPreview.includes("transition-all"), false, "arisu-interactive-preview.tsx must not use transition-all");
+  assert.equal(/\bh-screen\b/.test(arisuPreview), false, "arisu-interactive-preview.tsx must use dvh instead of h-screen");
+  assert.equal(arisuPreview.includes("animate-pulse"), false, "arisu-interactive-preview.tsx must not use animate-pulse");
+  assert.equal(arisuPreview.includes("<Sparkles"), false, "arisu-interactive-preview.tsx must not render <Sparkles>");
+
+  for (const rel of ["watch-app.webp", "watch-mic-wip.webp"]) {
+    const full = path.join(ROOT, "public", "textures", "desk", rel);
+    assert.ok(fs.existsSync(full), `missing promo watch texture: ${rel}`);
+    const size = fs.statSync(full).size;
+    assert.ok(size > 10_000, `promo watch texture appears empty: ${rel}`);
+    assert.ok(size < 260 * 1024, `promo watch texture exceeds 260 KB budget (${size} bytes): ${rel}`);
+  }
 });
 
 

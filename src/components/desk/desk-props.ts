@@ -57,7 +57,7 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     shortLabel: { en: "Portfolio", id: "Portofolio", ja: "ポートフォリオ" },
     hint: { en: "Zoom in to browse projects, flowcharts & career", id: "Zoom ke monitor untuk lihat proyek, flowchart & karier", ja: "モニターにズームして作品・構成図・経歴を見る" },
     badge: { en: "MCP & Automation", id: "MCP & Otomasi", ja: "MCP・自動化" },
-    title: { en: "Arisu AI", id: "Arisu AI", ja: "Arisu AI" },
+    title: { en: "Arisu Automation", id: "Arisu Automation", ja: "Arisu Automation" },
     subtitle: { en: "Open-source MCP computer-use server & YAML workflow runner", id: "Server MCP computer-use open-source & workflow runner YAML", ja: "OSSのMCP操作サーバーとYAMLワークフロー基盤" },
     description: {
       en: "Open-source tools connecting AI coding agents to Windows desktop automation, Chrome CDP, and repeatable YAML workflows without cloud credit burn.",
@@ -138,33 +138,33 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     hint: { en: "Live local clock & 4 real Zepp OS screens", id: "Jam lokal live & 4 layar Zepp OS asli", ja: "現在時刻ライブ表示・Zepp OS実機4画面" },
     badge: { en: "Wearable WIP", id: "Smartwatch WIP", ja: "開発中 WIP" },
     title: { en: "Arisu Watch (Amazfit Bip Max)", id: "Arisu Watch (Amazfit Bip Max)", ja: "Arisu Watch (Amazfit Bip Max)" },
-    subtitle: { en: "Custom watchface & Zepp OS BLE voice prototype", id: "Watchface custom & prototipe suara BLE di Zepp OS", ja: "カスタム文字盤＆Zepp OS BLE音声プロトタイプ" },
+    subtitle: { en: "Custom watchface & companion UI prototype", id: "Watchface custom & prototipe UI asisten", ja: "カスタム文字盤＆アシスタントUI試作" },
     description: {
-      en: "This 3D dial mirrors my real Amazfit Bip Max build with live local time, Awake/Sleepy states, the Zepp OS companion UI, and raw Opus mic tests.",
-      id: "Layar jam 3D ini diambil langsung dari build Amazfit Bip Max asli saya: jam lokal live, mode Aktif/Tidur, tampilan app Zepp OS, dan uji mikrofon raw Opus.",
-      ja: "実機のAmazfit Bip Max試作をそのまま3Dで再現しました。現在時刻表示、起動中/スリープ切替、Zepp OS画面、raw Opusマイク検証を確認できます。",
+      en: "This 3D dial showcases my custom Amazfit Bip Max watchface with live local time, Awake/Sleepy moods, plus concept Voice and Alerts UI screens from a separate companion experiment.",
+      id: "Layar jam 3D ini menampilkan watchface Amazfit Bip Max buatan sendiri dengan jam lokal live, mode Aktif/Tidur, serta konsep UI Suara & Notifikasi dari eksperimen wearable terpisah.",
+      ja: "実機のAmazfit Bip Max向け自作文字盤（現在時刻・起動/スリープ）に加え、別実験のアシスタント構想として音声UIと通知UIのコンセプト画面を表示できます。",
     },
     bullets: {
       en: [
-        "Live local time and telemetry rendered on my actual custom Arisu watchface",
-        "Switch between 4 real screens: Awake, Sleepy, Zepp OS App, and Mic Test (WIP)",
-        "Active R&D: fixing BLE audio file transfers and small-screen layout",
+        "Live local time and telemetry rendered on my custom Arisu watchface",
+        "Switch between 4 clean screens: Awake, Sleepy, Voice UI, and Alerts UI",
+        "Real wrist build verified on Amazfit Bip Max hardware; BLE voice transfer still WIP",
       ],
       id: [
         "Jam lokal live dan info langkah/detak jantung di atas watchface Arisu asli",
-        "Bisa ganti 4 layar asli: Aktif, Tidur, Zepp OS App, dan Uji Mic (WIP)",
-        "Masih tahap riset: membenahi transfer audio BLE dan tata letak layar kecil",
+        "Bisa ganti 4 layar rapi: Aktif, Tidur, UI Suara, dan Notifikasi UI",
+        "Watchface aktif sudah jalan di Amazfit Bip Max asli; transfer suara BLE masih WIP",
       ],
       ja: [
         "自作のArisu文字盤上で現在時刻と歩数・心拍・電池をライブ描画",
-        "実機4画面を切替可能：起動中 / スリープ / Zepp OS App / マイク検証 (WIP)",
-        "現在も開発中：BLE音声転送の安定化と小画面UIを改善しています",
+        "4画面を切替可能：起動中 / スリープ / 音声UI / 通知UI",
+        "実機Amazfit Bip Maxで文字盤動作済み。BLE音声転送は継続開発中です",
       ],
     },
     wipNotice: {
-      en: "Work in progress: BLE voice transfer and raw Opus mic recording on Zepp OS are still being debugged.",
-      id: "Masih dalam pengerjaan: transfer suara BLE dan rekam mikrofon raw Opus di Zepp OS masih terus dibenahi.",
-      ja: "開発中：Zepp OSでのBLE音声転送とraw Opusマイク録音は現在も検証・修正中です。",
+      en: "Work in progress: Voice UI and Alerts UI are concept mockups while BLE audio transfer on Zepp OS is still being stabilized.",
+      id: "Masih dalam pengerjaan: UI Suara & Notifikasi UI adalah mockup konsep selagi transfer audio BLE di Zepp OS terus dirapikan.",
+      ja: "開発中：音声UIと通知UIはコンセプト画面で、Zepp OS上のBLE音声転送は現在も安定化を進めています。",
     },
   },
   DESK_MATCHA_CHAWAN: {
@@ -187,17 +187,17 @@ export const DESK_PROPS: Record<DeskPropId, DeskPropSpec> = {
     bullets: {
       en: [
         "PT Softem Mitra Indonesia: Java 21, Spring Boot & Apache POI Excel reports (Chohyou) with team QA checklists",
-        "Daily Projects & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu AI (Python / FastMCP / YAML)",
+        "Daily Projects & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu Automation (Python / FastMCP / YAML)",
         "Supporting experience: 6-month manufacturing internship in Saitama, Japan (currently studying Japanese at JLPT N5)",
       ],
       id: [
         "PT Softem Mitra Indonesia: backend Java 21, Spring Boot & laporan Excel Apache POI (Chohyou) sesuai checklist QA tim",
-        "Proyek Harian & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu AI (Python / FastMCP / YAML)",
+        "Proyek Harian & Open Source: CelenganKita (Next.js / Supabase / Android) & Arisu Automation (Python / FastMCP / YAML)",
         "Pengalaman pendukung: pernah magang 6 bulan di Saitama, Jepang (masih belajar bahasa Jepang dari level N5)",
       ],
       ja: [
         "PT Softem Mitra Indonesia：Java 21・Spring Boot・Apache POI帳票開発とQAチェック",
-        "個人開発・OSS：CelenganKita（Next.js・Supabase・Android）とArisu AI（Python・FastMCP・YAML）",
+        "個人開発・OSS：CelenganKita（Next.js・Supabase・Android）とArisu Automation（Python・FastMCP・YAML）",
         "補足経験：埼玉県で6か月間の現地インターン経験あり（日本語はJLPT N5で学習中）",
       ],
     },

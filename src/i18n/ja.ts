@@ -4,10 +4,10 @@ export const ja: Dictionary = {
   meta: {
     siteTitle: "アビヤン・ナンダナ・ザカリー | 情報工学科学生・ジュニア開発者",
     siteDescription:
-      "アビヤン・ナンダナ・ザカリーのポートフォリオ。実際に作りながら学ぶスタイルで、CelenganKita、OSSのArisu AI（MCP・YAML自動化）、PT SoftemでのJava 21 / Spring Bootインターン、PeDaS 2026全国第1位を紹介。",
+      "アビヤン・ナンダナ・ザカリーのポートフォリオ。実際に作りながら学ぶスタイルで、CelenganKita、OSSのArisu Automation（MCP・YAML自動化）、PT SoftemでのJava 21 / Spring Bootインターン、PeDaS 2026全国第1位を紹介。",
     resumeTitle: "経歴書（A4） | アビヤン・ナンダナ・ザカリー",
     resumeDescription:
-      "A4印刷対応の経歴書。PT Softem Mitra Indonesia（Java 21 / Spring Boot）、PeDaS 2026全国第1位、CelenganKita、Arisu AI、Changhong AR、UNSADAを掲載。",
+      "A4印刷対応の経歴書。PT Softem Mitra Indonesia（Java 21 / Spring Boot）、PeDaS 2026全国第1位、CelenganKita、Arisu Automation、Changhong AR、UNSADAを掲載。",
   },
   nav: {
     skipToContent: "本文へスキップ",
@@ -36,13 +36,13 @@ export const ja: Dictionary = {
   work: {
     sectionTitle: "作って実際に使っているもの",
     sectionSubtitle:
-      "普段から動かしている2つのプロジェクトと、AR・Javaバックエンドの実習作品です。",
+      "普段から動かしている2つのプロジェクトと、AR・Javaバックエンド・スマートウォッチ試作です。",
     readStory: "詳細と流れを見る",
     viewRepo: "GitHubを見る",
     privateDemoCta: "非公開アプリ · デモを相談",
-    archiveTitle: "AR試作・バックエンド練習",
+    archiveTitle: "AR・バックエンド・ウェアラブル制作",
     archiveSubtitle:
-      "店頭研修向けARアプリ（Unity + ARCore）とSpring Bootバックエンドの制作記録です。",
+      "店頭研修向けARアプリ（Unity + ARCore）、Spring Bootバックエンド、別実験のスマートウォッチ試作です。",
     archiveItems: [
       {
         id: "changhong-ar",
@@ -88,6 +88,27 @@ export const ja: Dictionary = {
           "JWTのロールで管理者と学生の操作範囲を分け、MySQLの行を消さずに論理削除で履歴を保護。作成日時・更新日時も自動で記録します。",
         actionHref: "#exp-softem",
         actionLabel: "Javaバックエンド経歴を見る",
+      },
+      {
+        id: "arisu-watch",
+        indexNumber: "05",
+        year: "2026",
+        category: "ウェアラブル · 試作",
+        title: "Arisu Watch (Amazfit Bip Max)",
+        summary:
+          "デスクトップ自動化ツールとは別に進めているウェアラブル実験です。Amazfit Bip Max実機で動く自作Arisu文字盤に加え、BLE音声応答・通知UIのコンセプト画面をまとめています。",
+        stack: ["Zepp OS", "Amazfit Bip Max", "BLE Side Service", "Gemini TTS (WIP)"],
+        badge: "プロトタイプ · 試作",
+        pipelineLabel: "接続の流れ",
+        architectureFlow: [
+          "Amazfit Bip Max 文字盤",
+          "BLE Side Service（スマホ中継）",
+          "Gemini TTS・音声UI案（試作）",
+        ],
+        architectureNote:
+          "文字盤は実機のAmazfit Bip Maxで動作しています（実機写真参照）。音声UIと通知UIはBLE音声転送を改修中のため、目標とする操作感をコンセプトUIとして表現しています。",
+        actionHref: "/desk?focus=DESK_WATCH_AMAZFIT",
+        actionLabel: "3Dウォッチを見る",
       },
     ],
   },
@@ -275,7 +296,7 @@ export const ja: Dictionary = {
     photoAlt: "アビヤン・ナンダナ・ザカリーの顔写真",
     summaryHeading: "プロフィール",
     summaryBody:
-      "ダルマ・プルサダ大学情報工学科在学中（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootのインターンをしながら、CelenganKitaやOSSのMCP自動化ツール（arisu-computer-use・arisu-flow）を作っています。日本での6か月インターン経験もあります（JLPT N5）。",
+      "ダルマ・プルサダ大学情報工学科在学中（GPA 3.83/4.00）、Pesta Data Nasional（PeDaS）2026 全国第1位。PT Softem Mitra IndonesiaでJava 21・Spring Bootのインターンをしながら、CelenganKitaやArisu Automation（OSSのMCP・YAML自動化：arisu-computer-use・arisu-flow）を作っています。日本での6か月インターン経験もあります（JLPT N5）。",
     experienceHeading: "実務・インターン経験",
     projectsHeading: "主な開発プロジェクト",
     educationHeading: "学歴",

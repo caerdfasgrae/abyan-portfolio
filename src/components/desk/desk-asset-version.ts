@@ -1,4 +1,4 @@
-export const DESK_ASSET_VERSION = "8.1";
+export const DESK_ASSET_VERSION = "8.2";
 
 export function withDeskAssetVersion(url: string): string {
   return url.includes("?")

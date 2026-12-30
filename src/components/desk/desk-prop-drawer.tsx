@@ -43,8 +43,8 @@ function formatRupiah(amount: number): string {
 const WATCH_MODE_LABELS: Record<WatchScreenMode, Record<Locale, string>> = {
   awake: { en: "Awake", id: "Aktif", ja: "起動中" },
   sleepy: { en: "Sleepy", id: "Tidur", ja: "スリープ" },
-  app: { en: "Zepp OS App", id: "Aplikasi Zepp OS", ja: "Zepp OS アプリ" },
-  mic: { en: "Mic Test (WIP)", id: "Uji Mic (WIP)", ja: "マイク検証 (WIP)" },
+  app: { en: "Voice UI", id: "UI Suara", ja: "音声UI" },
+  mic: { en: "Alerts UI", id: "Notifikasi UI", ja: "通知UI" },
 };
 
 const CELENGAN_TAB_LABELS: Record<CelenganScreenTab, Record<Locale, string>> = {
